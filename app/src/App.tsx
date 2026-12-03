@@ -437,17 +437,24 @@ function ProfileAdminRoute() {
 
 /**
  * Nút nổi gọi/Zalo (.float-call) + nút về đầu trang (#toTop).
- * LỖI 1 (2026-12-03, ảnh 118876): trên /vr360, trong trình duyệt Zalo ở
- * mobile, một nút nổi có ảnh đại diện + logo Zalo đè lên mép trái panorama
- * và bị cắt nửa ngoài màn hình. Lưu ý chẩn đoán: nút trong ảnh KHÔNG khớp
- * .float-call của web (nút này bám góc PHẢI dưới, chỉ có chữ "Zalo"/"☎",
- * không có ảnh đại diện; trong code cũng không có widget/avatar Zalo nào,
- * #chatFab chỉ còn CSS chết, không có phần tử nào render) — nhiều khả năng
- * đó là nút nổi do chính trình duyệt Zalo chèn (nằm ngoài DOM của trang,
- * web không điều khiển được). Dù vậy, ẩn hẳn nút nổi của web trên /vr360
- * vẫn là cách an toàn nhất: trang này đã có khối CTA dưới tour ("Đặt lịch
- * xem đất" + "Gọi Em Hà: 0935 059 036") nên không mất kênh liên hệ, và
- * panorama không bao giờ bị nút của web che ở mọi khổ mobile.
+ * LỖI 1 (2026-12-03, ảnh 118876 + 118879 18:20): nút nổi có ảnh đại diện
+ * (người phụ nữ) + logo Zalo đè lên mép trái panorama/hero và bị cắt nửa
+ * ngoài màn hình. ĐÃ XÁC MINH ĐỘC LẬP (18:22): nút này KHÔNG phải của web —
+ * không có ảnh chân dung nào trong repo (gallery-portrait.webp là ảnh render
+ * mô hình 3D, không phải ảnh người), bundle live không có SDK chat Zalo
+ * (sp.zalo.me = 0; chỉ có link zalo.me/0935059036 ở footer/form/.float-call),
+ * không có phần tử fixed/absolute nào ở mép trái (.float-call bám góc PHẢI
+ * dưới, #toTop cũng ở phải; #chatFab/#chatPanel chỉ là CSS chết không có
+ * JSX nào render — đã xóa hẳn các rule này khỏi index.css 2026-12-03);
+ * vị trí Y của nút đổi qua 3 ảnh (~35% / ~55% / ~73% viewport) trong khi X
+ * luôn dính mép trái — phần tử fixed của web giữ nguyên Y, chỉ bong bóng
+ * kéo-thả của hệ thống (Zalo chat bubble trên Android) mới đổi Y và đậu
+ * nửa ngoài màn hình như vậy. Nút đó chỉ tắt được trên điện thoại (kéo vào
+ * × để đóng / tắt bong bóng chat trong Zalo hoặc Android). Dù vậy, ẩn hẳn
+ * nút nổi của web trên /vr360 vẫn là cách an toàn nhất: trang này đã có khối
+ * CTA dưới tour ("Đặt lịch xem đất" + "Gọi Em Hà: 0935 059 036") nên không
+ * mất kênh liên hệ, và panorama không bao giờ bị nút của web che ở mọi khổ
+ * mobile.
  * Component này dùng useLocation nên tự ẩn/hiện lại khi chuyển route SPA
  * (không cần reload); các trang khác giữ nguyên hành vi cũ.
  * KHÔNG đổi class "progress-ring" thành "ring" (xem ghi chú ở #toTop).

@@ -692,17 +692,17 @@ nav.main a:hover::after,nav.main a.active::after{transform:scaleX(1)}
 .tray-chip button{background:rgba(255,255,255,.25);border:none;color:#fff;width:22px;height:22px;min-height:22px;border-radius:50%;cursor:pointer;font-weight:900;line-height:1;display:grid;place-items:center}
 #cmpTray .btn{padding:10px 16px;font-size:13.5px}
 @media(max-width:640px){#cmpTray{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
-/* Bong bóng chat mở rộng (#215) */
-#chatFab{position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:66;width:54px;height:54px;min-height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:linear-gradient(135deg,#2b8fd6,#0369A1);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 14px 32px rgba(3,105,161,.4);transition:transform .3s var(--ease)}
-#chatFab:hover{transform:translateY(-4px) scale(1.05)}
-#chatFab .ic{width:25px;height:25px;color:#fff}
-#chatPanel{position:fixed;left:16px;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:67;width:min(330px,calc(100vw - 24px));background:var(--glass-strong);border:1px solid var(--glass-border);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:var(--glass-shadow);border-radius:26px;padding:20px;display:none}
-#chatPanel.open{display:block;animation:popIn .35s var(--ease) both}
-#chatPanel h3{font-size:17px}
-#chatPanel p{color:var(--muted);font-size:13.5px;margin:6px 0 12px}
+/* Bong bóng chat mở rộng (#215) — ĐÃ XÓA 2026-12-03: #chatFab/#chatPanel chỉ
+   còn CSS chết, không có phần tử JSX nào render (đã rà soát toàn bộ src).
+   Nút avatar + logo Zalo trong ảnh người dùng KHÔNG phải của web: không có
+   ảnh chân dung nào trong repo, bundle live không có SDK chat Zalo, và vị
+   trí Y của nút đổi qua 3 ảnh (~35% / ~55% / ~73% viewport) trong khi X
+   luôn dính mép trái — phần tử fixed của web giữ nguyên Y, chỉ bong bóng
+   kéo-thả của hệ thống (Zalo chat bubble trên Android) mới đổi Y và đậu
+   nửa ngoài màn hình như vậy. Nút đó chỉ tắt được trên điện thoại (kéo
+   vào × để đóng / tắt bong bóng chat trong Zalo hoặc Android). */
 .chat-q{display:block;width:100%;text-align:left;background:rgba(20,184,166,.1);border:1px solid var(--glass-border);border-radius:14px;padding:11px 14px;font-family:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;margin-bottom:8px;transition:all .25s ease;min-height:44px}
 .chat-q:hover{background:rgba(20,184,166,.22);transform:translateX(4px)}
-@media(max-width:640px){#chatFab{bottom:calc(84px + env(safe-area-inset-bottom,0px));left:12px;width:50px;height:50px;min-height:50px}#chatPanel{left:12px;bottom:calc(146px + env(safe-area-inset-bottom,0px))}}
 /* Ảnh sản phẩm — hiện rõ trực tiếp, bỏ blur-up cũ bị kẹt mờ */
 main img.blur-up{filter:none !important}
 .prod-img{width:100%;aspect-ratio:3/2;object-fit:cover;background:rgba(20,184,166,.12)}
@@ -827,16 +827,17 @@ details[open ] summary::after{transform:translateY(-50%) rotate(45deg)}
   /* Nút nổi: thanh gọi/Zalo thấp hơn, bong bóng chat nhỏ lại */
   .float-call{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   .float-call a{padding:11px 8px;font-size:14.5px}
-  #chatFab{width:46px;height:46px;min-height:46px;bottom:calc(72px + env(safe-area-inset-bottom,0px))}
-  #chatFab .ic{width:22px;height:22px}
-  #chatPanel{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
   #toTop{bottom:calc(140px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px}
-  /* Toast: 1 thanh nhỏ nằm bên phải bong bóng chat, ngay trên thanh gọi — không che nội dung */
-  #toasts{left:66px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  /* Toast mobile: nằm TRÊN nút #toTop (quy tắc cuối file đặt #toTop ở đáy
+     72px + cao 48px = mép trên 120px → đặt đáy toast ở 128px, chừa 8px khe)
+     để không đè lên góc phải của #toTop khi cả hai cùng hiện; left:66px cũ
+     chừa chỗ cho bong bóng chat #chatFab đã xóa hẳn. */
+  #toasts{left:12px;right:12px;bottom:calc(128px + env(safe-area-inset-bottom,0px))}
   .toast{padding:9px 11px;font-size:12.5px;border-radius:13px;gap:7px}
   .toast .tic{font-size:14px}
-  /* Khay so sánh gọn hơn */
-  #cmpTray{bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:10px 12px;border-radius:18px}
+  /* Khay so sánh gọn hơn, cũng đặt trên #toTop (đáy 128px) để không đè
+     lên góc phải của #toTop khi khay mở trên /quy-can. */
+  #cmpTray{bottom:calc(128px + env(safe-area-inset-bottom,0px));padding:10px 12px;border-radius:18px}
   body{padding-bottom:64px}
 }
 @media(max-width:380px){
