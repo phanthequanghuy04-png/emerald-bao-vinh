@@ -9,6 +9,18 @@
       content="Emerald Bao Vinh — Nhà phố 3 tầng tại Hóa Châu, TP Huế. Booking 50 triệu, chiết khấu 2%, MB vay tới 70%, sổ hồng riêng từng căn."
     />
     <title>Emerald Bao Vinh — Nhà phố 3 tầng | Hóa Châu, TP Huế</title>
+    <!-- Font: 4 font web chính thức — Archivo 300–900, Muli + Mulish 400/600/700/800
+         (WOFF2, subset vietnamese, display=swap) nạp qua Google Fonts.
+         <link> ở đây thay cho @import trong CSS để trình duyệt phát hiện font
+         sớm hơn; KHÔNG dùng @import cho Google Fonts nữa (tránh tải trùng).
+         Archivo Light 300 + UTM Times 400 vẫn giữ @font-face TTF gốc LadiPage
+         trong app/src/index.css. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800;900&family=Muli:wght@400;600;700;800&family=Mulish:wght@400;600;700;800&display=swap"
+    />
     <script>
       // Khôi phục đường dẫn gốc sau khi 404.html chuyển hướng (?/vi-tri).
       // Chạy trước khi React khởi động để Router nhận đúng đường dẫn.
