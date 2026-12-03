@@ -11,6 +11,8 @@ import RealPhotosPage from './pages/RealPhotosPage'
 import RendersPage from './pages/RendersPage'
 import LegalPage from './pages/LegalPage'
 import KnowledgePage from './pages/KnowledgePage'
+import NewsPage from './pages/NewsPage'
+import Vr360Page from './pages/Vr360Page'
 import AuthPage from './pages/AuthPage'
 import AdminPage from './pages/AdminPage'
 import {
@@ -454,6 +456,8 @@ export default function App() {
           <Route path="admin" element={<ProfileAdminRoute />} />
         </Route>
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/tin-tuc" element={<NewsPage />} />
+        <Route path="/vr360" element={<Vr360Page />} />
         <Route
           path="*"
           element={
@@ -476,6 +480,7 @@ export default function App() {
           href="https://zalo.me/0935059036"
           target="_blank"
           rel="noopener"
+          aria-label="Chat Zalo với Em Hà"
           style={{ background: 'linear-gradient(135deg,#2b8fd6,#0369A1)' }}
         >
           Zalo
@@ -484,7 +489,7 @@ export default function App() {
           href={SITE.hotlineTel}
           aria-label={`Gọi ${SITE.contactName} ${SITE.hotline}`}
         >
-          ☎ {SITE.hotline}
+          ☎ <span className="fc-num">{SITE.hotline}</span>
         </a>
       </div>
       {/* Nút về đầu trang + vòng ring tiến trình (demo #450/#343): hiện khi scrollY > 600. */}

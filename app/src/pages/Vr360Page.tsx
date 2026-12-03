@@ -1,0 +1,34 @@
+import { Link } from 'react-router-dom'
+import PageTop from '../components/PageTop'
+import Vr360Player from '../components/Vr360Player'
+import { useUi } from '../context/UiContext'
+
+/**
+ * Trang riêng tour VR360 — /vr360. Tour Pano2VR (vr360.com.vn), nhúng bằng
+ * iframe theo cơ chế click-to-load giống mục trang chủ, khung lớn hơn.
+ */
+export default function Vr360Page() {
+  const { t } = useUi()
+  return (
+    <main id="main" className="page">
+      <PageTop
+        kicker={t('vrKicker')}
+        title={t('vrTitle')}
+        sub={t('vrSub')}
+        current="/vr360"
+      />
+      <section className="section">
+        <div className="wrap">
+          <div className="reveal" style={{ marginBottom: 18 }}>
+            <Link to="/" className="btn btn-outline">
+              {t('backHome')}
+            </Link>
+          </div>
+          <div className="reveal">
+            <Vr360Player large />
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}

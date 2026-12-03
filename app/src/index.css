@@ -1,10 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Muli:wght@400;700&family=Mulish:wght@400;700&display=swap');
 @import "tailwindcss";
+
+/* 4 font của web chính thức (Huy chốt 15:45 2026-12-03) — phân vai:
+   - Archivo Light 300 (file TTF gốc tự host trên CDN LadiPage, đã kiểm chứng
+     HTTP 200, 119.592 byte, CORS *, có glyph tiếng Việt) làm font mặc định
+     toàn trang; các weight 400–900 của Archivo nạp qua Google Fonts (WOFF2,
+     subset vietnamese) để tiêu đề/số quan trọng đậm bằng weight THẬT.
+   - Muli 400/700 (Google Fonts): các khối danh sách. Mulish 400/700
+     (Google Fonts): nội dung trang con. UTM Times (file TTF gốc LadiPage,
+     HTTP 200, 58.304 byte, CORS *): chữ serif trên trang con.
+   KHÔNG dùng faux-bold: mọi chỗ đậm đều dùng weight thật đã nạp (xem
+   font-weight trong file — chỉ dùng 300/400/500/600/700/800/900). */
+@font-face{
+  font-family:"Archivo"; font-style:normal; font-weight:300; font-display:swap;
+  src:url("https://w.ladicdn.com/691556e984731d0013226561/archivo-light-20251231092244-hzh_m.ttf") format("truetype");
+}
+@font-face{
+  font-family:"UTM Times"; font-style:normal; font-weight:400; font-display:swap;
+  src:url("https://w.ladicdn.com/691556e984731d0013226561/utm-times-20251231092244-79mzn.ttf") format("truetype");
+}
 
 /* ==========================================================================
    EMERALD BAO VINH — index.css = CSS demo v22 port nguyên vẹn + lớp
    React-compat ở cuối file.
-   - Tokens demo: :root gốc + khối override cuối demo (Be Vietnam Pro,
+   - Tokens demo: :root gốc + khối override cuối demo (Archivo,
      ink #0E3A34, muted #334155) — cả hai lớp giữ đúng thứ tự như demo.
    - Header React: pill kính nổi đúng demo (xem khối "HEADER PILL THEO DEMO v22"
      ở cuối file): .header-in max-width 1180px, bo 999px, logo REAL 46px.
@@ -40,8 +59,8 @@
   --color-background:#F0FDFA; --color-foreground:#134E4A;
   --color-card:#FFFFFF; --color-muted:#E8F0F3; --color-muted-foreground:#475569;
   --color-border:#99F6E4; --color-ring:#0F766E; --color-destructive:#B91C1C;
-  --font-display:"Cinzel","Josefin Sans","Be Vietnam Pro",serif;
-  --font-sans:"Josefin Sans","Be Vietnam Pro",system-ui,sans-serif;
+  --font-display:"Archivo",system-ui,sans-serif;
+  --font-sans:"Archivo",system-ui,sans-serif;
   --space-1:4px; --space-2:8px; --space-3:16px; --space-4:24px; --space-5:32px; --space-6:48px; --space-7:64px; --space-8:96px;
   --ease:cubic-bezier(.22,.8,.3,1); --dur-fast:150ms; --dur:250ms;
   --green:#14B8A6; --green-dark:#0F766E; --green-deep:#134E4A; --green-ink:#0B2E2A;
@@ -904,10 +923,15 @@ details.more ul{margin:6px 0 0;padding-left:18px}
 .card-line{color:var(--muted);margin:0;font-size:14.5px}
 .sec-head .lead{font-size:15.5px}
 
-/* ===== FONT & TƯƠNG PHẢN — Be Vietnam Pro cho toàn trang (dấu tiếng Việt rõ nét), chữ đậm, tương phản ≥4.5:1 ===== */
+/* ===== FONT & TƯƠNG PHẢN — 4 font web chính thức (Archivo Light 300 mặc định,
+   Muli cho danh sách, Mulish cho trang con, UTM Times serif trang con),
+   chữ đậm bằng weight thật, tương phản ≥4.5:1 ===== */
 :root{
-  --font-display:"Be Vietnam Pro","Cinzel",system-ui,sans-serif;
-  --font-sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"Archivo",system-ui,sans-serif;
+  --font-sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-list:"Muli","Mulish",system-ui,sans-serif;
+  --font-sub:"Mulish","Muli",system-ui,sans-serif;
+  --font-serif:"UTM Times",Georgia,"Times New Roman",serif;
   --ink:#0E3A34; --color-foreground:#0E3A34;
   --muted:#334155; --color-muted-foreground:#334155;
   --green:#0F766E; --green-dark:#0A554C; --green-deep:#0E3A34;
@@ -915,9 +939,25 @@ details.more ul{margin:6px 0 0;padding-left:18px}
 @media (prefers-color-scheme: dark){ :root{ --ink:#F2FBF8; --muted:#D9ECE6; --green-dark:#5EEAD4; } }
 html[data-theme="dark"]{ --ink:#F2FBF8; --muted:#D9ECE6; --green-dark:#5EEAD4; }
 html[data-theme="light"]{ --ink:#0E3A34; --muted:#334155; --green-dark:#0A554C; }
-body{font-family:var(--font-sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-family:var(--font-sans);font-size:17px;font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3{font-family:var(--font-sans);font-weight:800;letter-spacing:-.015em;color:var(--ink)}
 .hero h1{font-weight:900;letter-spacing:0;color:#fff}
+/* Phân vai font theo web chính thức:
+   - Nội dung trang con (main.page) dùng Mulish 400 — đúng vai Mulish trên
+     web chính thức (form/nội dung trang con); tiêu đề trong trang con vẫn
+     Archivo 800 nhờ font-family riêng ở h1/h2/h3. Trang chủ + Auth giữ
+     Archivo Light 300 mặc định.
+   - Các khối danh sách dùng Muli (đúng vai 2 danh sách tiện ích trên web
+     chính thức): tiện ích nội khu (.amen), thông số sản phẩm (.spec-list),
+     pháp lý (.legal-list), mốc tiến độ (.timeline), trạng thái hạ tầng
+     (.fly-status), tiện ích theo vị trí (.loc-card li). Weight rơi vào
+     400/700 thật đã nạp (không dùng 800/900 trên Muli).
+   - Tiêu đề serif trang Pháp lý dùng UTM Times 400 (đúng vai 1 tiêu đề
+     #HEADLINE248 ở trang con /phap-ly-du-an) — để 400, không ép 800 để
+     tránh faux-bold (chỉ có 1 file UTM Times 400). */
+main.page{font-family:var(--font-sub)}
+.amen div span,.spec-list li,.legal-list li,.timeline li,.fly-status span,.loc-card li{font-family:var(--font-list)}
+#phap-ly h2{font-family:var(--font-serif);font-weight:400}
 /* Heading trên nền tối luôn chữ trắng — màu đậm var(--ink) chỉ dùng cho nền sáng */
 .hero-shell h1,.hero-shell h2,.hero-shell h3,
 .calc h1,.calc h2,.calc h3,
@@ -2587,3 +2627,113 @@ header.site-head .mobile-nav {
   outline: none;
   background: transparent;
 }
+
+/* ==========================================================================
+   TỐI ƯU MOBILE (D) — 2026-12-03. Đặt CUỐI file để thắng các khối mobile cũ
+   mâu thuẫn nhau ở trên. Chỉ sửa bố cục/kích thước mobile (<=640px); PC giữ
+   nguyên demo. Nguyên nhân các lỗi đã thấy trên ảnh chụp điện thoại:
+   - Header: khối "HEADER 1 DÒNG" ép logo height:24px + max-width:25vw trong
+     khi khối "logo chỉ còn biểu tượng" cắt .logo-box còn 35px overflow:hidden
+     → ảnh logo 90px chỉ lòi ra kim cương + chữ "E", phần còn lại bị nút
+     Đăng ký/Đăng nhập (nền đục) đè lên. Sửa: logo mobile CHỈ hiện biểu tượng
+     kim cương (đúng ý đồ khối cũ), ảnh height:30px + max-width:none để không
+     bị bóp; đồng thời thu hẹp lề/khe hở để đủ 5 món trên 1 dòng ở 360px.
+   - Nút nổi Zalo + hotline: demo để 2 pill full-width bám đáy, trên mobile
+     che mất CTA hero ("ĐẶT LỊCH XEM ĐẤT") và tiêu đề cuối trang. Sửa: mobile
+     thu thành 2 nút tròn 48px ở góc phải dưới (Zalo giữ chữ, hotline chỉ còn
+     icon ☎, số điện thoại vẫn đầy đủ trong footer/trang liên hệ và trong
+     aria-label); #toTop hạ xuống ngay trên 2 nút tròn (72px).
+   - Stats có margin-top:-44px để tràn lên hero; khi mục ảnh thật chèn giữa
+     hero và stats thì bỏ độ tràn đó để stats không đè lên ảnh.
+   ========================================================================== */
+/* --- Mục ảnh thật dưới hero (5 ảnh thật) --- */
+.real-photos-sec .real-featured{grid-column:1/-1}
+.real-photos-sec .real-img{width:100%;height:auto;display:block;border-radius:22px;background:rgba(20,184,166,.12)}
+.real-photos-sec .fly-card h3{font-size:18px}
+.real-more{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;font-weight:800;font-size:15px;color:var(--green-dark);text-decoration:none;border:1.5px solid var(--green);background:var(--glass);box-shadow:var(--glass-shadow)}
+.real-more:hover{background:rgba(20,184,166,.16)}
+.real-photos-sec + .stats{margin-top:0}
+@media(max-width:860px){.real-photos-sec .real-featured{grid-column:auto}}
+
+@media(max-width:640px){
+  /* Header 1 dòng ở 360px: lề 6px + đệm 6px + khe 5px để vừa
+     logo 36 + auth ~133 + lang ~57 + theme 42 + burger 44 = 312px. */
+  header.site-head{margin:6px 6px 0}
+  header.site-head .header-in{padding:7px 6px;gap:4px}
+  /* Logo CHỈ biểu tượng kim cương: hộp 36px overflow:hidden + ảnh
+     height:30px/max-width:none (thắng height:24px + max-width:25vw của khối
+     "HEADER 1 DÒNG" và height:32px/max-width:none của khối cũ — cùng độ ưu
+     tiên, khối này đứng sau nên thắng). */
+  header.site-head .logo-box{flex:0 0 auto;max-width:36px;min-width:0;overflow:hidden;padding:3px 0;margin-right:0}
+  header.site-head .logo-box img{height:30px;max-width:none;width:auto}
+  .auth-btn{padding:9px 11px !important;font-size:12.5px;min-height:44px}
+  .lang-btn{padding:0 9px;height:44px;min-height:44px}
+  .lang-btn .chev{display:none}
+  /* Chỉ giữ chữ "VI" trên mobile (ẩn icon globe để tiết kiệm ~24px cho đủ
+     1 dòng ở 360px); nút sáng/tối 44px — dùng selector header.site-head để
+     thắng quy tắc width:38px ở dòng 2531 (độ ưu tiên cao hơn). */
+  .lang-btn .ic{display:none}
+  header.site-head .theme-btn{width:44px;height:44px;min-height:44px}
+  .menu-btn{width:44px !important;height:44px !important;min-height:44px !important}
+  /* Nút nổi: 2 nút tròn 48px góc phải dưới, không che CTA/nội dung cuối. */
+  .float-call{left:auto;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:8px}
+  .float-call a{flex:0 0 48px;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;justify-content:center;font-size:12px}
+  .float-call a .fc-num{display:none}
+  /* #toTop ngay trên 2 nút tròn: 12 (đáy) + 48 (nút) + 12 (khe) = 72px. */
+  #toTop{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){
+  header.site-head .logo-box{max-width:34px}
+  header.site-head .logo-box img{height:28px}
+  .auth-btn{font-size:12px !important;padding:8px 10px !important}
+}
+
+/* --- Mục Tin tức (nguồn: emerald-bao-vinh-news-prep/code/news.css; phần
+   Video trong file nguồn đã bỏ theo quyết định 15:42) --- */
+.news-sec{padding:clamp(28px,5vw,56px) 0}
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:1000px){.news-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.news-grid{grid-template-columns:1fr}}
+.news-card{overflow:hidden;border-radius:var(--r-lg);transition:transform .35s cubic-bezier(.22,.8,.3,1)}
+.news-card:hover{transform:translateY(-7px)}
+.news-media{position:relative;display:block;overflow:hidden;aspect-ratio:16/10;background:rgba(20,184,166,.12)}
+.news-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.22,.8,.3,1)}
+.news-card:hover .news-media img{transform:scale(1.04)}
+.news-source{position:absolute;left:12px;top:12px;background:var(--glass-strong);border:1px solid var(--glass-border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--green-dark);font-weight:800;font-size:12.5px;letter-spacing:.04em;padding:6px 12px;border-radius:999px;box-shadow:var(--glass-shadow)}
+.news-body{padding:18px 20px 20px}
+.news-date{display:inline-block;color:var(--muted);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.news-body h3{font-size:17.5px;line-height:1.35;margin:8px 0}
+.news-body h3 a{color:inherit;text-decoration:none}
+.news-body h3 a:hover{color:var(--green-dark)}
+.news-body .card-line{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-more{display:inline-block;margin-top:12px;font-weight:800;font-size:14.5px;color:var(--green-dark);text-decoration:none}
+.news-more:hover{text-decoration:underline}
+.news-more-wrap{margin-top:26px;text-align:center}
+.news-note{margin:18px 0 0;text-align:center;color:var(--muted);font-size:13.5px}
+
+/* --- Mục VR360 (click-to-load; tour Pano2VR vr360.com.vn) --- */
+.vr-sec{padding:clamp(28px,5vw,56px) 0}
+.vr-frame{overflow:hidden;border-radius:var(--r-lg)}
+.vr-scenes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--glass-border)}
+.vr-scenes span{font-weight:800;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.vr-scene{border:1px solid var(--glass-border);background:var(--glass);color:var(--ink);font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:44px}
+.vr-scene.on{background:linear-gradient(135deg,#14B8A6,#0F766E);color:#fff;border-color:transparent}
+@media(max-width:640px){.vr-scenes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.vr-scenes::-webkit-scrollbar{display:none}}
+.vr-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:75vh;background:linear-gradient(160deg,#0F766E,#0B2E2A)}
+.vr-stage.vr-large{aspect-ratio:auto;height:min(78vh,820px);min-height:480px}
+.vr-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0B2E2A}
+.vr-cover{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;background:linear-gradient(160deg,#0F766E,#0B2E2A);color:#fff;font-family:inherit}
+.vr-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
+.vr-play{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;padding:20px;text-align:center}
+.vr-play-btn{display:grid;place-items:center;width:72px;height:72px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#ffd94d,#f5c518);color:#231a05;font-size:26px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.vr-play b{font-size:clamp(18px,3vw,24px)}
+.vr-play small{font-size:14px;opacity:.9}
+.vr-loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;background:linear-gradient(160deg,#0F766E,#0B2E2A);color:#fff;z-index:2;transition:opacity .6s ease;pointer-events:none}
+.vr-loading.hide{opacity:0}
+.vr-spinner{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#ffd94d;animation:vr-spin .9s linear infinite}
+@keyframes vr-spin{to{transform:rotate(360deg)}}
+.vr-loading b{font-size:16px}
+.vr-loading small{font-size:13.5px;opacity:.85}
+.vr-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px}
+.vr-hint{margin:0;padding:0 16px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+@media(max-width:640px){.vr-stage{max-height:62vh}.vr-stage.vr-large{min-height:420px}}

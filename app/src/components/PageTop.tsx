@@ -13,6 +13,8 @@ const TITLE_KEYS: Record<string, string> = {
   '/phoi-canh-3d': 'exp3d',
   '/phap-ly-tien-do': 'expLegal',
   '/kien-thuc-lien-he': 'expContact',
+  '/tin-tuc': 'newsTitle',
+  '/vr360': 'vrTitle',
 }
 
 /** Cụm demo in đậm trong lead trang Phối cảnh 3D. */
