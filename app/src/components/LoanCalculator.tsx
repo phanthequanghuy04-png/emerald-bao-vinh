@@ -3,9 +3,16 @@ import { formatVnd, formatVndShort } from '../lib/format'
 import { SITE } from '../data/content'
 
 /**
- * Máy tính vay MB 70% — ô nhập giá căn ĐỂ TRỐNG, khách tự nhập, KHÔNG đặt
- * sẵn giá mẫu (Huy chốt 12:40 2026-12-03). Chưa nhập giá thì kết quả hiện
- * "—", không hiện số tiền giả định.
+ * Máy tính vay MB 70% — công thức ĐÚNG demo v22:
+ * - Số tiền vay = giá căn × tỷ lệ vay (KHÔNG trừ chiết khấu 2% trước —
+ *   demo: giá 4 tỷ × 70% = 2,80 tỷ; phiếu tính giá mới tính vay trên giá
+ *   sau CK, còn máy tính này thì không).
+ * - Vốn tự có = giá căn − số tiền vay; tiết kiệm CK 2% = giá căn × 2%.
+ * - Trả mỗi tháng = công thức niên kim (trả đều): m = L·r/(1−(1+r)^−n),
+ *   với r = lãi suất/12, n = kỳ hạn × 12; hiển thị "… đ / tháng" như demo.
+ * - Ô nhập giá căn ĐỂ TRỐNG, khách tự nhập, KHÔNG đặt sẵn giá mẫu
+ *   (Huy chốt 12:40 2026-12-03). Chưa nhập giá thì khung kết quả hiện
+ *   "—" kèm dòng chờ nhập rõ ràng, không giống bị hỏng.
  */
 
 /** Số tiền ≥ 1 tỷ hiển thị đúng 2 chữ số thập phân, vd 2,80 tỷ. */
@@ -26,28 +33,24 @@ export default function LoanCalculator() {
   const [ratio, setRatio] = useState(70)
 
   const price = useMemo(() => {
-    const n = Number(priceInput.replace(/[.,\s]/g, ''))
+    // Bỏ mọi ký tự không phải số: "3.900.000.000", "3 900 000 000",
+    // "3900000000" đều thành 3900000000.
+    const n = Number(priceInput.replace(/\D/g, ''))
     return Number.isFinite(n) && n > 0 ? n : null
   }, [priceInput])
 
   const calc = useMemo(() => {
     if (price === null) return null
+    // Đúng demo: vay tính trên giá gốc (chưa trừ CK), CK 2% chỉ hiện ở ô tiết kiệm.
+    const loan = (price * ratio) / 100
+    const own = price - loan
     const discount = (price * SITE.bookingDiscountPercent) / 100
-    const afterDiscount = price - discount
-    const loan = (afterDiscount * ratio) / 100
-    const own = afterDiscount - loan
-    // Trả gốc + lãi mỗi tháng (dư nợ giảm dần): tháng đầu = gốc/tháng + lãi tháng đầu.
+    // Trả đều hàng tháng (niên kim) như demo: m = L·r/(1−(1+r)^−n).
     const monthlyRate = rate / 100 / 12
     const months = years * 12
-    const principalPerMonth = loan / months
-    const firstMonthInterest = loan * monthlyRate
-    return {
-      discount,
-      afterDiscount,
-      loan,
-      own,
-      monthlyFirst: principalPerMonth + firstMonthInterest,
-    }
+    const monthly =
+      (loan * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months))
+    return { discount, loan, own, monthly }
   }, [price, rate, ratio, years])
 
   return (
@@ -111,6 +114,12 @@ export default function LoanCalculator() {
           <b className="big" id="oLoan">
             {calc ? formatTy(calc.loan) : '—'}
           </b>
+          {calc ? null : (
+            <p style={{ fontSize: 13, color: '#CFF5EC', margin: '10px 0 0' }}>
+              Nhập giá căn ở ô bên trái để xem kết quả — chưa có giá mẫu, bạn tự
+              nhập giá.
+            </p>
+          )}
           <div
             style={{
               display: 'grid',
@@ -138,7 +147,7 @@ export default function LoanCalculator() {
                 Trả gốc + lãi mỗi tháng (ước tính, dư nợ giảm dần)
               </div>
               <b id="oMonth" style={{ fontSize: 24, color: '#fff' }}>
-                {calc ? formatVnd(calc.monthlyFirst) : '—'}
+                {calc ? `${formatVnd(calc.monthly)} / tháng` : '—'}
               </b>
             </div>
           </div>
