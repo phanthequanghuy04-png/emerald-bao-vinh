@@ -25,7 +25,7 @@ const LOT_META: { label: string; value: (g: 'LK05' | 'LK13') => string }[] = [
   { label: 'Diện tích đất', value: () => '133 – 148,0 m²' },
   { label: 'Kích thước', value: () => 'Ngang 7m × Dài 19m' },
   { label: 'Diện tích sàn', value: () => '256,07 m²' },
-  { label: 'Đường trước nhà', value: () => 'Quy hoạch 13,5 m' },
+  { label: 'Đường trước nhà', value: () => 'Quy hoạch 13,5\u00A0m' },
   { label: 'Hướng căn', value: () => 'Chưa công bố — liên hệ xác nhận' },
   { label: 'Giá bán', value: () => 'Chưa tới 4 tỷ/căn — giá từng căn theo bảng giá đợt mở bán' },
 ]

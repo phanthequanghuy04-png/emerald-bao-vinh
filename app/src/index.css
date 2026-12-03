@@ -141,7 +141,7 @@ section{padding:64px 0;position:relative}
 }
 
 /* Header — glass pill bar */
-header{position:sticky;top:12px;z-index:50;margin:12px 14px 0}
+header{position:sticky;top:0;z-index:50;margin:0 14px}
 .header-in{display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--header-bg);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--glass-border);border-radius:999px;box-shadow:var(--glass-shadow);max-width:1180px;margin:0 auto;animation:fadeUp .7s ease both}
 .logo-box{background:#fff;border-radius:999px;padding:5px 12px;line-height:0;flex-shrink:0;border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(19,78,74,.12);transition:transform .35s ease}
 .logo-box:hover{transform:scale(1.04) rotate(-1deg)}
@@ -2516,8 +2516,8 @@ nav.main a {
    ========================================================================== */
 /* Khung ngoài trong suốt — pill thật là .header-in */
 header.site-head {
-  position: sticky; top: 12px; z-index: 50;
-  margin: 12px 14px 0; padding: 0;
+  position: sticky; top: 0; z-index: 50;
+  margin: 0 14px; padding: 0;
   background: transparent; border: none; border-radius: 0; box-shadow: none;
   overflow: visible;
 }
@@ -2763,11 +2763,15 @@ header.site-head .mobile-nav {
    createHotSpot trong pannellum.js — nên selector phải dùng
    .pnlm-hotspot-base, dùng .pnlm-hotspot sẽ không khớp và chấm sáng sẽ
    0x0, tàng hình, không bấm được (lỗi đã gặp trên bản live 901c128f). */
-.vr-pano .pnlm-hotspot-base.vr-hs{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background-image:none;background:radial-gradient(circle at 35% 35%,#5eead4,#0F766E 60%,#0b4f49);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 4px rgba(20,184,166,.35),0 0 18px rgba(20,184,166,.8);cursor:pointer}
-.vr-pano .pnlm-hotspot-base.vr-hs::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(94,234,212,.9);animation:vr-pulse 2s ease-out infinite}
+/* Vùng chạm tối thiểu 44px (chuẩn chạm mobile): khung ngoài 44px trong
+   suốt, chấm nhìn vẫn 20px ở giữa (::before), vòng nhịp đập 36px (::after)
+   — giữ nguyên hiệu ứng nhịp đập cũ, chỉ mở rộng vùng bấm. */
+.vr-pano .pnlm-hotspot-base.vr-hs{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:transparent;border:0;box-shadow:none;cursor:pointer}
+.vr-pano .pnlm-hotspot-base.vr-hs::before{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#5eead4,#0F766E 60%,#0b4f49);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 4px rgba(20,184,166,.35),0 0 18px rgba(20,184,166,.8)}
+.vr-pano .pnlm-hotspot-base.vr-hs::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:2px solid rgba(94,234,212,.9);animation:vr-pulse 2s ease-out infinite}
 @keyframes vr-pulse{0%{transform:scale(.6);opacity:1}70%{transform:scale(1.5);opacity:0}100%{transform:scale(1.5);opacity:0}}
-/* Hotspot chuyển cảnh: nút tròn teal có mũi tên */
-.vr-pano .pnlm-hotspot-base.vr-hs-scene{width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background-image:none;background:linear-gradient(135deg,#14B8A6,#0F766E);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(20,184,166,.6);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800}
+/* Hotspot chuyển cảnh: nút tròn teal có mũi tên (44px cho đủ vùng chạm) */
+.vr-pano .pnlm-hotspot-base.vr-hs-scene{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background-image:none;background:linear-gradient(135deg,#14B8A6,#0F766E);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(20,184,166,.6);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800}
 .vr-pano .pnlm-hotspot-base.vr-hs-scene::before{content:"→";line-height:1}
 .vr-pano .pnlm-hotspot-base.vr-hs-scene::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(94,234,212,.8);animation:vr-pulse 2.4s ease-out infinite}
 /* Tooltip thủy tinh theo phong cách web */
@@ -2938,7 +2942,8 @@ html[data-theme="dark"] #toTop{background:#0A2A24}
    khung ôm sát các pill (rộng bằng pill rộng nhất, căn giữa, bo 28px)
    để nền đặc chỉ lấp đúng cụm header, không thành dải dài full-width.
    Ticker (gradient teal) và pill nav vẫn hiện lên trên nền khung.
-   Khung giữ sticky top:12px, KHÔNG tự ẩn khi cuộn; overflow:visible giữ
+   Khung giữ sticky top:0 (Huy chốt 17:30: bịt kín, dính sát mép trên),
+   KHÔNG tự ẩn khi cuộn; overflow:visible giữ
    nguyên để dropdown tài khoản/ngôn ngữ tràn ra ngoài được.
    ========================================================================== */
 header.site-head{
@@ -2946,7 +2951,7 @@ header.site-head{
   background-image:none;
   backdrop-filter:none;-webkit-backdrop-filter:none;
   width:min(1180px,calc(100% - 28px));
-  margin:12px auto 0;
+  margin:0 auto;
   border-radius:28px;
   border:1px solid var(--glass-border);
   box-shadow:var(--glass-shadow);
@@ -2954,3 +2959,12 @@ header.site-head{
 @media(min-width:1600px){
   header.site-head{width:min(1320px,calc(100% - 28px))}
 }
+
+/* ==========================================================================
+   BỊT KÍN HEADER — Huy chốt 2026-12-03 17:30: header dính SÁT MÉP TRÊN,
+   không còn dải 12px phía trên cụm header để nội dung lộ qua khi cuộn.
+   Ghi đè mọi top/margin-top rải rác ở các rule header + media query phía
+   trên (base 12px, các breakpoint 8px/6px/4px). Chỉ đổi offset dọc; giữ
+   nguyên nền đặc, bo góc, margin ngang.
+   ========================================================================== */
+header, header.site-head{top:0;margin-top:0}
