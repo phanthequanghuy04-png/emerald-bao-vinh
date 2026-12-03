@@ -6,8 +6,8 @@
  *   dùng dữ liệu local (lib/localStore.ts) như web cũ.
  * - Token JWT lưu ở localStorage key 'ebv_token'.
  * - Base URL: `import.meta.env.VITE_API_URL`; local mặc định
- *   http://localhost:3001, production mặc định Render
- *   https://emerald-bao-vinh-api.onrender.com.
+ *   http://localhost:3001, production mặc định Vercel
+ *   https://emerald-bao-vinh.vercel.app.
  *
  * LƯU Ý TIMEOUT (kiểm thử API 2026-12-03): khi backend chạy chế độ
  * fallback (chưa có MySQL), lần gọi đầu sau khi server khởi động có thể
@@ -18,7 +18,7 @@
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL?.trim() ||
   (import.meta.env.PROD
-    ? 'https://emerald-bao-vinh-api.onrender.com'
+    ? 'https://emerald-bao-vinh.vercel.app'
     : 'http://localhost:3001')
 
 export const API_TOKEN_KEY = 'ebv_token'

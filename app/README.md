@@ -21,7 +21,7 @@ frontend tự fallback về dữ liệu localStorage (khóa `ebv_accounts`,
 Biến môi trường (xem `.env.example`):
 
 - `VITE_API_URL` — mặc định local `http://localhost:3001`, production
-  `https://emerald-bao-vinh-api.onrender.com`.
+  `https://emerald-bao-vinh.vercel.app`.
 
 ## Deploy GitHub Pages
 
