@@ -302,11 +302,9 @@ export default function Header() {
               {t(item.labelKey)}
             </NavLink>
           ))}
-          {user ? null : (
-            <Link to="/dang-nhap" className="mnav-cta">
-              👤 {t('loginRegister')}
-            </Link>
-          )}
+          {/* Không còn nút Đăng ký/Đăng nhập ở cuối menu burger (đã bỏ
+              2026-12-03 theo yêu cầu: nút này chỉ ở trên thanh header,
+              tránh trùng lặp trên mobile). */}
         </nav>
       ) : null}
     </header>
