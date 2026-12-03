@@ -175,6 +175,8 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
   const [tourReady, setTourReady] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [coverHidden, setCoverHidden] = useState(false)
+  // Khóa ép tạo lại viewer (tăng khi tự thử lại sau lỗi WebGL lần đầu).
+  const [tourKey, setTourKey] = useState(0)
   const [panel, setPanel] = useState<PanelState | null>(null)
   const [lightbox, setLightbox] = useState<LightboxState | null>(null)
   const [amenSel, setAmenSel] = useState<string>(VR_INFOS[0]?.id ?? '')
@@ -183,8 +185,13 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
   const viewerRef = useRef<PannellumViewer | null>(null)
   const sceneRef = useRef<VrSceneId>('toan-canh')
   const zoomedInRef = useRef(false)
+  // Đã tự thử lại 1 lần sau lỗi WebGL trong lượt mở tour này chưa.
+  const webglRetriedRef = useRef(false)
   // Các cụm icon tiện ích đang mở rộng (id cụm — xem VR_AMENITY_CLUSTERS).
   const amenClusterOpenRef = useRef<Set<string>>(new Set())
+  // Độ dời giãn (spread) đã gắn lần cuối cho từng icon tiện ích
+  // (key: div hotspot; tránh set lại CSS var mỗi frame gây giật).
+  const amenSpreadRef = useRef(new Map<HTMLElement, string>())
 
   const sceneLabel = t(SCENE_LABEL_KEYS[scene])
 
@@ -617,6 +624,7 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
             clearActiveHotspot()
             // Thu gọn mọi cụm icon tiện ích khi rời cảnh (mở lại thì sạch).
             amenClusterOpenRef.current.clear()
+            amenSpreadRef.current.clear()
             // CHỐNG LƯỚI XÁM (báo cáo nghiên cứu §8): Pannellum dừng vòng
             // rAF khi nhàn rỗi + preserveDrawingBuffer:false nên buffer có
             // thể trống trong lúc fade 800ms / sau khi texture cảnh mới tải
@@ -625,6 +633,24 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
             forceRender()
             window.clearTimeout(sceneTimer)
             sceneTimer = window.setTimeout(() => forceRender(), 900)
+          }
+        })
+        // LỖI TẢI LẦN ĐẦU (2026-12-03): lần mở tour đầu tiên pano có thể
+        // báo "Your browser does not have the necessary WebGL support..."
+        // rồi kẹt (tải lại trang thì chạy) — lỗi khởi tạo WebGL thoáng qua,
+        // không phải máy không hỗ trợ (tour gốc chạy cùng trình duyệt).
+        // Tự thử lại 1 lần: tạo lại viewer từ đầu (tourKey đổi → effect
+        // chạy lại, div pano mount mới). Hết 1 lần thì thôi, hiện lỗi.
+        viewer.on('error', (msg?: unknown) => {
+          const text = String(msg ?? '')
+          if (!webglRetriedRef.current && /webgl/i.test(text)) {
+            webglRetriedRef.current = true
+            zoomedInRef.current = false
+            setTourReady(false)
+            setLoadError(false)
+            setTourKey((k) => k + 1)
+          } else {
+            setLoadError(true)
           }
         })
         // Chạm ra ngoài hotspot thông tin thì ẩn nhãn đang mở.
@@ -667,6 +693,11 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
         let lastW = 0
         let lastH = 0
         let lastClusterSig = ''
+        // Số hotspot trong pano — đổi khi chuyển cảnh (hotspot cảnh mới
+        // chỉ được tạo SAU khi ảnh pano tải xong, lúc góc nhìn đã yên;
+        // nếu không theo dõi thì vòng này không tính lại spread/off-frame
+        // cho icon cảnh mới vì yaw/pitch/hfov không đổi nữa).
+        let lastHsCount = -1
         const tickBand = () => {
           bandRaf = requestAnimationFrame(tickBand)
           const root = panoRef.current
@@ -677,13 +708,15 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
           const hfov = v.getHfov()
           const rect = root.getBoundingClientRect()
           const clusterSig = [...amenClusterOpenRef.current].sort().join(',')
+          const hsCount = root.querySelectorAll('.pnlm-hotspot-base').length
           if (
             yaw === lastYaw &&
             pitch === lastPitch &&
             hfov === lastHfov &&
             rect.width === lastW &&
             rect.height === lastH &&
-            clusterSig === lastClusterSig
+            clusterSig === lastClusterSig &&
+            hsCount === lastHsCount
           )
             return
           lastYaw = yaw
@@ -692,6 +725,7 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
           lastW = rect.width
           lastH = rect.height
           lastClusterSig = clusterSig
+          lastHsCount = hsCount
           if (!rect.width) return
           // Cụm icon tiện ích (theo từng cụm): mở rộng thì hiện đủ icon
           // thành viên ở đúng vị trí gốc + đổi badge thành pill "Thu gọn";
@@ -709,11 +743,163 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
                 el.classList.toggle('vr-cluster-open', open)
               })
           }
+          // GIÃN ICON TIỆN ÍCH + ẨN ICON NGOÀI KHUNG (sửa 2026-12-03):
+          // - Icon tiện ích (thành viên cụm đang mở + icon lẻ) chồng nhau
+          //   thì đẩy nhau ra tới khi hết chồng (vd 11–18 đè 19, 30 bị 31
+          //   che, cụm mid dồn thành búi) — chỉ dời trên màn hình (CSS var
+          //   --spread-x/y trên badge), KHÔNG đổi tọa độ pan/tilt gốc.
+          //   Thành viên cụm còn bị đẩy ra khỏi tâm cụm (tối thiểu 56px)
+          //   để khỏi đè lên nhau và lên badge cụm.
+          // - Icon bị pano đẩy ra ngoài khung nhìn (zoom-out hết cỡ: 42,
+          //   45, badge 2 rơi xuống dải nền tối ngoài mép ảnh) thì ẩn hẳn
+          //   (vr-amen-off) thay vì nổi lơ lửng.
+          // - Nhãn vòng chuyển cảnh (.vr-scene-name) và pill "Thu gọn" là
+          //   chướng ngại cố định: icon không được đè lên (vd 35 đè mất
+          //   chữ "M" của "Mặt Bằng").
+          const amenEls = Array.from(root.querySelectorAll<HTMLElement>('.vr-hs-amen'))
+          const clusterEls = Array.from(root.querySelectorAll<HTMLElement>('.vr-hs-amen-cluster'))
+          const clusterCenter = new Map<string, { x: number; y: number }>()
+          for (const ce of clusterEls) {
+            const r = ce.getBoundingClientRect()
+            clusterCenter.set(ce.dataset.cluster ?? '', {
+              x: r.left + r.width / 2,
+              y: r.top + r.height / 2,
+            })
+          }
+          const obstacles: { x: number; y: number; hw: number; hh: number }[] = []
+          root.querySelectorAll<HTMLElement>('.vr-scene-name').forEach((el) => {
+            const r = el.getBoundingClientRect()
+            if (r.width)
+              obstacles.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, hw: r.width / 2 + 4, hh: r.height / 2 + 4 })
+          })
+          root.querySelectorAll<HTMLElement>('.vr-cluster-collapse').forEach((el) => {
+            if (getComputedStyle(el).display === 'none') return
+            const r = el.getBoundingClientRect()
+            if (r.width)
+              obstacles.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, hw: r.width / 2 + 4, hh: r.height / 2 + 4 })
+          })
+          type AmenBox = { el: HTMLElement; cx: number; cy: number; hw: number; hh: number; ox: number; oy: number; memberOf: string }
+          const boxes: AmenBox[] = []
+          for (const el of amenEls) {
+            if (el.classList.contains('vr-amen-hidden')) continue
+            const r = el.getBoundingClientRect()
+            const cx = r.left + r.width / 2
+            const cy = r.top + r.height / 2
+            const off =
+              cx < rect.left - 12 || cx > rect.right + 12 || cy < rect.top - 12 || cy > rect.bottom + 12
+            el.classList.toggle('vr-amen-off', off)
+            if (off) {
+              if (amenSpreadRef.current.get(el)) {
+                amenSpreadRef.current.delete(el)
+                el.style.removeProperty('--spread-x')
+                el.style.removeProperty('--spread-y')
+              }
+              continue
+            }
+            const badge = el.querySelector<HTMLElement>('.vr-amen-badge')
+            const bw = badge ? badge.offsetWidth : 29
+            const bh = badge ? badge.offsetHeight : 29
+            boxes.push({ el, cx, cy, hw: bw / 2 + 2, hh: bh / 2 + 2, ox: 0, oy: 0, memberOf: el.dataset.cluster ?? '' })
+          }
+          for (const ce of clusterEls) {
+            const r = ce.getBoundingClientRect()
+            const cx = r.left + r.width / 2
+            const cy = r.top + r.height / 2
+            ce.classList.toggle(
+              'vr-amen-off',
+              cx < rect.left - 12 || cx > rect.right + 12 || cy < rect.top - 12 || cy > rect.bottom + 12,
+            )
+          }
+          // 1) Thành viên cụm mở: đẩy ra khỏi tâm cụm (tối thiểu 56px),
+          // giữ nguyên hướng từ tâm → vị trí gốc.
+          for (const b of boxes) {
+            if (!b.memberOf || !amenClusterOpenRef.current.has(b.memberOf)) continue
+            const c = clusterCenter.get(b.memberOf)
+            if (!c) continue
+            let dx = b.cx - c.x
+            let dy = b.cy - c.y
+            let d = Math.hypot(dx, dy)
+            if (d < 1) {
+              // Gần như trùng tâm cụm (vd icon 25) — đẩy theo góc riêng
+              // từ số thứ tự để khỏi đè lên nhau.
+              const n = Number(b.el.querySelector('.vr-amen-badge')?.textContent ?? '0') || 0
+              const a = ((n * 137.5) % 360) * (Math.PI / 180)
+              dx = Math.cos(a)
+              dy = Math.sin(a)
+              d = 1
+            }
+            const minD = 56
+            if (d < minD) {
+              const push = minD - d
+              b.ox += (dx / d) * push
+              b.oy += (dy / d) * push
+            }
+          }
+          // 2) Đẩy nhau ra khi 2 badge chồng (3 lượt để chuỗi icon dồn
+          // nhau — vd 26/27/28/29/43 xếp dọc — tách hẳn, không còn dư
+          // chồng chéo sau 1 lượt) + tránh chướng ngại (nhãn vòng, pill).
+          const placed = boxes.map((b) => ({ ...b, px: b.cx + b.ox, py: b.cy + b.oy }))
+          for (let pass = 0; pass < 3; pass++) {
+            for (let i = 0; i < placed.length; i++) {
+              for (let j = i + 1; j < placed.length; j++) {
+                const a = placed[i]
+                const c = placed[j]
+                const overlapX = a.hw + c.hw - Math.abs(a.px - c.px)
+                const overlapY = a.hh + c.hh - Math.abs(a.py - c.py)
+                if (overlapX <= 0 || overlapY <= 0) continue
+                if (overlapX < overlapY) {
+                  const push = overlapX / 2 + 1
+                  const dir = a.px < c.px ? -1 : 1
+                  a.px += dir * push
+                  c.px -= dir * push
+                } else {
+                  const push = overlapY / 2 + 1
+                  const dir = a.py < c.py ? -1 : 1
+                  a.py += dir * push
+                  c.py -= dir * push
+                }
+              }
+            }
+          }
+          for (const p of placed) {
+            for (const o of obstacles) {
+              const overlapX = p.hw + o.hw - Math.abs(p.px - o.x)
+              const overlapY = p.hh + o.hh - Math.abs(p.py - o.y)
+              if (overlapX <= 0 || overlapY <= 0) continue
+              if (overlapX < overlapY) {
+                p.px += (p.px < o.x ? -1 : 1) * (overlapX + 2)
+              } else {
+                p.py += (p.py < o.y ? -1 : 1) * (overlapY + 2)
+              }
+            }
+          }
+          // 3) Ghi độ dời vào CSS var (capped: thành viên cụm tối đa 60px,
+          // icon lẻ tối đa 28px — không bay xa vị trí gốc).
+          for (const p of placed) {
+            let ox = p.px - p.cx
+            let oy = p.py - p.cy
+            const m = Math.hypot(ox, oy)
+            const cap = p.memberOf && amenClusterOpenRef.current.has(p.memberOf) ? 60 : 28
+            if (m > cap) {
+              ox = (ox / m) * cap
+              oy = (oy / m) * cap
+            }
+            const key = `${Math.round(ox * 2) / 2},${Math.round(oy * 2) / 2}`
+            if (amenSpreadRef.current.get(p.el) !== key) {
+              amenSpreadRef.current.set(p.el, key)
+              p.el.style.setProperty('--spread-x', `${Math.round(ox * 2) / 2}px`)
+              p.el.style.setProperty('--spread-y', `${Math.round(oy * 2) / 2}px`)
+            }
+          }
           root.querySelectorAll<HTMLElement>('.vr-hs').forEach((el) => {
             const r = el.getBoundingClientRect()
             const pxp = ((r.left + r.width / 2 - rect.left) / rect.width) * 100
-            const inView = el.style.visibility !== 'hidden' && pxp > -2 && pxp < 102
             const dotY = r.top + r.height / 2 - rect.top
+            // Chấm chỉ hiện khi còn trong khung nhìn cả ngang lẫn dọc
+            // (zoom-out hết cỡ chấm rơi ngoài mép pano thì ẩn, khỏi nổi
+            // lơ lửng trên dải nền tối — như icon tiện ích vr-amen-off).
+            const inView =
+              el.style.visibility !== 'hidden' && pxp > -2 && pxp < 102 && dotY > -12 && dotY < rect.height + 12
             const flip = dotY < 150
             const edge = pxp < 14 ? 'l' : pxp > 86 ? 'r' : ''
             const key = `${inView ? 1 : 0}|${flip ? 1 : 0}|${edge}`
@@ -735,10 +921,11 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
       window.clearTimeout(sceneTimer)
       if (bandRaf) cancelAnimationFrame(bandRaf)
       cleanups.forEach((fn) => fn())
+      amenSpreadRef.current.clear()
       viewer?.destroy()
       viewerRef.current = null
     }
-  }, [loaded])
+  }, [loaded, tourKey])
 
   const goScene = (id: VrSceneId) => {
     sceneRef.current = id
@@ -832,7 +1019,7 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
         <div className={`vr-stage${large ? ' vr-large' : ''}`}>
           {loaded ? (
             <>
-              <div ref={panoRef} className="vr-pano" aria-label={t('vrTitle')} />
+              <div key={tourKey} ref={panoRef} className="vr-pano" aria-label={t('vrTitle')} />
               <div
                 className={`vr-loading${tourReady ? ' hide' : ''}`}
                 aria-hidden={tourReady}
@@ -846,7 +1033,10 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
             <button
               type="button"
               className="vr-cover"
-              onClick={() => setLoaded(true)}
+              onClick={() => {
+                webglRetriedRef.current = false
+                setLoaded(true)
+              }}
               aria-label={t('vrWatch')}
             >
               {!coverHidden ? (

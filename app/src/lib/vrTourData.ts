@@ -188,7 +188,8 @@ export const VR_AMENITY_ICONS: VrAmenityIcon[] = [
   { hsId: 'hs_mdc8k0', num: '38', pan: -111.4, tilt: -64.6, size: 25, title: '38. Vườn Bằng Lăng', images: [`${INFO_IMG}anh-minh-hoa.webp`] },
   { hsId: 'hs_3h7azy', num: '39', pan: -125.5, tilt: -69.7, size: 25, title: '39. Vườn Sơn Thủy', images: [`${INFO_IMG}tien-ich-39.webp`] },
   { hsId: 'hs_v44siv', num: '40', pan: 30.1, tilt: -66.5, size: 25, title: '40. Tuyến phố đi bộ', images: [`${INFO_IMG}tien-ich-40.webp`] },
-  { hsId: 'hs_jz44e7', num: '40', pan: -22.7, tilt: -66.2, size: 25, title: '40. Tuyến phố đi bộ', images: [`${INFO_IMG}tien-ich-40.webp`] },
+  // (Đã bỏ bản trùng hs_jz44e7 num '40' pan -22.7 — gốc có 2 icon #40 nhưng
+  // web mình chỉ giữ 1 để khỏi hiện trùng 2 lần trong DOM, sửa 2026-12-03.)
   { hsId: 'hs_fr753z', num: '41', pan: 4.1, tilt: -65.9, size: 25, title: '41. Cổng Bắc', images: [`${INFO_IMG}tien-ich-41.webp`] },
   { hsId: 'hs_ac1kj5', num: '42', pan: -168.91, tilt: -65.4, size: 25, title: '42. Cổng Nam', images: [`${INFO_IMG}tien-ich-42.webp`] },
   { hsId: 'hs_o6nmpq', num: '43', pan: -85.7, tilt: -83.9, size: 20, title: '43. Bãi đỗ xe số 1', images: [`${INFO_IMG}tien-ich-43.webp`] },
