@@ -4,8 +4,8 @@ import Vr360Player from '../components/Vr360Player'
 import { useUi } from '../context/UiContext'
 
 /**
- * Trang riêng tour VR360 — /vr360. Tour Pano2VR (vr360.com.vn), nhúng bằng
- * iframe theo cơ chế click-to-load giống mục trang chủ, khung lớn hơn.
+ * Trang riêng tour VR360 — /vr360. Tour riêng của web (Pannellum tự host,
+ * ảnh 360 và ảnh tiện ích đã tải về host trên web mình), khung lớn hơn.
  */
 export default function Vr360Page() {
   const { t } = useUi()

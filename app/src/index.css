@@ -1,14 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Muli:wght@400;700&family=Mulish:wght@400;700&display=swap');
 @import "tailwindcss";
 
 /* 4 font của web chính thức (Huy chốt 15:45 2026-12-03) — phân vai:
-   - Archivo Light 300 (file TTF gốc tự host trên CDN LadiPage, đã kiểm chứng
-     HTTP 200, 119.592 byte, CORS *, có glyph tiếng Việt) làm font mặc định
-     toàn trang; các weight 400–900 của Archivo nạp qua Google Fonts (WOFF2,
-     subset vietnamese) để tiêu đề/số quan trọng đậm bằng weight THẬT.
-   - Muli 400/700 (Google Fonts): các khối danh sách. Mulish 400/700
-     (Google Fonts): nội dung trang con. UTM Times (file TTF gốc LadiPage,
-     HTTP 200, 58.304 byte, CORS *): chữ serif trên trang con.
+   - Archivo 300–900 (Google Fonts, WOFF2, subset vietnamese, display=swap)
+     nạp qua <link> trong app/index.html (kèm preconnect) — KHÔNG dùng
+     @import trong CSS nữa (link phát hiện font sớm hơn, tránh tải trùng).
+     Ngoài ra vẫn giữ @font-face Archivo Light 300 TTF gốc LadiPage bên
+     dưới làm dự phòng. Archivo Light 300 làm font mặc định toàn trang;
+     tiêu đề/số quan trọng đậm bằng weight THẬT 700/800/900.
+   - Muli 400/600/700/800 (Google Fonts): các khối danh sách. Mulish
+     400/600/700/800 (Google Fonts): nội dung trang con. UTM Times (file
+     TTF gốc LadiPage, HTTP 200, 58.304 byte, CORS *): chữ serif trên
+     trang con.
    KHÔNG dùng faux-bold: mọi chỗ đậm đều dùng weight thật đã nạp (xem
    font-weight trong file — chỉ dùng 300/400/500/600/700/800/900). */
 @font-face{
@@ -68,7 +70,7 @@
   --bg:#F0FDFA; --bg2:#DEF7F0; --ink:#134E4A; --muted:#475569; --line:rgba(255,255,255,.65);
   --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.82); --glass-border:rgba(153,246,228,.65);
   --glass-shadow:0 18px 45px rgba(19,78,74,.14), inset 0 1px 0 rgba(255,255,255,.9);
-  --header-bg:rgba(255,255,255,.62);
+  --header-bg:#FFFFFF;
   --r-xl:36px; --r-lg:28px; --r-md:22px;
 }
 @media (prefers-color-scheme: dark){
@@ -76,7 +78,7 @@
   --color-background:#04211D; --color-foreground:#ECFDF5; --color-muted-foreground:#B9D6CF; --color-border:rgba(153,246,228,.28);
   --glass:rgba(10,42,36,.62); --glass-strong:rgba(10,42,36,.84); --glass-border:rgba(153,246,228,.22);
   --glass-shadow:0 18px 45px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
-  --header-bg:rgba(6,32,28,.66);}
+  --header-bg:#06201C;}
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -178,8 +180,10 @@ nav.main a:hover{background:rgba(20,184,166,.16);color:var(--green-dark);transfo
 .hl.hl-gold{background:linear-gradient(160deg,rgba(255,224,102,.95),rgba(245,197,24,.88));color:#231a05;border-color:rgba(255,255,255,.6)}
 .hl span{font-size:13.5px;font-weight:700;display:block;opacity:.92}
 .hl b{font-size:27px;display:block;line-height:1.2}
-.hero-feats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px auto 0;max-width:860px}
-.feat{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;transition:all .3s ease}
+/* 4 pill hero: lưới 2×2 cân đối (thay flex-wrap 3+1) — vừa một khối ở
+   960/1280/1920px cho cả VI lẫn EN, không tràn ngang. */
+.hero-feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;justify-content:center;margin:20px auto 0;max-width:640px}
+.feat{display:inline-flex;gap:8px;align-items:center;justify-content:center;text-align:center;min-width:0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;transition:all .3s ease}
 .feat:hover{background:rgba(255,255,255,.24);transform:translateY(-3px)}
 .feat b{color:#99F6E4}
 .hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px}
@@ -189,10 +193,16 @@ nav.main a:hover{background:rgba(20,184,166,.16);color:var(--green-dark);transfo
 /* Stats — glass pills row */
 .stats{margin-top:-44px;position:relative;z-index:5;padding:0 20px}
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1140px;margin:0 auto}
-.stat{background:var(--glass-strong);border:1px solid var(--glass-border);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-radius:30px;padding:20px 14px;text-align:center;box-shadow:var(--glass-shadow);transition:transform .35s ease}
+/* Dãy 4 thẻ trắng dưới hero: nền TRẮNG ĐẶC (bỏ kính bán trong suốt
+   var(--glass-strong) + backdrop-filter) — thẻ vẫn tràn lên đáy hero tối
+   (margin-top:-44px) nhưng không còn ngả xám ở 1/3 trên / cắt đôi. */
+.stat{background:#FFFFFF;border:1px solid var(--glass-border);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:30px;padding:20px 14px;text-align:center;box-shadow:var(--glass-shadow);transition:transform .35s ease}
 .stat:hover{transform:translateY(-6px) scale(1.02)}
 .stat b{font-size:20px;color:var(--green-dark);display:block}
 @media(prefers-color-scheme:dark){.stat b{color:#5EEAD4}}
+/* Nền đặc ở chế độ tối: xanh đậm đặc thay cho kính tối bán trong suốt. */
+@media(prefers-color-scheme:dark){.stat{background:#0A2A24}}
+html[data-theme="dark"] .stat{background:#0A2A24}
 .stat span{font-size:13px;color:var(--muted)}
 @media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 
@@ -594,12 +604,12 @@ nav.main a.active, .mobile-nav a.active{box-shadow:inset 0 0 0 1px rgba(153,246,
    #008 Nút copy đổi dấu tick · #437 Tooltip · #424 Accordion FAQ · #307 Chữ gõ xoay · #281 Highlight quét
    #348 Huy hiệu chữ xoay tròn · #478 QR chia sẻ · #215 Bong bóng chat mở rộng · #373 Gạch chân nav · #414/#252 Thông báo pill */
 /* Chuyển sáng/tối thủ công (#447) — ghi đè biến theo data-theme */
-html[data-theme="dark"]{--bg:#04211D;--bg2:#07332C;--ink:#ECFDF5;--muted:#B9D6CF;--line:rgba(255,255,255,.14);--glass:rgba(10,42,36,.62);--glass-strong:rgba(10,42,36,.84);--glass-border:rgba(153,246,228,.22);--glass-shadow:0 18px 45px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);--header-bg:rgba(6,32,28,.66);--color-background:#04211D;--color-foreground:#ECFDF5;--color-muted-foreground:#B9D6CF;--color-border:rgba(153,246,228,.28)}
+html[data-theme="dark"]{--bg:#04211D;--bg2:#07332C;--ink:#ECFDF5;--muted:#B9D6CF;--line:rgba(255,255,255,.14);--glass:rgba(10,42,36,.62);--glass-strong:rgba(10,42,36,.84);--glass-border:rgba(153,246,228,.22);--glass-shadow:0 18px 45px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);--header-bg:#06201C;--color-background:#04211D;--color-foreground:#ECFDF5;--color-muted-foreground:#B9D6CF;--color-border:rgba(153,246,228,.28)}
 html[data-theme="dark"] .kicker,html[data-theme="dark"] .stat b,html[data-theme="dark"] .lot-code,html[data-theme="dark"] .time,html[data-theme="dark"] .icon,html[data-theme="dark"] .loc-card h3,html[data-theme="dark"] .pay-card b.big2,html[data-theme="dark"] .page-crumb a,html[data-theme="dark"] .amen div .ic{color:#5EEAD4}
 html[data-theme="dark"] form.reg input,html[data-theme="dark"] form.reg select,html[data-theme="dark"] form.reg textarea,html[data-theme="dark"] .quiz select{background:rgba(255,255,255,.07)}
 html[data-theme="dark"] .lot-meta div,html[data-theme="dark"] .lot-facts div{background:rgba(255,255,255,.06)}
 html[data-theme="dark"] .sat-wrap{background:rgba(255,255,255,.06)}
-html[data-theme="light"]{--bg:#F0FDFA;--bg2:#DEF7F0;--ink:#134E4A;--muted:#475569;--line:rgba(255,255,255,.65);--glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.82);--glass-border:rgba(153,246,228,.65);--glass-shadow:0 18px 45px rgba(19,78,74,.14), inset 0 1px 0 rgba(255,255,255,.9);--header-bg:rgba(255,255,255,.62);--color-background:#F0FDFA;--color-foreground:#134E4A;--color-muted-foreground:#475569;--color-border:#99F6E4}
+html[data-theme="light"]{--bg:#F0FDFA;--bg2:#DEF7F0;--ink:#134E4A;--muted:#475569;--line:rgba(255,255,255,.65);--glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.82);--glass-border:rgba(153,246,228,.65);--glass-shadow:0 18px 45px rgba(19,78,74,.14), inset 0 1px 0 rgba(255,255,255,.9);--header-bg:#FFFFFF;--color-background:#F0FDFA;--color-foreground:#134E4A;--color-muted-foreground:#475569;--color-border:#99F6E4}
 html[data-theme="light"] .kicker,html[data-theme="light"] .stat b,html[data-theme="light"] .lot-code,html[data-theme="light"] .time,html[data-theme="light"] .icon,html[data-theme="light"] .loc-card h3,html[data-theme="light"] .pay-card b.big2,html[data-theme="light"] .page-crumb a{color:var(--green-dark)}
 html[data-theme="light"] .amen div .ic{color:var(--green-dark)}
 html[data-theme="light"] form.reg input,html[data-theme="light"] form.reg select,html[data-theme="light"] form.reg textarea,html[data-theme="light"] .quiz select{background:rgba(255,255,255,.55)}
@@ -951,7 +961,7 @@ h1,h2,h3{font-family:var(--font-sans);font-weight:800;letter-spacing:-.015em;col
      chính thức): tiện ích nội khu (.amen), thông số sản phẩm (.spec-list),
      pháp lý (.legal-list), mốc tiến độ (.timeline), trạng thái hạ tầng
      (.fly-status), tiện ích theo vị trí (.loc-card li). Weight rơi vào
-     400/700 thật đã nạp (không dùng 800/900 trên Muli).
+     400/600/700/800 thật đã nạp (không dùng 900 trên Muli).
    - Tiêu đề serif trang Pháp lý dùng UTM Times 400 (đúng vai 1 tiêu đề
      #HEADLINE248 ở trang con /phap-ly-du-an) — để 400, không ép 800 để
      tránh faux-bold (chỉ có 1 file UTM Times 400). */
@@ -2681,7 +2691,9 @@ header.site-head .mobile-nav {
 /* --- Mục Tin tức (nguồn: emerald-bao-vinh-news-prep/code/news.css; phần
    Video trong file nguồn đã bỏ theo quyết định 15:42) --- */
 .news-sec{padding:clamp(28px,5vw,56px) 0}
-.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+/* Lưới tin tức: 4 cột trên desktop — 4 bài trang chủ vừa một hàng, 8 bài
+   /tin-tuc thành 2 hàng 4 cân đối; ≤1000px 2×2, ≤640px 1 cột. */
+.news-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 @media(max-width:1000px){.news-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.news-grid{grid-template-columns:1fr}}
 .news-card{overflow:hidden;border-radius:var(--r-lg);transition:transform .35s cubic-bezier(.22,.8,.3,1)}
@@ -2701,7 +2713,7 @@ header.site-head .mobile-nav {
 .news-more-wrap{margin-top:26px;text-align:center}
 .news-note{margin:18px 0 0;text-align:center;color:var(--muted);font-size:13.5px}
 
-/* --- Mục VR360 (click-to-load; tour Pano2VR vr360.com.vn) --- */
+/* --- Mục VR360 (click-to-load; tour riêng Pannellum tự host) --- */
 .vr-sec{padding:clamp(28px,5vw,56px) 0}
 .vr-frame{overflow:hidden;border-radius:var(--r-lg)}
 .vr-scenes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--glass-border)}
@@ -2737,6 +2749,52 @@ header.site-head .mobile-nav {
 .vr-cta h3{font-size:clamp(20px,3vw,26px);margin:0 0 8px}
 .vr-cta p{color:var(--muted);margin:0 0 18px}
 .vr-cta-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ---- Tour VR360 riêng (Pannellum tự host) ---- */
+.vr-pano{position:absolute;inset:0}
+.vr-scene{transition:transform .18s ease,background .25s ease,color .25s ease,border-color .25s ease}
+.vr-scene:active{transform:scale(.95)}
+.vr-bar .vr-bar-on{background:linear-gradient(135deg,#14B8A6,#0F766E);color:#fff;border-color:transparent}
+.vr-zoom{min-width:44px;padding:9px 12px;font-size:18px;line-height:1}
+/* Hotspot chấm sáng teal có nhịp đập (ghi đè sprite mặc định của Pannellum) */
+.vr-pano .pnlm-hotspot.vr-hs{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background-image:none;background:radial-gradient(circle at 35% 35%,#5eead4,#0F766E 60%,#0b4f49);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 4px rgba(20,184,166,.35),0 0 18px rgba(20,184,166,.8);cursor:pointer}
+.vr-pano .pnlm-hotspot.vr-hs::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(94,234,212,.9);animation:vr-pulse 2s ease-out infinite}
+@keyframes vr-pulse{0%{transform:scale(.6);opacity:1}70%{transform:scale(1.5);opacity:0}100%{transform:scale(1.5);opacity:0}}
+/* Hotspot chuyển cảnh: nút tròn teal có mũi tên */
+.vr-pano .pnlm-hotspot.vr-hs-scene{width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background-image:none;background:linear-gradient(135deg,#14B8A6,#0F766E);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(20,184,166,.6);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800}
+.vr-pano .pnlm-hotspot.vr-hs-scene::before{content:"→";line-height:1}
+.vr-pano .pnlm-hotspot.vr-hs-scene::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(94,234,212,.8);animation:vr-pulse 2.4s ease-out infinite}
+/* Tooltip thủy tinh theo phong cách web */
+.vr-pano .pnlm-tooltip span{background:rgba(11,46,42,.92);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.vr-pano .pnlm-tooltip span::after{border-top-color:rgba(11,46,42,.92)}
+@media(max-width:640px){.vr-pano .pnlm-tooltip span{white-space:normal;max-width:220px;text-align:center}}
+/* Panel trượt mở mượt mà */
+.vr-panel{border-top:1px solid var(--glass-border);padding:16px 16px 18px;animation:vr-panel-in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes vr-panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.vr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.vr-panel-head h4{margin:0;font-size:clamp(17px,2.6vw,20px)}
+.vr-panel-close{width:38px;height:38px;border-radius:50%;border:1px solid var(--glass-border);background:var(--glass);color:var(--ink);font-size:15px;cursor:pointer;flex:none;transition:transform .18s ease}
+.vr-panel-close:active{transform:scale(.92)}
+.vr-panel-note{margin:0 0 12px;color:var(--muted);font-size:13.5px}
+.vr-info p{margin:0 0 14px;font-size:15px}
+.vr-info-actions{display:flex;gap:10px;flex-wrap:wrap}
+.vr-amen-view,.vr-fp-view,.vr-project-item{margin:0 0 14px}
+.vr-amen-view img,.vr-fp-view img,.vr-project-item img{width:100%;display:block;border-radius:12px}
+.vr-fp-view img{background:#fff}
+.vr-amen-view figcaption,.vr-fp-view figcaption,.vr-project-item figcaption{margin-top:8px;font-weight:700;font-size:14.5px;text-align:center}
+.vr-amen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:420px;overflow:auto;padding-right:4px}
+.vr-amen{border:1px solid var(--glass-border);background:var(--glass);border-radius:12px;overflow:hidden;padding:0;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit;transition:transform .18s ease,border-color .2s ease,box-shadow .2s ease}
+.vr-amen:hover{transform:translateY(-2px)}
+.vr-amen.on{border-color:#14B8A6;box-shadow:0 0 0 2px rgba(20,184,166,.5)}
+.vr-amen img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.vr-amen span{display:block;padding:8px 10px;font-size:12.5px;font-weight:700;line-height:1.35}
+.vr-fp-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.vr-fp-chip{border:1px solid var(--glass-border);background:var(--glass);color:var(--ink);font-weight:700;font-size:13.5px;padding:8px 13px;border-radius:999px;cursor:pointer;min-height:40px;transition:transform .18s ease,background .25s ease}
+.vr-fp-chip:active{transform:scale(.95)}
+.vr-fp-chip.on{background:linear-gradient(135deg,#14B8A6,#0F766E);color:#fff;border-color:transparent}
+.vr-map-view{overflow:auto;max-height:60vh;border-radius:12px;margin-bottom:12px}
+.vr-map-view img{width:100%;display:block}
+.vr-project-item img{border:1px solid var(--glass-border)}
 
 /* ===== HERO SLIDER — 6 ảnh hero-new làm nền full-bleed, nội dung phủ trên ảnh =====
    Độ nổi bật trên ảnh (Huy chốt 16:27): lớp phủ tối gradient NHIỀU LỚP, đậm
@@ -2780,9 +2838,10 @@ header.site-head .mobile-nav {
 .hero-dots button:hover i{background:rgba(255,255,255,.8)}
 .hero-dots button.on i{background:#fff;transform:scale(1.25);box-shadow:0 0 0 3px rgba(255,255,255,.3)}
 @media(max-width:640px){
-  .hero-arrow{width:44px;height:44px;min-height:44px}
-  .hero-prev{left:8px}
-  .hero-next{right:8px}
+  /* Mũi tên slider ẨN trên mobile (≤640px): vuốt + chấm chọn slide đã đủ,
+     không còn chạm mép thẻ số liệu "Diện tích 133 m²" / "Ngân hàng hỗ trợ 70%".
+     Desktop giữ nguyên mũi tên. */
+  .hero-arrow{display:none}
   .hero-dots{bottom:48px;right:16px}
 }
 @media (prefers-reduced-motion: reduce){.hero-slide{transition:none}}
@@ -2794,3 +2853,69 @@ header.site-head .mobile-nav {
   .hero-illus{bottom:48px;left:16px;font-size:11.5px;padding:6px 11px}
   .hero-illus .ic{width:13px;height:13px}
 }
+
+/* ==========================================================================
+   SỬA HEADER + NÚT NỔI + HERO — 2026-12-03 (4 lỗi bố cục).
+   Khối CUỐI file nên thắng mọi quy tắc header/hero/float-call trước đó.
+   1) HEADER NỀN ĐẶC: --header-bg đã đổi thành màu đặc ở :root /
+      prefers-color-scheme / html[data-theme] (sáng #FFFFFF, tối #06201C).
+      Ở đây ép thêm cho 2 pill (.header-in, .mobile-nav): nền đặc +
+      background-image:none (thắng quy tắc mobile ≤640px thay nền kính
+      bằng ảnh bg-blur.webp + gradient trắng .8 — lớp ảnh đó vẫn cho nội
+      dung bên dưới lộ mờ qua), blur tăng 20px → 28px chỉ làm lớp phụ.
+      Ticker giữ nguyên gradient teal (đã gần đặc .94/.92, không phải
+      chỗ chữ lộ qua). Khung ngoài header.site-head giữ trong suốt như
+      demo — 2 pill mới là header nhìn thấy; khe 8–10px giữa các pill
+      vẫn thấy nền trang (đúng demo), không còn chữ chồng lên menu.
+      Header vẫn sticky, KHÔNG tự ẩn khi cuộn (giữ nút Profile).
+   2) HERO PADDING-TOP (mobile ≤640px): tiêu đề "NHẬN BOOKING" bị header
+      dính che phần trên khi hero lên tới mép trên viewport (nhảy anchor
+      #main qua skip-link, khôi phục vị trí cuộn). Đo từ CSS:
+      header dính khi cuộn = top 8px + ticker ~27px (tag 10.5px + đệm
+      4px×2 + viền 2px) + khe 8px + pill 60px (nội dung 44px + đệm 7px×2
+      + viền 2px) ≈ 103px tới đáy header. H1 nằm dưới mép hero:
+      shell đệm trên 14px + badge ~30px + margin h1 6px ≈ 50px.
+      Cần padding-top ≥ 103 + 10 (khe thở) − 50 = 63px → lấy 68px
+      (+ env(safe-area-inset-top) nếu máy có tai thỏ). Hero là ảnh
+      full-bleed nên đệm thêm chỉ hiện thêm ảnh phía trên shell, không
+      tạo dải trắng. + scroll-margin-top cho .hero/#main để nhảy anchor
+      luôn đáp dưới header (desktop ≈ 140px).
+   3) NÚT NỔI Zalo/điện thoại: trước đây .float-call luôn hiện (JS chỉ
+      toggle class .show nhưng KHÔNG có rule CSS nào cho .show nên
+      toggle vô hiệu) và đè CTA "Xem bảng giá" lúc hero đang hiển thị.
+      Nay mặc định ẨN (opacity 0 + visibility hidden + không nhận chạm),
+      chỉ .show khi JS đo đã cuộn qua hết hero (xem App.tsx). Đây là
+      thay đổi hành vi so với quyết định cũ "nút nổi luôn hiện".
+      Hiệu ứng floatY + vị trí góc phải dưới giữ nguyên.
+   4) #toTop — KHUNG VUÔNG (chưa tìm ra nguyên nhân chắc chắn bằng code):
+      đã loại trừ outline (lần 2 đã outline:none, độ ưu tiên (1,1,0)
+      thắng :focus-visible toàn cục), border (tròn theo radius 50%),
+      focus (mọi trạng thái đã phủ), reset Tailwind (preflight chỉ có
+      :-moz-focusring outline:auto, thua #toTop:focus). Nghi vấn còn
+      lại: vùng backdrop-filter:blur(16px) vẽ vuông trên nền tròn ở
+      một số trình duyệt, hoặc bundle live cũ chưa có lần 2. Củng cố:
+      bỏ backdrop-filter, nền đặc (#FFFFFF / tối #0A2A24 = --glass-strong
+      đặc lại) — nút 52px nhìn y hệt (nền cũ đã đặc .82), chỉ mất lớp
+      mờ không nhìn thấy. Cần kiểm chứng trực quan trên live sau deploy.
+   ========================================================================== */
+header.site-head .header-in,
+header.site-head .mobile-nav{
+  background-color:var(--header-bg);
+  background-image:none;
+  backdrop-filter:blur(28px) saturate(1.6);
+  -webkit-backdrop-filter:blur(28px) saturate(1.6);
+}
+/* Nhảy anchor (#main, .hero) luôn đáp dưới header dính. */
+.hero{scroll-margin-top:calc(140px + env(safe-area-inset-top,0px))}
+main#main{scroll-margin-top:calc(140px + env(safe-area-inset-top,0px))}
+@media(max-width:640px){
+  .hero{padding-top:calc(68px + env(safe-area-inset-top,0px))}
+}
+/* Nút nổi: ẩn tới khi cuộn qua hết hero (class .show do JS gắn). */
+.float-call{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);transition:opacity .35s var(--ease),visibility .35s var(--ease),transform .35s var(--ease)}
+.float-call.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){.float-call{transition:none}}
+/* #toTop: nền đặc + bỏ backdrop-filter (củng cố vụ khung vuông, xem (4)). */
+#toTop{background:#FFFFFF;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media (prefers-color-scheme:dark){#toTop{background:#0A2A24}}
+html[data-theme="dark"] #toTop{background:#0A2A24}
