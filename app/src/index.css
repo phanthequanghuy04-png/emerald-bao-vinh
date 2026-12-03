@@ -2728,6 +2728,11 @@ header.site-head .mobile-nav {
 .vr-scenes span{font-weight:800;font-size:13.5px;color:var(--muted);white-space:nowrap}
 .vr-scene{border:1px solid var(--glass-border);background:var(--glass);color:var(--ink);font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:44px}
 .vr-scene.on{background:linear-gradient(135deg,#14B8A6,#0F766E);color:#fff;border-color:transparent}
+/* Nhóm mở panel Tiện ích / Mặt bằng dời lên hàng "Chọn điểm xem"
+   (2026-12-03): tách khỏi nút chuyển cảnh bằng vạch dọc, đẩy sang phải
+   trên desktop; mobile hàng cuộn ngang nên nhóm nối tiếp sau các cảnh. */
+.vr-scenes-tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+.vr-scenes-div{width:1px;align-self:stretch;margin:4px 2px;background:var(--glass-border)}
 @media(max-width:640px){.vr-scenes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.vr-scenes::-webkit-scrollbar{display:none}}
 .vr-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:75vh;background:linear-gradient(160deg,#0F766E,#0B2E2A)}
 .vr-stage.vr-large{aspect-ratio:auto;height:min(78vh,820px);min-height:480px}

@@ -807,6 +807,27 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
               {t(SCENE_LABEL_KEYS[s.id])}
             </button>
           ))}
+          {loaded ? (
+            <span className="vr-scenes-tools">
+              <span className="vr-scenes-div" aria-hidden="true" />
+              <button
+                type="button"
+                className={`vr-scene${panel?.kind === 'amenities' ? ' on' : ''}`}
+                aria-pressed={panel?.kind === 'amenities'}
+                onClick={() => togglePanel('amenities')}
+              >
+                {t('vrAmenities')}
+              </button>
+              <button
+                type="button"
+                className={`vr-scene${panel?.kind === 'floorplan' ? ' on' : ''}`}
+                aria-pressed={panel?.kind === 'floorplan'}
+                onClick={() => togglePanel('floorplan')}
+              >
+                {t('vrFloorplan')}
+              </button>
+            </span>
+          ) : null}
         </div>
         <div className={`vr-stage${large ? ' vr-large' : ''}`}>
           {loaded ? (
@@ -850,22 +871,6 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
         {loaded ? (
           <>
             <div className="vr-bar">
-              <button
-                type="button"
-                className={`btn btn-outline${panel?.kind === 'amenities' ? ' vr-bar-on' : ''}`}
-                onClick={() => togglePanel('amenities')}
-                aria-pressed={panel?.kind === 'amenities'}
-              >
-                {t('vrAmenities')}
-              </button>
-              <button
-                type="button"
-                className={`btn btn-outline${panel?.kind === 'floorplan' ? ' vr-bar-on' : ''}`}
-                onClick={() => togglePanel('floorplan')}
-                aria-pressed={panel?.kind === 'floorplan'}
-              >
-                {t('vrFloorplan')}
-              </button>
               <button
                 type="button"
                 className={`btn btn-outline${panel?.kind === 'map' ? ' vr-bar-on' : ''}`}
