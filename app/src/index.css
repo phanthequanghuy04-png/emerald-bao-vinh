@@ -2925,3 +2925,32 @@ main#main{scroll-margin-top:calc(140px + env(safe-area-inset-top,0px))}
 #toTop{background:#FFFFFF;backdrop-filter:none;-webkit-backdrop-filter:none}
 @media (prefers-color-scheme:dark){#toTop{background:#0A2A24}}
 html[data-theme="dark"] #toTop{background:#0A2A24}
+
+/* ==========================================================================
+   HEADER: LẤP KHE TRONG SUỐT GIỮA TICKER VÀ NAV — 2026-12-03 (kiểm chứng
+   trực quan 17:20 desktop 1919px: nav đã trắng đặc, ticker đã xanh đặc,
+   nhưng khe 10px giữa ticker và nav (margin-bottom:10px của ticker +
+   margin-top:10px của mobile-nav khi mở) vẫn để lộ nội dung cuộn qua,
+   chữ bị cắt đôi. Nguyên nhân: khung ngoài header.site-head trong suốt
+   (khối "HEADER PILL THEO DEMO v22" đặt background:transparent; chỉ
+   2 pill có nền đặc).
+   Sửa: phủ nền ĐẶC var(--header-bg) lên chính khung dính, đồng thời thu
+   khung ôm sát các pill (rộng bằng pill rộng nhất, căn giữa, bo 28px)
+   để nền đặc chỉ lấp đúng cụm header, không thành dải dài full-width.
+   Ticker (gradient teal) và pill nav vẫn hiện lên trên nền khung.
+   Khung giữ sticky top:12px, KHÔNG tự ẩn khi cuộn; overflow:visible giữ
+   nguyên để dropdown tài khoản/ngôn ngữ tràn ra ngoài được.
+   ========================================================================== */
+header.site-head{
+  background-color:var(--header-bg);
+  background-image:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  width:min(1180px,calc(100% - 28px));
+  margin:12px auto 0;
+  border-radius:28px;
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+}
+@media(min-width:1600px){
+  header.site-head{width:min(1320px,calc(100% - 28px))}
+}
