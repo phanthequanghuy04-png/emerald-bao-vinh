@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 /** Nút submit có trạng thái loading: spinner + "Đang xử lý..." (yêu cầu kỹ thuật 2026-12-03). */
@@ -31,10 +32,11 @@ export function SubmitButton({
   )
 }
 
+/** Lỗi dưới ô nhập — class .ferr demo (kèm .show vì chỉ render khi có lỗi). */
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null
   return (
-    <p className="field-error" role="alert">
+    <p className="ferr show" role="alert">
       {message}
     </p>
   )
@@ -57,13 +59,14 @@ export function PasswordField({
   placeholder?: string
   autoComplete?: string
 }) {
+  const [show, setShow] = useState(false)
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <div className="input-with-btn">
+      <div className="pw-wrap">
         <input
           id={id}
-          type="password"
+          type={show ? 'text' : 'password'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
@@ -73,19 +76,21 @@ export function PasswordField({
         />
         <button
           type="button"
-          className="show-pass"
-          aria-label="Hiện / ẩn mật khẩu"
-          onClick={(e) => {
-            const input = (e.currentTarget.parentElement?.querySelector('input') ??
-              null) as HTMLInputElement | null
-            if (input) input.type = input.type === 'password' ? 'text' : 'password'
-          }}
+          className={`pw-toggle${show ? ' on' : ''}`}
+          aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+          onClick={() => setShow((s) => !s)}
         >
-          👁
+          <svg className="ic eye-on" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <svg className="ic eye-off" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.6M6.6 6.9A16.9 16.9 0 0 0 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+          </svg>
         </button>
       </div>
       {error ? (
-        <p className="field-error" id={`${id}-err`} role="alert">
+        <p className="ferr show" id={`${id}-err`} role="alert">
           {error}
         </p>
       ) : null}
@@ -93,41 +98,25 @@ export function PasswordField({
   )
 }
 
-/** Thanh độ mạnh mật khẩu (Lucian 404): 5 yêu cầu như web cũ. */
+/**
+ * Độ mạnh mật khẩu theo đúng demo v22 (Lucian 404): thang 0–4, KHÔNG tính
+ * chữ thường vào điểm; điểm = (≥6 ký tự) + (≥10 ký tự) + (chữ hoa, kể cả
+ * tiếng Việt À–Ỹ) + (chữ số) + (ký tự đặc biệt), chặn tối đa 4.
+ * Thanh rộng điểm × 25%; nhãn không hậu tố "(n/5)".
+ * (AuthPage tự viết DemoStrengthBar với scorer riêng theo cùng quy tắc demo;
+ * hàm này giữ đồng bộ để dùng chung khi cần. Component
+ * PasswordStrengthBar cũ thang 0–5 đã bỏ vì không còn chỗ nào dùng.)
+ */
 export function passwordStrength(pw: string): { score: number; label: string } {
   let score = 0
   if (pw.length >= 6) score += 1
-  if (/[A-Z]/.test(pw)) score += 1
-  if (/[a-z]/.test(pw)) score += 1
-  if (/[0-9]/.test(pw)) score += 1
-  if (/[^A-Za-z0-9]/.test(pw)) score += 1
-  const label =
-    score <= 1 ? 'Yếu' : score <= 3 ? 'Trung bình' : score === 4 ? 'Mạnh' : 'Rất mạnh'
-  return { score, label }
-}
-
-export function PasswordStrengthBar({ password }: { password: string }) {
-  const { score, label } = passwordStrength(password)
-  if (!password) return null
-  return (
-    <div className="pw-strength" aria-live="polite">
-      <div className="pw-bar">
-        <span style={{ width: `${(score / 5) * 100}%` }} data-score={score} />
-      </div>
-      <span className="pw-label">
-        Độ mạnh mật khẩu: {label} ({score}/5)
-      </span>
-      <ul className="pw-reqs">
-        <li className={password.length >= 6 ? 'ok' : ''}>Ít nhất 6 ký tự</li>
-        <li className={/[A-Z]/.test(password) ? 'ok' : ''}>Có chữ hoa (A–Z)</li>
-        <li className={/[a-z]/.test(password) ? 'ok' : ''}>Có chữ thường (a–z)</li>
-        <li className={/[0-9]/.test(password) ? 'ok' : ''}>Có chữ số (0–9)</li>
-        <li className={/[^A-Za-z0-9]/.test(password) ? 'ok' : ''}>
-          Có ký tự đặc biệt (!@#$…)
-        </li>
-      </ul>
-    </div>
-  )
+  if (pw.length >= 10) score += 1
+  if (/[A-ZÀ-Ỹ]/.test(pw)) score += 1
+  if (/\d/.test(pw)) score += 1
+  if (/[^A-Za-zÀ-ỹ0-9]/.test(pw)) score += 1
+  score = Math.min(4, score)
+  const labels = ['—', 'Yếu', 'Trung bình', 'Mạnh', 'Rất mạnh']
+  return { score, label: labels[score] ?? '—' }
 }
 
 /** Thẻ thủy tinh dùng chung. */

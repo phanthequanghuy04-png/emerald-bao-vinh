@@ -1,8 +1,15 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import Lightbox from '../components/Lightbox'
 import PageTop from '../components/PageTop'
 import { FLYCAM } from '../data/content'
 import { img } from '../lib/assets'
+
+const STATUS = [
+  'Đường nhựa nội khu đã hoàn thiện',
+  'Vỉa hè & cây xanh đã trồng',
+  'Các lô đất đã phân lô rõ ràng',
+  'Hạ tầng nghiệm thu 100%',
+] as const
 
 export default function RealPhotosPage() {
   const [lightbox, setLightbox] = useState<number | null>(null)
@@ -15,31 +22,48 @@ export default function RealPhotosPage() {
         current="/hinh-anh-thuc-te"
       />
       <section className="section">
-        <div className="card-grid">
+        <div className="fly-grid">
           {FLYCAM.map((f, i) => (
-            <figure key={f.src} className="glass media-card">
-              <button
-                type="button"
-                className="img-btn"
-                onClick={() => setLightbox(i)}
-                aria-label={`Phóng to: ${f.title}`}
-              >
-                <img src={img(f.src)} alt={f.alt} loading="lazy" decoding="async" />
-              </button>
-              <figcaption>
-                <strong>{f.title}</strong>
-                <br />
-                {f.desc}
-              </figcaption>
-            </figure>
+            <div
+              key={f.src}
+              className="fly-card glass reveal-scale"
+              style={i > 0 ? ({ '--d': '.12s' } as CSSProperties) : undefined}
+            >
+              <figure>
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  className="fly-img"
+                  src={img(f.src)}
+                  alt={f.alt}
+                  data-zoom
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Phóng to ${f.title}`}
+                  onClick={() => setLightbox(i)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') setLightbox(i)
+                  }}
+                />
+                <figcaption>
+                  <span className="fly-badge">
+                    <i></i> Ảnh thực tế · Flycam
+                  </span>
+                </figcaption>
+              </figure>
+              <h3>{f.title}</h3>
+              <p className="card-line">{f.desc}</p>
+            </div>
           ))}
         </div>
-        <ul className="check-list glass">
-          <li>Đường nhựa nội khu đã hoàn thiện</li>
-          <li>Vỉa hè & cây xanh đã trồng</li>
-          <li>Các lô đất đã phân lô rõ ràng</li>
-          <li>Hạ tầng nghiệm thu 100%</li>
-        </ul>
+
+        <div className="fly-status reveal" aria-label="Trạng thái hạ tầng thực tế">
+          {STATUS.map((s) => (
+            <span key={s}>
+              <span className="check">✓</span> {s}
+            </span>
+          ))}
+        </div>
       </section>
       {lightbox !== null ? (
         <Lightbox

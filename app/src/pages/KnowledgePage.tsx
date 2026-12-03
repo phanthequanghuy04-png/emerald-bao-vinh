@@ -1,84 +1,65 @@
-import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import PageTop from '../components/PageTop'
 import VisitBookingForm from '../components/VisitBookingForm'
-import { FAQ, SITE } from '../data/content'
+import { FAQ, MAPS_PIN_URL } from '../data/content'
+
+const CARDS = [
+  { title: '1 · Pháp lý từng căn', desc: 'Sổ hồng & giấy phép của đúng mã căn định mua.' },
+  { title: '2 · Dòng tiền theo đợt', desc: 'Lấy lịch thanh toán bằng văn bản trước khi booking.' },
+  { title: '3 · Xem thực tế', desc: 'Đến dự án xem đường, hướng căn, khu dân cư.' },
+] as const
 
 export default function KnowledgePage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(0)
   return (
     <main id="main" className="page">
       <PageTop
         kicker="Kiến thức mua đất"
         title="Kiểm tra 3 việc trước khi xuống tiền"
-        sub="Kinh nghiệm mua đất · đăng ký tư vấn Em Hà."
         current="/kien-thuc-lien-he"
       />
       <section className="section">
-        <div className="card-grid">
-          <div className="glass mini-card">
-            <p className="step-num">1 · Pháp lý từng căn</p>
-            <p>Sổ hồng & giấy phép của đúng mã căn định mua.</p>
-          </div>
-          <div className="glass mini-card">
-            <p className="step-num">2 · Dòng tiền theo đợt</p>
-            <p>Lấy lịch thanh toán bằng văn bản trước khi booking.</p>
-          </div>
-          <div className="glass mini-card">
-            <p className="step-num">3 · Xem thực tế</p>
-            <p>Đến dự án xem đường, hướng căn, khu dân cư.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <h2>Câu hỏi thường gặp — Giải đáp nhanh</h2>
-        <div className="faq-list">
-          {FAQ.map((f, i) => (
-            <div key={f.q} className="glass faq-item">
-              <button
-                type="button"
-                className="faq-q"
-                aria-expanded={openFaq === i}
-                onClick={() => setOpenFaq(openFaq === i ? null : i)}
-              >
-                {f.q}
-                <span aria-hidden="true">{openFaq === i ? '−' : '+'}</span>
-              </button>
-              {openFaq === i ? <p className="faq-a">{f.a}</p> : null}
+        <div className="grid3">
+          {CARDS.map((c, i) => (
+            <div
+              key={c.title}
+              className="value-card reveal"
+              style={i > 0 ? ({ '--d': `${i * 0.1}s` } as CSSProperties) : undefined}
+            >
+              <h3 style={{ marginTop: 0 }}>{c.title}</h3>
+              <p className="card-line">{c.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="section" id="dat-lich">
-        <VisitBookingForm />
-        <div className="glass contact-card">
-          <h3>Liên hệ {SITE.contactName}</h3>
-          <p>
-            Hotline tư vấn ({SITE.contactName}):{' '}
-            <a href={SITE.hotlineTel}>{SITE.hotline}</a>
-          </p>
-          <p>
-            Facebook:{' '}
-            <a href={SITE.facebook} target="_blank" rel="noreferrer">
-              {SITE.facebookName}
-            </a>
-          </p>
-          <p>
-            Quét để chat Zalo — {SITE.hotlineDigits}. Hoặc bấm{' '}
-            <a
-              href={`https://zalo.me/${SITE.hotlineDigits}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              mở Zalo
-            </a>
-            .
-          </p>
-          <p className="muted small">
-            Đăng nhập & đặt lịch không gửi SMS, không dùng mã OTP. Liên hệ:{' '}
-            {SITE.hotline} · Facebook.
-          </p>
+      <section className="section" id="dang-ky">
+        <div className="grid2" style={{ alignItems: 'start' }}>
+          <div className="reveal">
+            <div className="kicker">Câu hỏi thường gặp</div>
+            <h2 style={{ margin: '14px 0 18px', fontSize: 30 }}>Giải đáp nhanh</h2>
+            {FAQ.map((f, i) => (
+              <details key={f.q} open={i === 0}>
+                <summary>{f.q}</summary>
+                {f.q === 'Dự án ở đâu?' ? (
+                  <p>
+                    Hóa Châu, trục 36m Nguyễn Văn Linh – Đặng Tất, TP Huế.{' '}
+                    <a
+                      href={MAPS_PIN_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ fontWeight: 800, color: '#075985' }}
+                    >
+                      Google Maps
+                    </a>{' '}
+                    · Đặt lịch: 0935 059 036.
+                  </p>
+                ) : (
+                  <p>{f.a}</p>
+                )}
+              </details>
+            ))}
+          </div>
+          <VisitBookingForm />
         </div>
       </section>
     </main>

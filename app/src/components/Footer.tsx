@@ -1,65 +1,75 @@
 import { Link } from 'react-router-dom'
 import { img } from '../lib/assets'
 import { MAPS_PIN_URL, SITE } from '../data/content'
+import { useUi } from '../context/UiContext'
 
 export default function Footer() {
+  const { t } = useUi()
   return (
-    <footer className="site-footer">
-      <div className="footer-in">
-        <div className="footer-brand">
-          <img src={img('logo.png')} alt="Emerald Bao Vinh" className="footer-logo" />
-          <p className="footer-tag">Nhà phố 3 tầng · Hóa Châu, TP Huế.</p>
-        </div>
-        <div className="footer-col">
-          <h3>Thông tin nhanh</h3>
-          <ul>
-            <li>Đất 133–158 m² · Booking 50 triệu — chiết khấu 2%</li>
-            <li>MB bảo lãnh, vay tới 70%</li>
-            <li>Sổ hồng riêng từng căn</li>
-          </ul>
-        </div>
-        <div className="footer-col">
-          <h3>Liên hệ & vị trí</h3>
-          <ul>
-            <li>
-              Hotline:{' '}
-              <a href={SITE.hotlineTel}>
-                {SITE.hotline} ({SITE.contactName})
+    <footer>
+      <div className="wrap">
+        <div className="f-grid">
+          <div>
+            <Link to="/" className="logo-box logo-footer" aria-label="Emerald Bao Vinh — về trang chủ">
+              <img src={img('logo.png')} alt="Logo Emerald Bao Vinh" />
+            </Link>
+            <Link to="/" className="logo-box logo-real" aria-label="Emerald Bao Vinh — về trang chủ">
+              <img src={img('logo-real.png')} alt="Logo REAL — Tạo nên cuộc sống thịnh vượng" />
+            </Link>
+            <p style={{ margin: '4px 0 0', fontSize: '13.5px', color: '#E6FFFA' }}>
+              <b style={{ color: '#fff' }}>EMERALD BAO VINH</b>
+              <br />
+              Nhà phố 3 tầng · Hóa Châu, TP Huế.
+            </p>
+          </div>
+          <div>
+            <h3 style={{ color: '#fff', fontSize: '16px', marginBottom: '10px' }}>
+              {t('ftQuick')}
+            </h3>
+            <p style={{ fontSize: '13.5px', margin: 0 }}>
+              Booking 50 triệu — chiết khấu 2%<br />
+              MB bảo lãnh, vay tới 70%<br />
+              Sổ hồng riêng từng căn
+            </p>
+          </div>
+          <div>
+            <h3 style={{ color: '#fff', fontSize: '16px', marginBottom: '10px' }}>
+              {t('ftContact')}
+            </h3>
+            <p style={{ fontSize: '13.5px', margin: 0 }}>
+              Hotline: <a href={SITE.hotlineTel}>{SITE.hotline}</a> ({SITE.contactName})
+              <br />
+              Zalo:{' '}
+              <a href="https://zalo.me/0935059036" target="_blank" rel="noopener">
+                {SITE.hotline}
               </a>
-            </li>
-            <li>
+              <br />
               Facebook:{' '}
-              <a href={SITE.facebook} target="_blank" rel="noreferrer">
+              <a href={SITE.facebook} target="_blank" rel="noopener">
                 {SITE.facebookName}
               </a>
-            </li>
-            <li>Vị trí: Hóa Châu, TP. Huế</li>
-            <li>
-              <a href={MAPS_PIN_URL} target="_blank" rel="noreferrer">
+              <br />
+              Vị trí: Hóa Châu, TP. Huế
+              <br />
+              <a href={MAPS_PIN_URL} target="_blank" rel="noopener">
                 Xem trên Google Maps ↗
               </a>
-            </li>
-          </ul>
+            </p>
+          </div>
         </div>
-        <div className="footer-col">
-          <h3>Dự án</h3>
-          <ul>
-            <li>
-              <Link to="/quy-can">Quỹ căn LK05 / LK13</Link>
-            </li>
-            <li>
-              <Link to="/chinh-sach">Chính sách & vay MB 70%</Link>
-            </li>
-            <li>
-              <Link to="/kien-thuc-lien-he">Đặt lịch xem đất</Link>
-            </li>
-          </ul>
-        </div>
+        <p
+          style={{
+            fontSize: '12.5px',
+            color: '#D9ECE6',
+            borderTop: '1px solid rgba(255,255,255,.18)',
+            marginTop: '14px',
+            paddingTop: '10px',
+          }}
+        >
+          Giá &amp; chính sách theo đợt mở bán hiện hành — xác nhận qua hotline trước khi
+          giao dịch.
+        </p>
       </div>
-      <p className="footer-note">
-        Giá & chính sách theo đợt mở bán hiện hành — xác nhận qua hotline trước khi giao
-        dịch.
-      </p>
     </footer>
   )
 }

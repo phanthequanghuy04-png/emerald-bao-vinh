@@ -1,89 +1,90 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import Lightbox from '../components/Lightbox'
 import PageTop from '../components/PageTop'
-import { SITE } from '../data/content'
 import { img } from '../lib/assets'
+
+const SPECS = [
+  { label: 'Diện tích lô đất', value: '133 – 148,0 m²' },
+  { label: 'Diện tích xây dựng', value: '88,89 m²' },
+  { label: 'Mật độ xây dựng', value: '59,74% – 66,83%' },
+  { label: 'Tầng cao', value: '3 tầng' },
+  { label: 'Diện tích sàn', value: '256,07 m²' },
+  { label: 'Kích thước', value: 'Ngang 7m · Dài 19m' },
+] as const
+
+const FLOORS = [
+  { title: 'Tầng 1', desc: 'Gara trong nhà · Khách · Bếp.' },
+  { title: 'Tầng 2', desc: '2 phòng ngủ · Sinh hoạt chung · WC.' },
+  { title: 'Tầng 3', desc: 'Phòng ngủ · Sân thượng · Sân phơi.' },
+] as const
+
+const FP_ALT =
+  'Mặt bằng căn điển hình T1 Emerald Bao Vinh: mặt bằng tầng 1, tầng 2, tầng 3 và mặt bằng mái'
 
 export default function HouseT1Page() {
   const [lightbox, setLightbox] = useState(false)
   return (
     <main id="main" className="page">
       <PageTop
-        kicker="Nhà mẫu T1"
-        title="Nhà liền kề T1 — 7m × 19m · 3 tầng · 256 m² sàn"
+        kicker="Nhà liền kề T1"
+        title="7m × 19m · 3 tầng · 256 m² sàn"
         sub="Bấm ảnh mặt bằng để phóng to."
         current="/nha-mau-t1"
       />
-      <section className="section split">
-        <div className="glass info-card">
-          <h2>
-            Căn điển hình T1 — 3 tầng · 256,07 m² sàn
-          </h2>
-          <dl className="lot-facts">
-            <div>
-              <dt>Diện tích lô đất</dt>
-              <dd>133 – 148,0 m²</dd>
-            </div>
-            <div>
-              <dt>Diện tích xây dựng</dt>
-              <dd>88,89 m²</dd>
-            </div>
-            <div>
-              <dt>Mật độ xây dựng</dt>
-              <dd>59,74% – 66,83%</dd>
-            </div>
-            <div>
-              <dt>Tầng cao</dt>
-              <dd>3 tầng</dd>
-            </div>
-            <div>
-              <dt>Diện tích sàn</dt>
-              <dd>256,07 m²</dd>
-            </div>
-            <div>
-              <dt>Kích thước</dt>
-              <dd>Ngang 7m · Dài 19m</dd>
-            </div>
-          </dl>
-          <p>
-            Mã căn T1: LK05: 7–13; 16–22 · LK13: 2; 3; 4 — còn trống:{' '}
-            <a href={SITE.hotlineTel}>{SITE.hotline}</a>
-          </p>
+      <section className="section">
+        <div className="t1-head reveal">
+          <div className="t1-badge">
+            <span>Căn điển hình</span>
+            <b>T1</b>
+            <span>3 tầng · 256,07 m² sàn</span>
+          </div>
+          <div className="t1-specs">
+            {SPECS.map((s) => (
+              <div key={s.label} className="t1-spec">
+                <span>{s.label}</span>
+                <b>{s.value}</b>
+              </div>
+            ))}
+          </div>
         </div>
-        <figure className="glass media-card">
-          <button
-            type="button"
-            className="img-btn"
-            onClick={() => setLightbox(true)}
-            aria-label="Phóng to mặt bằng căn T1"
-          >
+        <div className="codes reveal">
+          <b>Mã căn T1:</b> LK05: 7–13; 16–22 · LK13: 2; 3; 4 — còn trống:{' '}
+          <b>0935 059 036</b>
+        </div>
+        <figure className="reveal-scale" style={{ marginTop: 20 }}>
+          <div className="fp-wrap">
             <img
-              src={img('floorplan-t1.webp')}
-              alt="Mặt bằng căn điển hình T1 Emerald Bao Vinh: mặt bằng tầng 1, tầng 2, tầng 3 và mặt bằng mái"
               loading="lazy"
               decoding="async"
+              className="fp-img"
+              src={img('floorplan-t1.webp')}
+              alt={FP_ALT}
+              data-zoom
+              tabIndex={0}
+              role="button"
+              aria-label="Phóng to mặt bằng căn T1"
+              onClick={() => setLightbox(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') setLightbox(true)
+              }}
             />
-          </button>
+          </div>
           <figcaption>
             Mặt bằng tầng 1 · tầng 2 · tầng 3 · mặt bằng mái — căn T1 (7m × 19m). Bấm
             để phóng to.
           </figcaption>
         </figure>
-      </section>
-      <section className="section">
-        <div className="card-grid">
-          <div className="glass mini-card">
-            <h3>Tầng 1</h3>
-            <p>Gara trong nhà · Khách · Bếp.</p>
-          </div>
-          <div className="glass mini-card">
-            <h3>Tầng 2</h3>
-            <p>2 phòng ngủ · Sinh hoạt chung · WC.</p>
-          </div>
-          <div className="glass mini-card">
-            <h3>Tầng 3</h3>
-            <p>Phòng ngủ · Sân thượng · Sân phơi.</p>
-          </div>
+        <div className="grid3" style={{ marginTop: 22 }}>
+          {FLOORS.map((f, i) => (
+            <div
+              key={f.title}
+              className="value-card reveal"
+              style={i > 0 ? ({ '--d': `${i * 0.1}s` } as CSSProperties) : undefined}
+            >
+              <h3 style={{ marginTop: 0 }}>{f.title}</h3>
+              <p className="card-line">{f.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
       {lightbox ? (
@@ -92,7 +93,7 @@ export default function HouseT1Page() {
             {
               src: 'floorplan-t1.webp',
               title: 'Mặt bằng căn T1 (7m × 19m)',
-              alt: 'Mặt bằng căn điển hình T1 Emerald Bao Vinh: mặt bằng tầng 1, tầng 2, tầng 3 và mặt bằng mái',
+              alt: FP_ALT,
             },
           ]}
           start={0}

@@ -3,8 +3,15 @@ import { Link, Navigate, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { BOOKING_STATUS_LABEL, VISIT_STATUS_LABEL } from '../data/content'
 import { formatDate, formatVnd } from '../lib/format'
-import { FieldError, PasswordField, SubmitButton } from '../components/ui'
+import { FieldError, SubmitButton } from '../components/ui'
 import { showToast } from '../lib/toast'
+
+/** Chip trạng thái theo demo: st-chip + st-ok / st-cancel / st-wait. */
+function statusChipClass(status: string): string {
+  if (status === 'confirmed' || status === 'completed') return 'st-chip st-ok'
+  if (status === 'cancelled') return 'st-chip st-cancel'
+  return 'st-chip st-wait'
+}
 
 /** Khung chung cho các trang Profile: nav riêng + nút quay lại trang chủ. */
 export function ProfileLayout() {
@@ -13,25 +20,55 @@ export function ProfileLayout() {
   if (!user) return <Navigate to="/dang-nhap" replace />
   return (
     <main id="main" className="page profile-page">
-      <div className="profile-head">
-        <Link to="/" className="btn-ghost">
+      <div className="pf-topbar">
+        <Link to="/" className="btn btn-outline pf-back">
           ← Quay lại trang chủ
         </Link>
-        <h1>Profile cá nhân</h1>
-        <p className="muted">Xin chào, {user.name}</p>
+        <div className="sec-head" style={{ margin: 0 }}>
+          <div className="kicker">Profile cá nhân</div>
+          <h2>Xin chào, {user.name}</h2>
+        </div>
       </div>
       <nav className="profile-nav" aria-label="Menu tài khoản">
-        <NavLink to="/profile/thong-tin" className={({ isActive }) => (isActive ? 'on' : '')}>
+        <NavLink
+          to="/profile/thong-tin"
+          className={({ isActive }) => `pf-nav-item${isActive ? ' active' : ''}`}
+        >
+          <svg className="ic" aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+          </svg>
           Thông tin cá nhân
         </NavLink>
-        <NavLink to="/profile/lich-xem-dat" className={({ isActive }) => (isActive ? 'on' : '')}>
+        <NavLink
+          to="/profile/lich-xem-dat"
+          className={({ isActive }) => `pf-nav-item${isActive ? ' active' : ''}`}
+        >
+          <svg className="ic" aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path d="M3 10h18M8 3v4M16 3v4" />
+          </svg>
           Lịch xem đất của tôi
         </NavLink>
-        <NavLink to="/profile/doi-mat-khau" className={({ isActive }) => (isActive ? 'on' : '')}>
+        <NavLink
+          to="/profile/doi-mat-khau"
+          className={({ isActive }) => `pf-nav-item${isActive ? ' active' : ''}`}
+        >
+          <svg className="ic" aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="8" cy="16" r="4" />
+            <path d="m11 13 9-9M17 4l3 3M14 7l3 3" />
+          </svg>
           Đổi mật khẩu
         </NavLink>
         {user.role === 'admin' ? (
-          <NavLink to="/profile/admin" className={({ isActive }) => (isActive ? 'on' : '')}>
+          <NavLink
+            to="/profile/admin"
+            className={({ isActive }) => `pf-nav-item${isActive ? ' active' : ''}`}
+          >
+            <svg className="ic" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z" />
+              <path d="m9 11.5 2 2 4-4.5" />
+            </svg>
             Khu vực Admin
           </NavLink>
         ) : null}
@@ -45,47 +82,45 @@ export function ProfileInfoPage() {
   const { user, logout } = useAuth()
   if (!user) return null
   return (
-    <section className="glass">
-      <h2>Thông tin cá nhân</h2>
-      <dl className="summary">
-        <div>
-          <dt>Họ tên</dt>
-          <dd>{user.name}</dd>
-        </div>
-        <div>
-          <dt>Số điện thoại</dt>
-          <dd>{user.phone}</dd>
-        </div>
-        <div>
-          <dt>Email</dt>
-          <dd>{user.email ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Địa chỉ</dt>
-          <dd>{user.address ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Ngày sinh</dt>
-          <dd>{user.dob ? formatDate(user.dob) : '—'}</dd>
-        </div>
-        <div>
-          <dt>Nhu cầu mua</dt>
-          <dd>{user.need ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Lô quan tâm</dt>
-          <dd>{user.lot ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>Vai trò</dt>
-          <dd>{user.role === 'admin' ? 'Quản trị viên' : 'Khách hàng'}</dd>
-        </div>
-      </dl>
-      <div className="form-actions">
-        <Link to="/kien-thuc-lien-he" className="btn-primary">
+    <section className="form-card">
+      <h3 style={{ fontSize: 19, marginBottom: 10 }}>Thông tin cá nhân</h3>
+      <p style={{ margin: '0 0 16px', fontSize: 15 }}>
+        <b>Họ tên:</b> {user.name}
+        <br />
+        <b>Số điện thoại:</b> {user.phone}
+        {user.email ? (
+          <>
+            <br />
+            <b>Email:</b> {user.email}
+          </>
+        ) : null}
+        {user.address ? (
+          <>
+            <br />
+            <b>Địa chỉ:</b> {user.address}
+          </>
+        ) : null}
+        {user.dob ? (
+          <>
+            <br />
+            <b>Ngày sinh:</b> {formatDate(user.dob)}
+          </>
+        ) : null}
+        {user.need || user.lot ? (
+          <>
+            <br />
+            <b>Nhu cầu mua:</b> {user.need ?? '—'} · <b>Lô/căn quan tâm:</b>{' '}
+            {user.lot ?? 'Chưa chọn'}
+          </>
+        ) : null}
+        <br />
+        <b>Loại tài khoản:</b> {user.role === 'admin' ? 'Admin' : 'Khách hàng'}
+      </p>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <Link to="/kien-thuc-lien-he" className="btn">
           Đặt lịch xem đất
         </Link>
-        <button type="button" className="btn-ghost" onClick={logout}>
+        <button type="button" className="btn btn-outline" onClick={logout}>
           Đăng xuất
         </button>
       </div>
@@ -103,6 +138,7 @@ export function MyVisitsPage() {
   const [editTime, setEditTime] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [armCancel, setArmCancel] = useState<number | null>(null)
 
   const reload = async () => {
     const [v, b] = await Promise.all([getMyVisits(), getMyBookings()])
@@ -135,7 +171,11 @@ export function MyVisitsPage() {
   }
 
   const handleCancel = async (id: number) => {
-    if (!window.confirm('Hủy lịch xem đất này?')) return
+    if (armCancel !== id) {
+      setArmCancel(id)
+      return
+    }
+    setArmCancel(null)
     setSaving(true)
     try {
       await updateVisit(id, { status: 'cancelled' })
@@ -150,120 +190,129 @@ export function MyVisitsPage() {
 
   return (
     <section>
-      <div className="glass">
-        <h2>Lịch xem đất của tôi</h2>
+      <div className="form-card">
+        <h3 style={{ fontSize: 19, marginBottom: 6 }}>Lịch xem đất của tôi</h3>
         {visits.length === 0 ? (
-          <p className="muted">Bạn chưa có lịch xem đất nào.</p>
+          <p className="empty-note">
+            Bạn chưa đặt lịch nào.{' '}
+            <Link to="/kien-thuc-lien-he" style={{ fontWeight: 800, color: 'var(--blue)' }}>
+              Đặt lịch xem đất →
+            </Link>
+          </p>
         ) : (
-          <ul className="visit-list">
+          <div>
             {visits.map((v) => (
-              <li key={v.id} className="visit-item">
-                <div>
-                  <strong>
-                    {formatDate(v.visit_date)}
-                    {v.visit_time ? ` · ${v.visit_time}` : ''}
-                  </strong>
-                  <span className={`status-pill st-${v.status}`}>
-                    {VISIT_STATUS_LABEL[v.status] ?? v.status}
+              <div key={v.id} className="bk-row">
+                <div className="bk-main">
+                  <b>{v.customer_name}</b> — {v.phone}
+                  <span>
+                    {v.need} · Lô/căn: {v.lot || 'Chưa chọn'}
                   </span>
-                  <p className="muted">
-                    {v.need} · Lô: {v.lot}
-                    {v.message ? ` · ${v.message}` : ''}
-                    {v.admin_note ? ` · Ghi chú admin: ${v.admin_note}` : ''}
-                  </p>
-                  {editing === v.id ? (
-                    <div className="form-2col">
-                      <label className="field">
-                        <span>Ngày mới</span>
+                  <span>
+                    Ngày hẹn xem đất:{' '}
+                    {v.visit_date ? formatDate(v.visit_date) : 'Chưa chọn ngày'}
+                    {v.visit_time ? ` · ${v.visit_time}` : ''}
+                  </span>
+                  {v.message ? <span>Ghi chú: {v.message}</span> : null}
+                  {v.admin_note ? (
+                    <span className="adm-note">Ghi chú từ Em Hà: {v.admin_note}</span>
+                  ) : null}
+                </div>
+                <span className={statusChipClass(v.status)}>
+                  {VISIT_STATUS_LABEL[v.status] ?? v.status}
+                </span>
+                {v.status !== 'cancelled' ? (
+                  <div className="bk-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (editing === v.id) {
+                          setEditing(null)
+                        } else {
+                          setEditing(v.id)
+                          setEditDate(v.visit_date ?? '')
+                          setEditTime(v.visit_time ?? '')
+                        }
+                      }}
+                    >
+                      {editing === v.id ? 'Đóng sửa' : 'Sửa ngày hẹn'}
+                    </button>
+                    <button
+                      type="button"
+                      className="bk-cancel"
+                      disabled={saving}
+                      onClick={() => void handleCancel(v.id)}
+                    >
+                      {armCancel === v.id ? 'Bấm nữa để hủy thật' : 'Hủy lịch'}
+                    </button>
+                  </div>
+                ) : null}
+                {editing === v.id ? (
+                  <div className="bk-edit">
+                    <div className="row2">
+                      <label>
+                        Ngày xem đất
                         <input
                           type="date"
                           value={editDate}
                           onChange={(e) => setEditDate(e.target.value)}
                         />
                       </label>
-                      <label className="field">
-                        <span>Giờ mới</span>
+                      <label>
+                        Giờ hẹn
                         <input
                           type="time"
                           value={editTime}
                           onChange={(e) => setEditTime(e.target.value)}
                         />
                       </label>
-                      <div className="form-actions">
-                        <button
-                          type="button"
-                          className="btn-primary"
-                          disabled={saving}
-                          onClick={() => void handleSaveEdit(v.id)}
-                        >
-                          {saving ? 'Đang xử lý...' : 'Lưu ngày giờ mới'}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-ghost"
-                          onClick={() => setEditing(null)}
-                        >
-                          Hủy sửa
-                        </button>
-                      </div>
                     </div>
-                  ) : null}
-                </div>
-                {v.status !== 'cancelled' ? (
-                  <div className="visit-actions">
-                    <button
-                      type="button"
-                      className="btn-ghost small"
-                      onClick={() => {
-                        setEditing(v.id)
-                        setEditDate(v.visit_date ?? '')
-                        setEditTime(v.visit_time ?? '')
-                      }}
-                    >
-                      Đổi ngày giờ
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost small danger"
-                      disabled={saving}
-                      onClick={() => void handleCancel(v.id)}
-                    >
-                      Hủy lịch
-                    </button>
+                    <div className="bk-actions">
+                      <button
+                        type="button"
+                        className="bk-confirm"
+                        disabled={saving}
+                        onClick={() => void handleSaveEdit(v.id)}
+                      >
+                        {saving ? 'Đang xử lý...' : 'Lưu thay đổi'}
+                      </button>
+                    </div>
                   </div>
                 ) : null}
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
         <FieldError message={error} />
-        <Link to="/kien-thuc-lien-he" className="btn-primary">
+        <Link to="/kien-thuc-lien-he" className="btn">
           Đặt lịch xem đất mới
         </Link>
       </div>
 
-      <div className="glass">
-        <h2>Booking giữ chỗ của tôi</h2>
+      <div className="form-card">
+        <h3 style={{ fontSize: 19, marginBottom: 6 }}>Booking giữ chỗ của tôi</h3>
         {bookings.length === 0 ? (
-          <p className="muted">Bạn chưa có booking giữ chỗ nào.</p>
+          <p className="card-line">Bạn chưa có booking giữ chỗ nào.</p>
         ) : (
-          <ul className="visit-list">
+          <div>
             {bookings.map((b) => (
-              <li key={b.id} className="visit-item">
-                <div>
-                  <strong>{b.code}</strong>
-                  <span className={`status-pill st-${b.status}`}>
-                    {BOOKING_STATUS_LABEL[b.status] ?? b.status}
-                  </span>
-                  <p className="muted">
+              <div key={b.id} className="bk-row">
+                <div className="bk-main">
+                  <b>{b.code}</b> — {b.customer_name} · {b.phone}
+                  <span>
                     Cọc giữ chỗ {formatVnd(b.amount)} · Chiết khấu {b.discount_percent}%
-                    {b.note ? ` · ${b.note}` : ''}
-                    {b.admin_note ? ` · Ghi chú admin: ${b.admin_note}` : ''}
-                  </p>
+                  </span>
+                  {b.note ? <span>Ghi chú: {b.note}</span> : null}
+                  {b.admin_note ? (
+                    <span className="adm-note">Ghi chú từ Em Hà: {b.admin_note}</span>
+                  ) : null}
                 </div>
-              </li>
+                <span className={statusChipClass(b.status)}>
+                  {BOOKING_STATUS_LABEL[b.status] ?? b.status}
+                </span>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </section>
@@ -306,34 +355,83 @@ export function ChangePasswordPage() {
   }
 
   return (
-    <section className="glass">
-      <h2>Đổi mật khẩu</h2>
-      <form onSubmit={handleSubmit}>
-        <PasswordField
+    <section className="form-card">
+      <h3 style={{ fontSize: 19, marginBottom: 10 }}>Đổi mật khẩu</h3>
+      <form className="reg" onSubmit={handleSubmit}>
+        <label className="flabel" htmlFor="cp-current">
+          Mật khẩu hiện tại
+        </label>
+        <input
           id="cp-current"
-          label="Mật khẩu hiện tại"
+          type="password"
           value={current}
-          onChange={setCurrent}
+          onChange={(e) => setCurrent(e.target.value)}
           autoComplete="current-password"
         />
-        <PasswordField
+        <label className="flabel" htmlFor="cp-new">
+          Mật khẩu mới{' '}
+          <span style={{ fontWeight: 500, color: 'var(--muted)' }}>
+            (ít nhất 6 ký tự)
+          </span>
+        </label>
+        <input
           id="cp-new"
-          label="Mật khẩu mới (ít nhất 6 ký tự)"
+          type="password"
           value={next}
-          onChange={setNext}
+          onChange={(e) => setNext(e.target.value)}
           autoComplete="new-password"
         />
-        <PasswordField
+        <label className="flabel" htmlFor="cp-confirm">
+          Nhập lại mật khẩu mới
+        </label>
+        <input
           id="cp-confirm"
-          label="Nhập lại mật khẩu mới"
+          type="password"
           value={confirm}
-          onChange={setConfirm}
+          onChange={(e) => setConfirm(e.target.value)}
           autoComplete="new-password"
         />
         <FieldError message={error} />
-        {done ? <p className="success-msg">Đã đổi mật khẩu thành công.</p> : null}
+        {done ? (
+          <p className="auth-ok" style={{ display: 'block' }}>
+            Đã đổi mật khẩu thành công.
+          </p>
+        ) : null}
         <SubmitButton loading={loading}>Đổi mật khẩu</SubmitButton>
       </form>
+    </section>
+  )
+}
+
+/**
+ * Thẻ giới thiệu khu vực Admin trong Profile (chỉ tài khoản admin mới thấy).
+ * Hợp đồng với Agent A (route /profile/admin trong App.tsx): A render
+ * component này trong layout Profile thay vì render thẳng AdminPage.
+ * Props chấp nhận số lượng hoặc danh sách (đếm theo .length) để bên gọi
+ * truyền theo dữ liệu admin sẵn có.
+ */
+export function AdminIntroCard({
+  accounts,
+  visits,
+}: {
+  accounts: number | readonly unknown[]
+  visits: number | readonly unknown[]
+}) {
+  const nAccounts = typeof accounts === 'number' ? accounts : accounts.length
+  const nVisits = typeof visits === 'number' ? visits : visits.length
+  return (
+    <section className="form-card">
+      <h3 style={{ fontSize: 19, marginBottom: 8 }}>🛡️ Khu vực Admin</h3>
+      <p className="card-line">
+        Bạn đang đăng nhập bằng tài khoản quản trị. Chỉ tài khoản admin mới thấy mục này
+        trong Profile và mới mở được trang Admin.
+      </p>
+      <p style={{ fontSize: 14.5, fontWeight: 700, margin: '10px 0 0' }}>
+        Hiện có {nAccounts} tài khoản · {nVisits} lịch đặt xem đất.
+      </p>
+      <Link to="/admin" className="btn btn-gold" style={{ marginTop: 12 }}>
+        Vào trang Admin →
+      </Link>
     </section>
   )
 }

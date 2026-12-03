@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -14,50 +14,329 @@ import KnowledgePage from './pages/KnowledgePage'
 import AuthPage from './pages/AuthPage'
 import AdminPage from './pages/AdminPage'
 import {
+  AdminIntroCard,
   ChangePasswordPage,
   MyVisitsPage,
   ProfileInfoPage,
   ProfileLayout,
 } from './pages/ProfilePage'
+import { useAuth } from './context/AuthContext'
+import { getAdminSiteVisitsApi, getAdminUsersApi } from './lib/api'
+import type { SiteVisit, User } from './lib/api'
+import { getLocalAccounts, getLocalVisits } from './lib/localStore'
+import type { ToastAction, ToastDetail } from './lib/toast'
 import { SITE } from './data/content'
 
+/** Tôn trọng "giảm chuyển động" của hệ thống (demo: bỏ count-up/typewriter, cuộn auto). */
+function prefersReduced(): boolean {
+  try {
+    return Boolean(
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    )
+  } catch {
+    return false
+  }
+}
+
+/** Cuộn lên đầu mỗi khi đổi route; hiệu ứng vào trang pageIn .45s chạy bằng CSS trên <main>. */
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' })
   }, [pathname])
   return null
 }
 
-/** Toast nổi phía trên trang, tự tắt sau ~5 giây. */
-function ToastHost() {
-  const [toast, setToast] = useState('')
+/**
+ * Reveal khi cuộn + tạm dừng animation ngoài màn hình (demo v22):
+ * - IntersectionObserver threshold .12, rootMargin '0px 0px -30px 0px' gắn
+ *   .in cho .reveal/.reveal-scale; quét bù (sweep) lúc 60/500/1300ms.
+ * - Observer rootMargin 80px gắn .anim-off cho hiệu ứng lặp ngoài khung hình.
+ * Chạy lại mỗi lần đổi route vì trang mới mount nội dung mới.
+ */
+function PageEffects() {
+  const { pathname } = useLocation()
   useEffect(() => {
-    let timer: number | undefined
+    const reduced = prefersReduced()
+    const revealEls = Array.from(
+      document.querySelectorAll('.reveal, .reveal-scale'),
+    )
+    let io: IntersectionObserver | null = null
+    if ('IntersectionObserver' in window && !reduced) {
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('in')
+              io?.unobserve(e.target)
+            }
+          })
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -30px 0px' },
+      )
+      revealEls.forEach((el) => io?.observe(el))
+    } else {
+      revealEls.forEach((el) => el.classList.add('in'))
+    }
+    const sweep = () => {
+      revealEls.forEach((el) => {
+        if (el.classList.contains('in')) return
+        const r = el.getBoundingClientRect()
+        if (!r.width && !r.height) return
+        if (r.bottom > -240 && r.top < window.innerHeight + 240)
+          el.classList.add('in')
+      })
+    }
+    const t1 = window.setTimeout(sweep, 60)
+    const t2 = window.setTimeout(sweep, 500)
+    const t3 = window.setTimeout(sweep, 1300)
+
+    let pio: IntersectionObserver | null = null
+    if ('IntersectionObserver' in window && !reduced) {
+      const animEls = Array.from(
+        document.querySelectorAll(
+          '.hl,.t1-badge,.loc-pin,.hotline-btn,.float-call a,.ticker-track,.rot-badge,.btn-glow,.badge,.fly-badge,.hero-shell',
+        ),
+      )
+      pio = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            e.target.classList.toggle('anim-off', !e.isIntersecting)
+          })
+        },
+        { rootMargin: '80px 0px' },
+      )
+      animEls.forEach((el) => pio?.observe(el))
+    }
+    return () => {
+      io?.disconnect()
+      pio?.disconnect()
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+      window.clearTimeout(t3)
+    }
+  }, [pathname])
+  return null
+}
+
+/**
+ * Cuộn trang (demo: 1 listener scroll passive + cập nhật DOM trong rAF):
+ * - Thanh tiến trình #scrollProgress (CSS animation-timeline khi hỗ trợ,
+ *   JS đặt scaleX dự phòng), vòng ring #ringFg (chu vi 125.6).
+ * - Nút #toTop hiện khi scrollY > 600; .float-call .show khi scrollY > 520.
+ * - Header thêm .scrolled khi scrollY > 24; KHÔNG tự ẩn (giữ nút Profile).
+ */
+function useScrollEffects() {
+  useEffect(() => {
+    const prog = document.getElementById('scrollProgress')
+    const ring = document.getElementById('ringFg')
+    const toTopEl = document.getElementById('toTop')
+    const floatCall = document.querySelector('.float-call')
+    const headerEl = document.querySelector('header')
+    const timelineOK =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline: scroll()')
+    let raf = 0
+    let dirty = false
+    const task = () => {
+      dirty = false
+      const y = window.scrollY || 0
+      const h = document.documentElement.scrollHeight - window.innerHeight
+      const p = h > 0 ? Math.min(1, y / h) : 0
+      if (prog && !timelineOK) prog.style.transform = `scaleX(${p})`
+      if (ring) ring.style.strokeDashoffset = (125.6 * (1 - p)).toFixed(1)
+      toTopEl?.classList.toggle('show', y > 600)
+      floatCall?.classList.toggle('show', y > 520)
+      headerEl?.classList.toggle('scrolled', y > 24)
+      headerEl?.classList.remove('hdr-hide')
+    }
+    const onScroll = () => {
+      if (!dirty) {
+        dirty = true
+        raf = requestAnimationFrame(task)
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    task()
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+}
+
+interface ToastItem {
+  id: number
+  message: string
+  action?: ToastAction
+}
+
+/** Toast xếp chồng ở cuối màn hình (demo #435/#070): tự tắt 3200ms, 5000ms nếu có action. */
+function ToastHost() {
+  const [toasts, setToasts] = useState<ToastItem[]>([])
+  const [leaving, setLeaving] = useState<ReadonlySet<number>>(new Set())
+  const timers = useRef(new Map<number, number>())
+  const nextId = useRef(0)
+
+  const dismiss = useCallback((id: number) => {
+    const t = timers.current.get(id)
+    if (t !== undefined) {
+      window.clearTimeout(t)
+      timers.current.delete(id)
+    }
+    setLeaving((prev) => new Set(prev).add(id))
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id))
+      setLeaving((prev) => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
+    }, 300)
+  }, [])
+
+  useEffect(() => {
+    const timersMap = timers.current
+    return () => {
+      timersMap.forEach((t) => window.clearTimeout(t))
+      timersMap.clear()
+    }
+  }, [])
+
+  useEffect(() => {
     const onToast = (e: Event) => {
-      const msg = (e as CustomEvent<string>).detail
-      setToast(msg)
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setToast(''), 5000)
+      const detail = (e as CustomEvent<ToastDetail | string>).detail
+      const message = typeof detail === 'string' ? detail : detail.message
+      const action =
+        typeof detail === 'string' ? undefined : detail.action
+      const id = nextId.current + 1
+      nextId.current = id
+      setToasts((prev) => [...prev, { id, message, action }])
+      timers.current.set(
+        id,
+        window.setTimeout(() => dismiss(id), action ? 5000 : 3200),
+      )
     }
     window.addEventListener('ebv-toast', onToast)
     return () => {
       window.removeEventListener('ebv-toast', onToast)
-      window.clearTimeout(timer)
     }
-  }, [])
-  if (!toast) return null
+  }, [dismiss])
+
+  if (toasts.length === 0) return null
   return (
-    <div className="toast" role="status" aria-live="polite">
-      {toast}
+    <div id="toasts" aria-live="polite" aria-label="Thông báo">
+      {toasts.map((toast) => (
+        <div
+          key={toast.id}
+          className={`toast${leaving.has(toast.id) ? ' out' : ''}`}
+          role="status"
+        >
+          <span className="tic">✓</span>
+          <span>{toast.message}</span>
+          {toast.action ? (
+            <button
+              type="button"
+              onClick={() => {
+                toast.action?.onAction()
+                dismiss(toast.id)
+              }}
+            >
+              {toast.action.label}
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="Đóng thông báo"
+              onClick={() => dismiss(toast.id)}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      ))}
     </div>
   )
 }
 
+/**
+ * Route /profile/admin (spec mục 8): render AdminIntroCard của Agent D trong
+ * layout Profile thay vì render thẳng AdminPage. Số liệu lấy qua API admin
+ * như AdminPage (API trước, local sau khi backend chưa chạy).
+ */
+function ProfileAdminRoute() {
+  const { user } = useAuth()
+  const [accounts, setAccounts] = useState<User[]>([])
+  const [visits, setVisits] = useState<SiteVisit[]>([])
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    ;(async () => {
+      try {
+        const [users, siteVisits] = await Promise.all([
+          getAdminUsersApi(),
+          getAdminSiteVisitsApi(),
+        ])
+        if (alive) {
+          setAccounts(users)
+          setVisits(siteVisits)
+        }
+      } catch {
+        if (alive) {
+          setAccounts(
+            getLocalAccounts().map((a, i) => ({
+              id: i + 1,
+              name: a.name,
+              email: a.email ?? null,
+              phone: a.phone,
+              role: a.role,
+              address: a.address ?? null,
+              dob: a.dob ?? null,
+              need: a.need ?? null,
+              lot: a.lot ?? null,
+              locked: a.locked ?? false,
+              created_at: a.createdAt,
+            })),
+          )
+          setVisits(getLocalVisits())
+        }
+      } finally {
+        if (alive) setLoaded(true)
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  if (!user || user.role !== 'admin') {
+    return (
+      <div className="form-card">
+        <h3 style={{ fontSize: 19, marginBottom: 8 }}>
+          Trang này chỉ dành cho admin
+        </h3>
+        <p className="card-line">
+          Vui lòng đăng nhập bằng tài khoản admin để xem.
+        </p>
+        <Link to="/dang-nhap" className="btn" style={{ marginTop: 12 }}>
+          Tới trang đăng nhập
+        </Link>
+      </div>
+    )
+  }
+  if (!loaded) return <p className="muted">Đang tải…</p>
+  return <AdminIntroCard accounts={accounts} visits={visits} />
+}
+
 export default function App() {
+  useScrollEffects()
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollToTop />
+      <PageEffects />
+      <div id="scrollProgress" aria-hidden="true" />
       <a className="skip-link" href="#main">
         Bỏ qua tới nội dung chính
       </a>
@@ -79,7 +358,7 @@ export default function App() {
           <Route path="thong-tin" element={<ProfileInfoPage />} />
           <Route path="lich-xem-dat" element={<MyVisitsPage />} />
           <Route path="doi-mat-khau" element={<ChangePasswordPage />} />
-          <Route path="admin" element={<AdminPage />} />
+          <Route path="admin" element={<ProfileAdminRoute />} />
         </Route>
         <Route path="/admin" element={<AdminPage />} />
         <Route
@@ -98,20 +377,50 @@ export default function App() {
         />
       </Routes>
       <Footer />
-      {/* Nút nổi: gọi Em Hà + về đầu trang. */}
-      <div className="fab-wrap">
-        <a className="fab fab-call" href={SITE.hotlineTel} aria-label={`Gọi ${SITE.contactName} ${SITE.hotline}`}>
+      {/* Thanh gọi/Zalo nổi (demo .float-call): luôn hiện, floatY 4s, .show khi scrollY > 520. */}
+      <div className="float-call">
+        <a
+          href="https://zalo.me/0935059036"
+          target="_blank"
+          rel="noopener"
+          style={{ background: 'linear-gradient(135deg,#2b8fd6,#0369A1)' }}
+        >
+          Zalo
+        </a>
+        <a
+          href={SITE.hotlineTel}
+          aria-label={`Gọi ${SITE.contactName} ${SITE.hotline}`}
+        >
           ☎ {SITE.hotline}
         </a>
-        <button
-          type="button"
-          className="fab fab-top"
-          aria-label="Về đầu trang"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          ↑
-        </button>
       </div>
+      {/* Nút về đầu trang + vòng ring tiến trình (demo #450/#343): hiện khi scrollY > 600. */}
+      <button
+        id="toTop"
+        type="button"
+        aria-label="Về đầu trang"
+        data-tip="Về đầu trang"
+        onClick={() =>
+          window.scrollTo({
+            top: 0,
+            behavior: prefersReduced() ? 'auto' : 'smooth',
+          })
+        }
+      >
+        <svg className="ring" viewBox="0 0 46 46" aria-hidden="true">
+          <circle className="ring-bg" cx="23" cy="23" r="20" />
+          <circle
+            className="ring-fg"
+            id="ringFg"
+            cx="23"
+            cy="23"
+            r="20"
+            strokeDasharray="125.6"
+            strokeDashoffset="125.6"
+          />
+        </svg>
+        <span className="arr">↑</span>
+      </button>
     </BrowserRouter>
   )
 }

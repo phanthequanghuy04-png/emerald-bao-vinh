@@ -37,9 +37,9 @@ export const SITE = {
 export const MAPS_PIN_URL =
   'https://www.google.com/maps/search/?api=1&query=16.4935683%2C107.5731535'
 export const MAPS_DIRECTIONS_URL =
-  'https://www.google.com/maps/dir/?api=1&destination=16.4935683%2C107.5731535'
+  'https://www.google.com/maps/dir/?api=1&destination=16.4935683%2C107.5731535&travelmode=driving'
 export const MAPS_EMBED_URL =
-  'https://www.google.com/maps?q=16.4935683,107.5731535&z=16&output=embed'
+  'https://www.google.com/maps?q=16.4935683,107.5731535&output=embed'
 
 export const LOT_STATUS_LABEL: Record<LotStatus, string> = {
   available: 'Còn trống',
@@ -177,6 +177,7 @@ export const DESTINATIONS: Destination[] = [
   { name: 'Bảo Tàng Cổ Vật Cung Đình', minutes: 10, group: '6to10' },
   { name: 'Làng Hoa Giấy Thanh Tiên', minutes: 10, group: '6to10' },
   { name: 'Hoàng Thành Huế', minutes: 10, group: '6to10' },
+  { name: 'Bảo Tàng Cổ vật Cung đình', minutes: 11, group: '11to15' },
   { name: 'Trung tâm Bảo Tồn Di tích cố đô Huế', minutes: 11, group: '11to15' },
   { name: 'Chợ Đông Ba', minutes: 12, group: '11to15' },
   { name: 'Công viên Trịnh Công Sơn', minutes: 13, group: '11to15' },
@@ -233,19 +234,20 @@ export interface GalleryItem {
   title: string
   desc: string
   kind: 'model' | 'render'
+  alt: string
 }
 
 export const GALLERY_3D: GalleryItem[] = [
-  { src: 'images/model-maison-blanche.webp', title: 'Mô hình phố — Maison Blanche', desc: 'Phố thương mại trên sa bàn.', kind: 'model' },
-  { src: 'images/model-overview.webp', title: 'Mô hình toàn khu', desc: 'Sa bàn tại nhà mẫu.', kind: 'model' },
-  { src: 'images/model-street.webp', title: 'Mô hình đường nội khu', desc: 'Đường thẳng, cây xanh hai bên.', kind: 'model' },
-  { src: 'images/model-street-logo.webp', title: 'Mô hình dãy nhà phố', desc: 'Cận cảnh nhà liền kề trên sa bàn.', kind: 'model' },
-  { src: 'images/model-books-coffee.webp', title: 'Mô hình phố thương mại', desc: 'Shophouse · Books & Coffee · SEN Spa.', kind: 'model' },
-  { src: 'images/model-maison-2.webp', title: 'Mô hình Maison Blanche', desc: 'Nhà hàng & dãy nhà phố góc phố.', kind: 'model' },
-  { src: 'images/render-night-pool.webp', title: 'Phối cảnh buổi tối', desc: 'Nhà phố & hồ bơi — hình minh họa.', kind: 'render' },
-  { src: 'images/render-3d.webp', title: 'Phối cảnh từ trên cao', desc: 'Sân bóng & hồ bơi — hình minh họa.', kind: 'render' },
-  { src: 'images/render-riverside.webp', title: 'Phối cảnh toàn khu ven sông', desc: 'Shophouse, công viên, mặt nước.', kind: 'render' },
-  { src: 'images/render-overview.webp', title: 'Phối cảnh đường nội khu', desc: 'Nhà phố 3 tầng lúc hoàng hôn.', kind: 'render' },
+  { src: 'images/model-maison-blanche.webp', title: 'Mô hình phố — Maison Blanche', desc: 'Phố thương mại trên sa bàn.', kind: 'model', alt: 'Hình minh họa — Mô hình phố Emerald Bao Vinh với Maison Blanche Restaurant, Hương Giang, Chinese Cuisine' },
+  { src: 'images/model-overview.webp', title: 'Mô hình toàn khu', desc: 'Sa bàn tại nhà mẫu.', kind: 'model', alt: 'Hình minh họa — Mô hình toàn khu Emerald Bao Vinh, logo EMERALD BAO VINH tại nhà mẫu' },
+  { src: 'images/model-street.webp', title: 'Mô hình đường nội khu', desc: 'Đường thẳng, cây xanh hai bên.', kind: 'model', alt: 'Hình minh họa — Mô hình đường nội khu và dãy nhà phố Emerald Bao Vinh' },
+  { src: 'images/model-street-logo.webp', title: 'Mô hình dãy nhà phố', desc: 'Cận cảnh nhà liền kề trên sa bàn.', kind: 'model', alt: 'Hình minh họa — Mô hình dãy nhà phố Emerald Bao Vinh, logo EMERALD BAO VINH phía sau' },
+  { src: 'images/model-books-coffee.webp', title: 'Mô hình phố thương mại', desc: 'Shophouse · Books & Coffee · SEN Spa.', kind: 'model', alt: 'Hình minh họa — Mô hình phố thương mại BOOKS and COFFEE, SEN Spa Emerald Bao Vinh' },
+  { src: 'images/model-maison-2.webp', title: 'Mô hình Maison Blanche', desc: 'Nhà hàng & dãy nhà phố góc phố.', kind: 'model', alt: 'Hình minh họa — Mô hình Maison Blanche Restaurant và dãy nhà phố Emerald Bao Vinh' },
+  { src: 'images/render-night-pool.webp', title: 'Phối cảnh buổi tối', desc: 'Nhà phố & hồ bơi — hình minh họa.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D buổi tối dãy nhà phố và hồ bơi Emerald Bao Vinh' },
+  { src: 'images/render-3d.webp', title: 'Phối cảnh từ trên cao', desc: 'Sân bóng & hồ bơi — hình minh họa.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D từ trên cao dãy nhà, sân bóng và hồ bơi Emerald Bao Vinh' },
+  { src: 'images/render-riverside.webp', title: 'Phối cảnh toàn khu ven sông', desc: 'Shophouse, công viên, mặt nước.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D toàn khu ven sông, dãy shophouse và sân bóng Emerald Bao Vinh' },
+  { src: 'images/render-overview.webp', title: 'Phối cảnh đường nội khu', desc: 'Nhà phố 3 tầng lúc hoàng hôn.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D đường nội khu, dãy nhà phố 3 tầng lúc hoàng hôn Emerald Bao Vinh' },
 ]
 
 export const FLYCAM = [

@@ -14,7 +14,7 @@ import {
   updateAdminSiteVisitApi,
   updateAdminUserApi,
 } from '../lib/api'
-import type { AdminStats, Booking, Lot, SiteVisit, User } from '../lib/api'
+import type { AdminStats, Booking, Lot, SiteVisit, User, VisitStatus } from '../lib/api'
 import {
   LS_ACCOUNTS,
   getLocalAccounts,
@@ -33,6 +33,13 @@ import {
 } from '../data/content'
 import { downloadCsv, formatDate, formatVnd, toCsv } from '../lib/format'
 import { showToast } from '../lib/toast'
+
+/** Chip trạng thái theo demo: st-chip + st-ok / st-cancel / st-wait. */
+function statusChipClass(status: string): string {
+  if (status === 'confirmed' || status === 'completed') return 'st-chip st-ok'
+  if (status === 'cancelled') return 'st-chip st-cancel'
+  return 'st-chip st-wait'
+}
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -70,16 +77,18 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false)
 
   const [userQ, setUserQ] = useState('')
-  const [userRole, setUserRole] = useState<'all' | 'admin' | 'user' | 'locked'>('all')
+  const [userRole, setUserRole] = useState<'all' | 'admin' | 'user' | 'locked' | 'active'>('all')
   const [visitQ, setVisitQ] = useState('')
   const [visitStatus, setVisitStatus] = useState<'all' | 'pending' | 'confirmed' | 'cancelled'>('all')
   const [visitDate, setVisitDate] = useState('')
   const [bookingQ, setBookingQ] = useState('')
   const [bookingStatus, setBookingStatus] = useState<'all' | 'pending' | 'confirmed' | 'cancelled' | 'completed'>('all')
   const [detailUser, setDetailUser] = useState<User | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
   const [editVisit, setEditVisit] = useState<SiteVisit | null>(null)
   const [editDate, setEditDate] = useState('')
   const [editTime, setEditTime] = useState('')
+  const [editStatus, setEditStatus] = useState<VisitStatus>('pending')
   const [editNote, setEditNote] = useState('')
 
   const isApi = mode === 'api'
@@ -158,6 +167,7 @@ export default function AdminPage() {
       if (userRole === 'admin' && u.role !== 'admin') return false
       if (userRole === 'user' && u.role !== 'user') return false
       if (userRole === 'locked' && !u.locked) return false
+      if (userRole === 'active' && u.locked) return false
       if (!q) return true
       return `${u.name} ${u.phone} ${u.email ?? ''} ${u.address ?? ''} ${u.need ?? ''} ${u.lot ?? ''}`
         .toLowerCase()
@@ -188,13 +198,17 @@ export default function AdminPage() {
     })
   }, [bookings, bookingQ, bookingStatus])
 
+  /** Số lịch xem đất của một tài khoản (khớp theo user_id, dự phòng theo SĐT). */
+  const visitCountOf = (u: User) =>
+    visits.filter((v) => v.user_id === u.id || v.phone === u.phone).length
+
   if (!user || user.role !== 'admin') {
     return (
       <main id="main" className="page">
-        <div className="glass">
-          <h1>Trang này chỉ dành cho admin</h1>
-          <p>Vui lòng đăng nhập bằng tài khoản admin để xem.</p>
-          <Link to="/dang-nhap" className="btn-primary">
+        <div className="form-card">
+          <h3 style={{ fontSize: 19, marginBottom: 8 }}>Trang này chỉ dành cho admin</h3>
+          <p className="card-line">Vui lòng đăng nhập bằng tài khoản admin để xem.</p>
+          <Link to="/dang-nhap" className="btn" style={{ marginTop: 12 }}>
             Tới trang đăng nhập
           </Link>
         </div>
@@ -237,7 +251,11 @@ export default function AdminPage() {
       setError('Tài khoản admin gốc không thể xóa.')
       return
     }
-    if (!window.confirm(`Xóa hẳn tài khoản ${u.name} (${u.phone})?`)) return
+    if (confirmDelete !== u.id) {
+      setConfirmDelete(u.id)
+      return
+    }
+    setConfirmDelete(null)
     void runAdmin(async () => {
       if (isApi) {
         await deleteAdminUserApi(u.id)
@@ -266,6 +284,7 @@ export default function AdminPage() {
       const patch = {
         date: editDate || null,
         time: editTime || null,
+        status: editStatus,
         admin_note: editNote || null,
       }
       if (isApi) {
@@ -274,6 +293,7 @@ export default function AdminPage() {
         updateLocalVisit(editVisit.id, {
           visit_date: patch.date,
           visit_time: patch.time,
+          status: patch.status,
           admin_note: patch.admin_note,
         })
       }
@@ -354,70 +374,58 @@ export default function AdminPage() {
 
   return (
     <main id="main" className="page admin-page">
-      <div className="profile-head">
-        <h1>🛡️ Khu vực Admin</h1>
-        <p className="muted">
-          Quản trị · Chỉ admin — Trang quản trị Emerald Bao Vinh. Tổng quan tài khoản và
-          lịch đặt xem đất của khách.
-          {!isApi ? (
-            <>
-              {' '}
-              (Đang dùng dữ liệu lưu trên máy — backend chưa chạy.)
-            </>
-          ) : null}
-        </p>
+      <div className="sec-head">
+        <div className="kicker">Quản trị · Chỉ admin</div>
+        <h2>Trang quản trị Emerald Bao Vinh</h2>
+        <p className="lead">Tổng quan tài khoản và lịch đặt xem đất của khách.</p>
       </div>
       {error ? <p className="field-error">{error}</p> : null}
 
       {stats ? (
-        <div className="card-grid admin-stats">
-          <div className="glass mini-card">
-            <strong className="big-num">{stats.users}</strong>
+        <div className="adm-stats">
+          <div className="adm-stat">
+            <b>{stats.users}</b>
             <span>Tổng số tài khoản</span>
           </div>
-          <div className="glass mini-card">
-            <strong className="big-num">
-              {Object.values(stats.site_visits).reduce((a, b) => a + b, 0)}
-            </strong>
+          <div className="adm-stat">
+            <b>{Object.values(stats.site_visits).reduce((a, b) => a + b, 0)}</b>
             <span>Tổng số lịch đặt xem đất</span>
           </div>
-          <div className="glass mini-card">
-            <strong className="big-num">{stats.site_visits.pending ?? 0}</strong>
+          <div className="adm-stat">
+            <b>{stats.site_visits.pending ?? 0}</b>
             <span>Lịch chờ xác nhận</span>
           </div>
-          <div className="glass mini-card">
-            <strong className="big-num">{stats.site_visits.confirmed ?? 0}</strong>
+          <div className="adm-stat">
+            <b>{stats.site_visits.confirmed ?? 0}</b>
             <span>Lịch đã xác nhận</span>
           </div>
-          <div className="glass mini-card">
-            <strong className="big-num">{stats.site_visits.cancelled ?? 0}</strong>
+          <div className="adm-stat">
+            <b>{stats.site_visits.cancelled ?? 0}</b>
             <span>Lịch đã hủy</span>
           </div>
-          <div className="glass mini-card">
-            <strong className="big-num">
-              {Object.values(stats.bookings).reduce((a, b) => a + b, 0)}
-            </strong>
+          <div className="adm-stat">
+            <b>{Object.values(stats.bookings).reduce((a, b) => a + b, 0)}</b>
             <span>Tổng booking giữ chỗ</span>
           </div>
         </div>
       ) : null}
 
-      <section className="glass">
-        <h2>Danh sách lịch đặt xem đất ({filteredVisits.length})</h2>
-        <div className="filter-bar">
+      <section className="form-card adm-block">
+        <h3>Danh sách lịch đặt xem đất</h3>
+        <div className="adm-tools">
           <input
             type="search"
             value={visitQ}
             onChange={(e) => setVisitQ(e.target.value)}
-            placeholder="Tìm tên, SĐT, email, lô..."
-            aria-label="Tìm lịch xem đất"
+            placeholder="Tìm theo họ tên, số điện thoại, email, lô…"
+            aria-label="Tìm kiếm lịch đặt"
           />
           <select
             value={visitStatus}
             onChange={(e) =>
               setVisitStatus(e.target.value as typeof visitStatus)
             }
-            aria-label="Lọc theo trạng thái"
+            aria-label="Lọc lịch theo trạng thái"
           >
             <option value="all">Mọi trạng thái</option>
             <option value="pending">Chờ xác nhận</option>
@@ -428,128 +436,144 @@ export default function AdminPage() {
             type="date"
             value={visitDate}
             onChange={(e) => setVisitDate(e.target.value)}
-            aria-label="Lọc theo ngày"
+            aria-label="Lọc lịch theo ngày xem đất"
           />
-          <button type="button" className="btn-ghost" onClick={exportVisits}>
+          <button type="button" className="btn btn-outline" onClick={exportVisits}>
             ⬇ Xuất danh sách lịch (CSV)
           </button>
         </div>
-        <div className="lot-table-wrap">
-          <table className="lot-table">
-            <thead>
-              <tr>
-                <th>Khách</th>
-                <th>Nhu cầu / Lô</th>
-                <th>Ngày · Giờ</th>
-                <th>Trạng thái</th>
-                <th>Ghi chú admin</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredVisits.map((v) => (
-                <tr key={v.id}>
-                  <td>
-                    <strong>{v.customer_name}</strong>
-                    <br />
-                    <span className="muted small">{v.phone}</span>
-                  </td>
-                  <td>
-                    {v.need}
-                    <br />
-                    <span className="muted small">{v.lot}</span>
-                  </td>
-                  <td>
-                    {formatDate(v.visit_date)}
+        <p className="adm-count" aria-live="polite">
+          Đang hiện {filteredVisits.length} / {visits.length} lịch đặt.
+        </p>
+        <div>
+          {filteredVisits.length === 0 ? (
+            <p className="empty-note">
+              Không có lịch đặt nào khớp bộ lọc. Thử xóa tìm kiếm hoặc đổi trạng thái / ngày.
+            </p>
+          ) : (
+            filteredVisits.map((v) => (
+              <div key={v.id} className="bk-row">
+                <div className="bk-main">
+                  <b>{v.customer_name}</b> — {v.phone}
+                  <span>Email: {v.email || 'Chưa cung cấp'}</span>
+                  <span>
+                    {v.need} · Lô/căn: {v.lot || 'Chưa chọn'}
+                  </span>
+                  <span>
+                    Ngày xem:{' '}
+                    {v.visit_date ? formatDate(v.visit_date) : 'Chưa chọn ngày'}
                     {v.visit_time ? ` · ${v.visit_time}` : ''}
-                  </td>
-                  <td>
-                    <span className={`status-pill st-${v.status}`}>
-                      {VISIT_STATUS_LABEL[v.status] ?? v.status}
-                    </span>
-                  </td>
-                  <td>{v.admin_note ?? '—'}</td>
-                  <td>
-                    <div className="row-actions">
-                      {v.status === 'pending' ? (
-                        <button
-                          type="button"
-                          className="btn-ghost small"
-                          disabled={busy}
-                          onClick={() => void handleVisitStatus(v, 'confirmed')}
-                        >
-                          Xác nhận
-                        </button>
-                      ) : null}
-                      {v.status !== 'cancelled' ? (
-                        <button
-                          type="button"
-                          className="btn-ghost small danger"
-                          disabled={busy}
-                          onClick={() => void handleVisitStatus(v, 'cancelled')}
-                        >
-                          Hủy
-                        </button>
-                      ) : null}
+                  </span>
+                  {v.message ? <span>Ghi chú của khách: {v.message}</span> : null}
+                  {v.admin_note ? (
+                    <span className="adm-note">Ghi chú admin: {v.admin_note}</span>
+                  ) : null}
+                  <span>
+                    Đặt lúc: {v.created_at ? formatDate(v.created_at.slice(0, 10)) : '—'}
+                  </span>
+                </div>
+                <span className={statusChipClass(v.status)}>
+                  {VISIT_STATUS_LABEL[v.status] ?? v.status}
+                </span>
+                <div className="bk-actions">
+                  {v.status === 'pending' ? (
+                    <button
+                      type="button"
+                      className="bk-confirm"
+                      disabled={busy}
+                      onClick={() => void handleVisitStatus(v, 'confirmed')}
+                    >
+                      Xác nhận
+                    </button>
+                  ) : null}
+                  {v.status !== 'cancelled' ? (
+                    <button
+                      type="button"
+                      className="bk-cancel"
+                      disabled={busy}
+                      onClick={() => void handleVisitStatus(v, 'cancelled')}
+                    >
+                      Hủy lịch
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editVisit?.id === v.id) {
+                        setEditVisit(null)
+                      } else {
+                        setEditVisit(v)
+                        setEditDate(v.visit_date ?? '')
+                        setEditTime(v.visit_time ?? '')
+                        setEditStatus(v.status)
+                        setEditNote(v.admin_note ?? '')
+                      }
+                    }}
+                  >
+                    {editVisit?.id === v.id ? 'Đóng sửa' : 'Sửa ngày/giờ & ghi chú'}
+                  </button>
+                </div>
+                {editVisit?.id === v.id ? (
+                  <div className="bk-edit">
+                    <div className="row2">
+                      <label>
+                        Ngày hẹn gặp
+                        <input
+                          type="date"
+                          value={editDate}
+                          onChange={(e) => setEditDate(e.target.value)}
+                        />
+                      </label>
+                      <label>
+                        Giờ hẹn
+                        <input
+                          type="time"
+                          value={editTime}
+                          onChange={(e) => setEditTime(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                    <label>
+                      Trạng thái lịch hẹn
+                      <select
+                        value={editStatus}
+                        onChange={(e) => setEditStatus(e.target.value as VisitStatus)}
+                      >
+                        <option value="pending">Chờ xác nhận</option>
+                        <option value="confirmed">Đã xác nhận</option>
+                        <option value="cancelled">Đã hủy</option>
+                      </select>
+                    </label>
+                    <label>
+                      Ghi chú của admin
+                      <textarea
+                        rows={2}
+                        value={editNote}
+                        onChange={(e) => setEditNote(e.target.value)}
+                        placeholder="Ví dụ: đã gọi xác nhận, khách đi 4 người…"
+                      />
+                    </label>
+                    <div className="bk-actions">
                       <button
                         type="button"
-                        className="btn-ghost small"
-                        onClick={() => {
-                          setEditVisit(v)
-                          setEditDate(v.visit_date ?? '')
-                          setEditTime(v.visit_time ?? '')
-                          setEditNote(v.admin_note ?? '')
-                        }}
+                        className="bk-confirm"
+                        disabled={busy}
+                        onClick={handleVisitSave}
                       >
-                        Đổi ngày giờ / ghi chú
+                        {busy ? 'Đang xử lý...' : 'Lưu thay đổi'}
                       </button>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {filteredVisits.length === 0 ? <p className="muted">Chưa có lịch nào khớp.</p> : null}
+                  </div>
+                ) : null}
+              </div>
+            ))
+          )}
         </div>
-        {editVisit ? (
-          <div className="glass edit-box">
-            <h3>
-              Đổi lịch: {editVisit.customer_name} — {editVisit.lot}
-            </h3>
-            <div className="form-2col">
-              <label className="field">
-                <span>Ngày</span>
-                <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
-              </label>
-              <label className="field">
-                <span>Giờ</span>
-                <input type="time" value={editTime} onChange={(e) => setEditTime(e.target.value)} />
-              </label>
-            </div>
-            <label className="field">
-              <span>Ghi chú admin</span>
-              <input
-                type="text"
-                value={editNote}
-                onChange={(e) => setEditNote(e.target.value)}
-                placeholder="VD: đã gọi xác nhận, khách đến lúc 9h30..."
-              />
-            </label>
-            <div className="form-actions">
-              <button type="button" className="btn-primary" disabled={busy} onClick={handleVisitSave}>
-                {busy ? 'Đang xử lý...' : 'Lưu'}
-              </button>
-              <button type="button" className="btn-ghost" onClick={() => setEditVisit(null)}>
-                Hủy
-              </button>
-            </div>
-          </div>
-        ) : null}
       </section>
 
-      <section className="glass">
-        <h2>Danh sách booking giữ chỗ ({filteredBookings.length})</h2>
-        <div className="filter-bar">
+      <section className="form-card adm-block">
+        <h3>Danh sách booking giữ chỗ</h3>
+        <div className="adm-tools">
           <input
             type="search"
             value={bookingQ}
@@ -571,226 +595,216 @@ export default function AdminPage() {
             <option value="completed">Hoàn tất</option>
           </select>
         </div>
-        <div className="lot-table-wrap">
-          <table className="lot-table">
-            <thead>
-              <tr>
-                <th>Mã</th>
-                <th>Khách</th>
-                <th>Cọc · CK</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredBookings.map((b) => (
-                <tr key={b.id}>
-                  <td>
-                    <strong>{b.code}</strong>
-                  </td>
-                  <td>
-                    {b.customer_name}
-                    <br />
-                    <span className="muted small">{b.phone}</span>
-                  </td>
-                  <td>
-                    {formatVnd(b.amount)} · CK {b.discount_percent}%
-                  </td>
-                  <td>
-                    <span className={`status-pill st-${b.status}`}>
-                      {BOOKING_STATUS_LABEL[b.status] ?? b.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="row-actions">
-                      {b.status === 'pending' ? (
-                        <button
-                          type="button"
-                          className="btn-ghost small"
-                          disabled={busy}
-                          onClick={() => void handleBookingStatus(b, 'confirmed')}
-                        >
-                          Xác nhận
-                        </button>
-                      ) : null}
-                      {b.status !== 'cancelled' && b.status !== 'completed' ? (
-                        <button
-                          type="button"
-                          className="btn-ghost small danger"
-                          disabled={busy}
-                          onClick={() => void handleBookingStatus(b, 'cancelled')}
-                        >
-                          Hủy
-                        </button>
-                      ) : null}
-                      {b.status === 'confirmed' ? (
-                        <button
-                          type="button"
-                          className="btn-ghost small"
-                          disabled={busy}
-                          onClick={() => void handleBookingStatus(b, 'completed')}
-                        >
-                          Hoàn tất
-                        </button>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {filteredBookings.length === 0 ? <p className="muted">Chưa có booking nào khớp.</p> : null}
+        <p className="adm-count" aria-live="polite">
+          Đang hiện {filteredBookings.length} / {bookings.length} booking giữ chỗ.
+        </p>
+        <div>
+          {filteredBookings.length === 0 ? (
+            <p className="empty-note">Chưa có booking nào khớp.</p>
+          ) : (
+            filteredBookings.map((b) => (
+              <div key={b.id} className="bk-row">
+                <div className="bk-main">
+                  <b>{b.code}</b> — {b.customer_name} · {b.phone}
+                  <span>
+                    Cọc giữ chỗ {formatVnd(b.amount)} · Chiết khấu {b.discount_percent}%
+                  </span>
+                  {b.note ? <span>Ghi chú: {b.note}</span> : null}
+                  {b.admin_note ? (
+                    <span className="adm-note">Ghi chú admin: {b.admin_note}</span>
+                  ) : null}
+                  <span>
+                    Đặt lúc: {b.created_at ? formatDate(b.created_at.slice(0, 10)) : '—'}
+                  </span>
+                </div>
+                <span className={statusChipClass(b.status)}>
+                  {BOOKING_STATUS_LABEL[b.status] ?? b.status}
+                </span>
+                <div className="bk-actions">
+                  {b.status === 'pending' ? (
+                    <button
+                      type="button"
+                      className="bk-confirm"
+                      disabled={busy}
+                      onClick={() => void handleBookingStatus(b, 'confirmed')}
+                    >
+                      Xác nhận
+                    </button>
+                  ) : null}
+                  {b.status !== 'cancelled' && b.status !== 'completed' ? (
+                    <button
+                      type="button"
+                      className="bk-cancel"
+                      disabled={busy}
+                      onClick={() => void handleBookingStatus(b, 'cancelled')}
+                    >
+                      Hủy
+                    </button>
+                  ) : null}
+                  {b.status === 'confirmed' ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleBookingStatus(b, 'completed')}
+                    >
+                      Hoàn tất
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </section>
 
-      <section className="glass">
-        <h2>Danh sách tài khoản ({filteredUsers.length})</h2>
-        <div className="filter-bar">
+      <section className="form-card adm-block">
+        <h3>Danh sách tài khoản</h3>
+        <div className="adm-tools">
           <input
             type="search"
             value={userQ}
             onChange={(e) => setUserQ(e.target.value)}
-            placeholder="Tìm tên, SĐT, email, nhu cầu, lô..."
-            aria-label="Tìm tài khoản"
+            placeholder="Tìm theo họ tên, số điện thoại, email, địa chỉ, lô…"
+            aria-label="Tìm kiếm tài khoản"
           />
-          <div className="chip-row" role="group" aria-label="Lọc tài khoản">
-            {(
-              [
-                ['all', 'Tất cả tài khoản'],
-                ['admin', 'Chỉ Admin'],
-                ['user', 'Chỉ khách hàng'],
-                ['locked', 'Đang bị khóa'],
-              ] as [typeof userRole, string][]
-            ).map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                className={`chip${userRole === v ? ' on' : ''}`}
-                aria-pressed={userRole === v}
-                onClick={() => setUserRole(v)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="btn-ghost" onClick={exportUsers}>
+          <select
+            value={userRole}
+            onChange={(e) => setUserRole(e.target.value as typeof userRole)}
+            aria-label="Lọc tài khoản"
+          >
+            <option value="all">Tất cả tài khoản</option>
+            <option value="admin">Chỉ Admin</option>
+            <option value="user">Chỉ khách hàng</option>
+            <option value="locked">Đang bị khóa</option>
+            <option value="active">Đang hoạt động</option>
+          </select>
+          <button type="button" className="btn btn-outline" onClick={exportUsers}>
             ⬇ Xuất danh sách tài khoản (CSV)
           </button>
         </div>
-        <div className="lot-table-wrap">
-          <table className="lot-table">
-            <thead>
-              <tr>
-                <th>Tài khoản</th>
-                <th>Liên hệ</th>
-                <th>Nhu cầu / Lô</th>
-                <th>Vai trò</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredUsers.map((u) => (
-                <tr key={u.id}>
-                  <td>
-                    <strong>{u.name}</strong>
-                    {u.locked ? <span className="status-pill st-cancelled">Đã khóa</span> : null}
-                  </td>
-                  <td>
-                    {u.phone}
-                    <br />
-                    <span className="muted small">{u.email ?? '—'}</span>
-                  </td>
-                  <td>
-                    {u.need ?? '—'} / {u.lot ?? '—'}
-                  </td>
-                  <td>{u.role === 'admin' ? 'Admin' : 'Khách hàng'}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button
-                        type="button"
-                        className="btn-ghost small"
-                        onClick={() => setDetailUser(u)}
-                      >
-                        Xem chi tiết
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-ghost small"
-                        disabled={busy || u.phone === 'admin'}
-                        onClick={() =>
-                          void handleUserPatch(u.id, {
-                            role: u.role === 'admin' ? 'user' : 'admin',
-                          })
-                        }
-                      >
-                        {u.role === 'admin' ? 'Xuống user' : 'Lên admin'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-ghost small"
-                        disabled={busy || u.phone === 'admin' || u.id === user.id}
-                        onClick={() => void handleUserPatch(u.id, { locked: !u.locked })}
-                      >
-                        {u.locked ? 'Mở khóa' : 'Khóa'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-ghost small danger"
-                        disabled={busy || u.phone === 'admin' || u.id === user.id}
-                        onClick={() => handleUserDelete(u)}
-                      >
-                        Xóa
-                      </button>
+        <p className="adm-count" aria-live="polite">
+          Đang hiện {filteredUsers.length} / {users.length} tài khoản.
+        </p>
+        <div>
+          {filteredUsers.length === 0 ? (
+            <p className="empty-note">
+              Không có tài khoản nào khớp bộ lọc. Thử xóa từ khóa tìm kiếm.
+            </p>
+          ) : (
+            filteredUsers.map((u) => {
+              const mine = visits.filter(
+                (v) => v.user_id === u.id || v.phone === u.phone,
+              )
+              const isOpen = detailUser?.id === u.id
+              return (
+                <div key={u.id} className="bk-row">
+                  <div className="bk-main">
+                    <b>{u.name}</b> — {u.phone}
+                    <span>
+                      Email: {u.email || 'Chưa cung cấp'} · Địa chỉ:{' '}
+                      {u.address || 'Chưa cung cấp'}
+                    </span>
+                    <span>
+                      Ngày sinh: {u.dob ? formatDate(u.dob) : 'Chưa cung cấp'} · Nhu cầu mua:{' '}
+                      {u.need ?? '—'} · Lô/căn quan tâm: {u.lot ?? 'Chưa chọn'}
+                    </span>
+                    <span>
+                      Ngày đăng ký:{' '}
+                      {u.created_at ? formatDate(u.created_at.slice(0, 10)) : '—'} · Đã đặt{' '}
+                      {visitCountOf(u)} lịch
+                    </span>
+                  </div>
+                  <span className={`role-chip${u.role === 'admin' ? ' is-admin' : ''}`}>
+                    {u.role === 'admin' ? 'Admin' : 'Khách hàng'}
+                  </span>
+                  {u.locked ? <span className="lock-chip">Đã khóa</span> : null}
+                  <div className="bk-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDetailUser(isOpen ? null : u)
+                        setConfirmDelete(null)
+                      }}
+                    >
+                      {isOpen ? 'Đóng chi tiết' : 'Chi tiết'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || u.phone === 'admin'}
+                      onClick={() =>
+                        void handleUserPatch(u.id, {
+                          role: u.role === 'admin' ? 'user' : 'admin',
+                        })
+                      }
+                    >
+                      Đổi vai trò
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || u.phone === 'admin' || u.id === user.id}
+                      onClick={() => void handleUserPatch(u.id, { locked: !u.locked })}
+                    >
+                      {u.locked ? 'Mở khóa' : 'Khóa'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`bk-danger${confirmDelete === u.id ? ' arm' : ''}`}
+                      disabled={busy || u.phone === 'admin' || u.id === user.id}
+                      onClick={() => handleUserDelete(u)}
+                    >
+                      {confirmDelete === u.id ? 'Bấm nữa để xóa thật' : 'Xóa'}
+                    </button>
+                  </div>
+                  {isOpen ? (
+                    <div className="bk-detail">
+                      <span>
+                        <b>Họ tên:</b> {u.name} · <b>Số điện thoại:</b> {u.phone}
+                      </span>
+                      <span>
+                        <b>Email:</b> {u.email || 'Chưa cung cấp'} · <b>Địa chỉ:</b>{' '}
+                        {u.address || 'Chưa cung cấp'}
+                      </span>
+                      <span>
+                        <b>Ngày sinh:</b> {u.dob ? formatDate(u.dob) : 'Chưa cung cấp'} ·{' '}
+                        <b>Nhu cầu mua:</b> {u.need ?? '—'} · <b>Lô/căn quan tâm:</b>{' '}
+                        {u.lot ?? 'Chưa chọn'}
+                      </span>
+                      <span>
+                        <b>Vai trò:</b> {u.role === 'admin' ? 'Admin' : 'Khách hàng'} ·{' '}
+                        <b>Trạng thái:</b> {u.locked ? 'Đã khóa' : 'Đang hoạt động'} ·{' '}
+                        <b>Ngày đăng ký:</b>{' '}
+                        {u.created_at ? formatDate(u.created_at.slice(0, 10)) : '—'}
+                      </span>
+                      <span>
+                        <b>Lịch xem đất đã đặt ({mine.length}):</b>{' '}
+                        {mine.length
+                          ? mine
+                              .map(
+                                (b) =>
+                                  `${b.need} — ${
+                                    b.visit_date ? formatDate(b.visit_date) : 'chưa chọn ngày'
+                                  } (${VISIT_STATUS_LABEL[b.status] ?? b.status})`,
+                              )
+                              .join(' · ')
+                          : 'Chưa đặt lịch nào.'}
+                      </span>
+                      {u.phone === 'admin' ? (
+                        <span>
+                          Tài khoản admin gốc — không thể đổi vai trò, khóa hay xóa để tránh
+                          mất quyền quản trị.
+                        </span>
+                      ) : null}
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {filteredUsers.length === 0 ? <p className="muted">Chưa có tài khoản nào khớp.</p> : null}
+                  ) : null}
+                </div>
+              )
+            })
+          )}
         </div>
-        {detailUser ? (
-          <div className="glass edit-box">
-            <h3>Chi tiết tài khoản — {detailUser.name}</h3>
-            <dl className="summary">
-              <div>
-                <dt>Số điện thoại</dt>
-                <dd>{detailUser.phone}</dd>
-              </div>
-              <div>
-                <dt>Email</dt>
-                <dd>{detailUser.email ?? '—'}</dd>
-              </div>
-              <div>
-                <dt>Địa chỉ</dt>
-                <dd>{detailUser.address ?? '—'}</dd>
-              </div>
-              <div>
-                <dt>Ngày sinh</dt>
-                <dd>{detailUser.dob ? formatDate(detailUser.dob) : '—'}</dd>
-              </div>
-              <div>
-                <dt>Nhu cầu mua</dt>
-                <dd>{detailUser.need ?? '—'}</dd>
-              </div>
-              <div>
-                <dt>Lô quan tâm</dt>
-                <dd>{detailUser.lot ?? '—'}</dd>
-              </div>
-              <div>
-                <dt>Vai trò</dt>
-                <dd>{detailUser.role === 'admin' ? 'Admin' : 'Khách hàng'}</dd>
-              </div>
-            </dl>
-            <button type="button" className="btn-ghost" onClick={() => setDetailUser(null)}>
-              Đóng
-            </button>
-          </div>
-        ) : null}
       </section>
 
-      <section className="glass">
-        <h2>Quản lý lô đất ({lots.length})</h2>
+      <section className="form-card">
+        <h3>Quản lý lô đất ({lots.length})</h3>
         <div className="lot-table-wrap">
           <table className="lot-table">
             <thead>
@@ -829,7 +843,7 @@ export default function AdminPage() {
                   <td>
                     <button
                       type="button"
-                      className="btn-ghost small danger"
+                      className="bk-danger"
                       disabled={busy}
                       onClick={() => handleLotDelete(lot)}
                     >
@@ -841,7 +855,7 @@ export default function AdminPage() {
             </tbody>
           </table>
         </div>
-        <p className="muted small">
+        <p className="card-line">
           Không hiển thị giá lô ở đây — giá từng lô khách liên hệ {SITE.contactName} (
           {SITE.hotline}).
         </p>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import Lightbox from '../components/Lightbox'
 import PageTop from '../components/PageTop'
 import { GALLERY_3D } from '../data/content'
@@ -24,7 +24,7 @@ export default function RendersPage() {
         current="/phoi-canh-3d"
       />
       <section className="section">
-        <div className="chip-row" role="group" aria-label="Lọc phối cảnh">
+        <div className="seg reveal" role="group" aria-label="Lọc thư viện hình ảnh">
           {(
             [
               ['all', `Tất cả (${GALLERY_3D.length})`],
@@ -35,7 +35,7 @@ export default function RendersPage() {
             <button
               key={v}
               type="button"
-              className={`chip${filter === v ? ' on' : ''}`}
+              className={`gal-filter${filter === v ? ' active' : ''}`}
               aria-pressed={filter === v}
               onClick={() => setFilter(v)}
             >
@@ -43,43 +43,47 @@ export default function RendersPage() {
             </button>
           ))}
         </div>
-        <div className="card-grid gallery-grid">
+        <div className="gal-grid">
           {items.map((g) => {
             const idx = GALLERY_3D.indexOf(g)
             return (
-              <figure key={g.src} className="glass media-card">
-                <button
-                  type="button"
-                  className="img-btn"
-                  onClick={() => setLightbox(idx)}
-                  aria-label={`Phóng to: ${g.title}`}
-                >
+              <div
+                key={g.src}
+                className="gal-card glass reveal-scale"
+                style={idx % 2 === 1 ? ({ '--d': '.08s' } as CSSProperties) : undefined}
+              >
+                <figure>
                   <img
-                    src={img(g.src)}
-                    alt={`Hình minh họa — ${g.title} Emerald Bao Vinh`}
                     loading="lazy"
                     decoding="async"
+                    className="gal-img"
+                    src={img(g.src)}
+                    alt={g.alt}
+                    data-zoom
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Phóng to hình minh họa ${g.title}`}
+                    onClick={() => setLightbox(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') setLightbox(idx)
+                    }}
                   />
-                </button>
-                <figcaption>
-                  <strong>
-                    Hình minh họa · {g.kind === 'model' ? 'Mô hình' : 'Phối cảnh 3D'}
-                  </strong>
-                  <br />
-                  {g.title} — {g.desc}
-                </figcaption>
-              </figure>
+                  <figcaption>
+                    <span className="illus-badge">
+                      Hình minh họa · {g.kind === 'model' ? 'Mô hình' : 'Phối cảnh 3D'}
+                    </span>
+                  </figcaption>
+                </figure>
+                <h3>{g.title}</h3>
+                <p className="card-line">{g.desc}</p>
+              </div>
             )
           })}
         </div>
       </section>
       {lightbox !== null ? (
         <Lightbox
-          images={GALLERY_3D.map((g) => ({
-            src: g.src,
-            title: g.title,
-            alt: `Hình minh họa — ${g.title} Emerald Bao Vinh`,
-          }))}
+          images={GALLERY_3D.map((g) => ({ src: g.src, title: g.title, alt: g.alt }))}
           start={lightbox}
           onClose={() => setLightbox(null)}
         />

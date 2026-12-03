@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import { img } from '../lib/assets'
 
-/** Xem ảnh phóng to: thu/phóng, ảnh trước/sau, đóng bằng Esc. */
+/**
+ * Xem ảnh phóng to theo demo: thanh trên cùng (tiêu đề = alt cắt 60 ký tự +
+ * pill đếm + nút thu/phóng/đóng), nút ‹ › tròn 2 bên mép ảnh (chỉ khi nhiều
+ * ảnh), zoom bằng đổi width % (50–250%), đóng bằng Esc.
+ */
 export default function Lightbox({
   images,
   start,
@@ -12,7 +16,7 @@ export default function Lightbox({
   onClose: () => void
 }) {
   const [idx, setIdx] = useState(start)
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState(100)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -30,42 +34,77 @@ export default function Lightbox({
   }, [images.length, onClose])
 
   const item = images[idx]
+  const title = (item.alt ?? item.title).slice(0, 60)
+
   return (
-    <div className="lightbox" role="dialog" aria-label="Ảnh phóng to" onClick={onClose}>
-      <div className="lightbox-in" onClick={(e) => e.stopPropagation()}>
-        <img
-          src={img(item.src)}
-          alt={item.alt ?? item.title}
-          style={{ transform: `scale(${zoom})` }}
-        />
-        <p className="lightbox-caption">
-          {item.title} · {idx + 1}/{images.length}
-        </p>
-        <div className="lightbox-btns">
-          <button type="button" onClick={() => setIdx((i) => (i - 1 + images.length) % images.length)} aria-label="Ảnh trước">
+    <div
+      className="lightbox open"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Xem ảnh phóng to"
+      onClick={onClose}
+    >
+      <div className="lb-bar">
+        <b id="lbTitle" style={{ marginRight: 'auto' }}>
+          {title}
+        </b>
+        <span className="lb-count" id="lbCount">
+          {idx + 1} / {images.length}
+        </span>
+        <button
+          id="lbOut"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            setZoom((z) => Math.max(50, z - 25))
+          }}
+        >
+          − Thu nhỏ
+        </button>
+        <button
+          id="lbIn"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            setZoom((z) => Math.min(250, z + 25))
+          }}
+        >
+          + Phóng to
+        </button>
+        <button id="lbClose" type="button" onClick={onClose}>
+          ✕ Đóng
+        </button>
+      </div>
+      {images.length > 1 ? (
+        <>
+          <button
+            className="lb-nav"
+            id="lbPrev"
+            type="button"
+            aria-label="Ảnh trước"
+            onClick={(e) => {
+              e.stopPropagation()
+              setIdx((i) => (i - 1 + images.length) % images.length)
+            }}
+          >
             ‹
           </button>
           <button
+            className="lb-nav"
+            id="lbNext"
             type="button"
-            onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
-            aria-label="Thu nhỏ"
+            aria-label="Ảnh sau"
+            onClick={(e) => {
+              e.stopPropagation()
+              setIdx((i) => (i + 1) % images.length)
+            }}
           >
-            − Thu nhỏ
-          </button>
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
-            aria-label="Phóng to"
-          >
-            + Phóng to
-          </button>
-          <button type="button" onClick={() => setIdx((i) => (i + 1) % images.length)} aria-label="Ảnh sau">
             ›
           </button>
-          <button type="button" onClick={onClose} aria-label="Đóng">
-            ✕ Đóng
-          </button>
-        </div>
+        </>
+      ) : null}
+      <div className="lb-scroll" onClick={(e) => e.stopPropagation()}>
+        <img id="lbImg" src={img(item.src)} alt={item.alt ?? item.title} style={{ width: `${zoom}%` }} />
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
+import { Link } from 'react-router-dom'
 import PageTop from '../components/PageTop'
-import { SITE } from '../data/content'
 
 const MILESTONES = [
   'Hạ tầng nghiệm thu 100%',
@@ -16,52 +16,100 @@ export default function LegalPage() {
         title="Đủ điều kiện bán · Sổ hồng riêng"
         sub="Hạ tầng nghiệm thu 100%."
         current="/phap-ly-tien-do"
+        showHead={false}
       />
-      <section className="section">
-        <div className="card-grid">
-          <div className="glass mini-card">
-            <p className="step-num">1</p>
-            <h3>Đã có giấy phép đủ điều kiện bán hàng</h3>
+      <section id="phap-ly">
+        <div className="wrap grid2">
+          <div className="reveal">
+            <div className="kicker">Pháp lý dự án</div>
+            <h2 style={{ margin: '14px 0 12px' }}>Đủ điều kiện bán · Sổ hồng riêng</h2>
+            <p className="lead">Hạ tầng nghiệm thu 100%.</p>
           </div>
-          <div className="glass mini-card">
-            <p className="step-num">2</p>
-            <h3>Đã có giấy phép xây dựng của toàn bộ dự án</h3>
-          </div>
-          <div className="glass mini-card">
-            <p className="step-num">3</p>
-            <h3>Sổ hồng riêng từng căn</h3>
-          </div>
-          <div className="glass mini-card">
-            <p className="step-num">4</p>
-            <h3>Kết cấu tường riêng – móng riêng</h3>
-            <p>Tăng tính độc lập cho từng căn nhà.</p>
-          </div>
-          <div className="glass mini-card">
-            <p className="step-num">5</p>
-            <h3>Hạ tầng dự án đã hoàn thiện, nghiệm thu 100%</h3>
-          </div>
+          <ul className="legal-list reveal">
+          <li>
+            <span className="num">1</span>
+            <span>
+              Đã có giấy phép <b>đủ điều kiện bán hàng</b>
+            </span>
+          </li>
+          <li>
+            <span className="num">2</span>
+            <span>
+              Đã có <b>giấy phép xây dựng</b> của toàn bộ dự án
+            </span>
+          </li>
+          <li>
+            <span className="num">3</span>
+            <span>
+              <b>Sổ hồng riêng</b> từng căn
+            </span>
+          </li>
+          <li>
+            <span className="num">4</span>
+            <span>
+              Kết cấu <b>tường riêng – móng riêng</b>, tăng tính độc lập cho từng căn
+              nhà
+            </span>
+          </li>
+          <li>
+            <span className="num">5</span>
+            <span>
+              <b>Hạ tầng dự án đã hoàn thiện, nghiệm thu 100%</b>
+            </span>
+          </li>
+        </ul>
         </div>
       </section>
-      <section className="section">
-        <h2>Tiến độ & pháp lý — Các mốc đã hoàn thành</h2>
-        <p className="muted">
-          Số hiệu văn bản: đang cập nhật — nhận bản sao qua Zalo.
-        </p>
-        <ul className="check-list glass">
-          {MILESTONES.map((m) => (
-            <li key={m}>{m}</li>
-          ))}
-        </ul>
-        <p>• Đang mở bán GĐ1 — booking 50 triệu, CK 2%</p>
-        <h3>Đối tác</h3>
-        <p>
-          Ngân hàng MB — bảo lãnh, vay tới 70%. REAL — đơn vị phân phối. Chủ đầu tư,
-          thi công/thiết kế: đang cập nhật.
-        </p>
-        <p>
-          Đặt lịch xem đất & nhà mẫu: liên hệ {SITE.contactName}{' '}
-          <a href={SITE.hotlineTel}>{SITE.hotline}</a>.
-        </p>
+      <section className="section" id="tien-do">
+        <div className="sec-head reveal">
+          <div className="kicker">Tiến độ &amp; pháp lý</div>
+          <h2>Các mốc đã hoàn thành</h2>
+          <p className="lead">Số hiệu văn bản: đang cập nhật — nhận bản sao qua Zalo.</p>
+        </div>
+        <div className="grid2" style={{ alignItems: 'start' }}>
+          <ul className="timeline reveal">
+            {MILESTONES.map((m) => (
+              <li key={m} className="glass">
+                <span className="tl-dot">✓</span>
+                <span>
+                  <b>{m}</b>
+                </span>
+              </li>
+            ))}
+            <li className="glass">
+              <span className="tl-dot">•</span>
+              <span>
+                <b>Đang mở bán GĐ1 — booking 50 triệu, CK 2%</b>
+              </span>
+            </li>
+          </ul>
+          <div className="reveal">
+            <div className="glass note-box" style={{ marginTop: 0 }}>
+              <h3 style={{ fontSize: 18 }}>Đặt lịch xem đất &amp; nhà mẫu</h3>
+              <p className="card-line">Chọn ngày/giờ trong form — Em Hà gọi lại xác nhận.</p>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+                <Link className="btn" to="/kien-thuc-lien-he">
+                  Đặt lịch xem đất
+                </Link>
+              </div>
+            </div>
+            <details
+              className="more glass"
+              style={{ padding: '16px 20px', borderRadius: 20 }}
+            >
+              <summary>Xem thêm: đối tác</summary>
+              <ul>
+                <li>
+                  <b>Ngân hàng MB</b> — bảo lãnh, vay tới 70%.
+                </li>
+                <li>
+                  <b>REAL</b> — đơn vị phân phối.
+                </li>
+                <li>Chủ đầu tư, thi công/thiết kế: đang cập nhật.</li>
+              </ul>
+            </details>
+          </div>
+        </div>
       </section>
     </main>
   )

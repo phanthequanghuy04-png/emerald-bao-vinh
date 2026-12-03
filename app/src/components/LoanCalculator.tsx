@@ -4,9 +4,21 @@ import { SITE } from '../data/content'
 
 /**
  * Máy tính vay MB 70% — ô nhập giá căn ĐỂ TRỐNG, khách tự nhập, KHÔNG đặt
- * sẵn giá mẫu (Huy chốt 12:40 2026-12-03). Chưa nhập giá thì chỉ hiện
- * hướng dẫn, không hiện số tiền giả định.
+ * sẵn giá mẫu (Huy chốt 12:40 2026-12-03). Chưa nhập giá thì kết quả hiện
+ * "—", không hiện số tiền giả định.
  */
+
+/** Số tiền ≥ 1 tỷ hiển thị đúng 2 chữ số thập phân, vd 2,80 tỷ. */
+function formatTy(n: number): string {
+  if (n >= 1_000_000_000) {
+    return `${(n / 1_000_000_000).toLocaleString('vi-VN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })} tỷ`
+  }
+  return formatVndShort(n)
+}
+
 export default function LoanCalculator() {
   const [priceInput, setPriceInput] = useState('')
   const [rate, setRate] = useState(8.5)
@@ -39,85 +51,99 @@ export default function LoanCalculator() {
   }, [price, rate, ratio, years])
 
   return (
-    <div className="glass loan-calc" id="may-tinh-vay">
-      <h3>Tính khoản vay & tiền trả mỗi tháng</h3>
-      <p className="muted">Kéo để ước tính — lãi suất thực tế theo MB.</p>
-      <div className="loan-grid">
-        <label className="field">
-          <span>
-            Giá căn (VNĐ) <strong>— bạn tự nhập, chưa có giá mẫu</strong>
-          </span>
+    <div className="calc reveal-scale" id="may-tinh-vay">
+      <h3 style={{ fontSize: 22, color: '#fff' }}>Tính khoản vay &amp; tiền trả mỗi tháng</h3>
+      <p style={{ color: '#E6FFFA', fontSize: 14, margin: '6px 0 4px' }}>
+        Kéo để ước tính — lãi suất thực tế theo MB.
+      </p>
+      <div className="calc-grid">
+        <div>
+          <label>
+            Giá căn <output>{price === null ? '—' : formatTy(price)}</output>
+          </label>
           <input
             type="text"
             inputMode="numeric"
             value={priceInput}
             onChange={(e) => setPriceInput(e.target.value)}
             placeholder="VD: 3.900.000.000"
-            aria-label="Giá căn (VNĐ)"
+            aria-label="Giá căn (VNĐ) — bạn tự nhập, chưa có giá mẫu"
           />
-        </label>
-        <label className="field">
-          <span>Tỷ lệ vay: {ratio}%</span>
+          <label>
+            Tỷ lệ vay <output>{ratio}%</output>
+          </label>
           <input
             type="range"
-            min={0}
+            min={30}
             max={70}
+            step={5}
             value={ratio}
             onChange={(e) => setRatio(Number(e.target.value))}
+            aria-label="Tỷ lệ vay"
           />
-        </label>
-        <label className="field">
-          <span>Kỳ hạn vay: {years} năm</span>
+          <label>
+            Kỳ hạn vay <output>{years} năm</output>
+          </label>
           <input
             type="range"
             min={5}
-            max={30}
+            max={25}
+            step={1}
             value={years}
             onChange={(e) => setYears(Number(e.target.value))}
+            aria-label="Kỳ hạn vay"
           />
-        </label>
-        <label className="field">
-          <span>Lãi suất tham khảo: {rate}%/năm</span>
+          <label>
+            Lãi suất tham khảo <output>{rate.toLocaleString('vi-VN')}%/năm</output>
+          </label>
           <input
             type="range"
             min={5}
-            max={15}
-            step={0.5}
+            max={12}
+            step={0.1}
             value={rate}
             onChange={(e) => setRate(Number(e.target.value))}
+            aria-label="Lãi suất tham khảo"
           />
-        </label>
+        </div>
+        <div className="calc-out">
+          <div style={{ fontSize: 14, color: '#CFF5EC' }}>Số tiền vay</div>
+          <b className="big" id="oLoan">
+            {calc ? formatTy(calc.loan) : '—'}
+          </b>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 14,
+              marginTop: 16,
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 13, color: '#CFF5EC' }}>Vốn tự có cần chuẩn bị</div>
+              <b id="oOwn" style={{ fontSize: 19 }}>
+                {calc ? formatTy(calc.own) : '—'}
+              </b>
+            </div>
+            <div>
+              <div style={{ fontSize: 13, color: '#CFF5EC' }}>
+                Sau chiết khấu 2% tiết kiệm
+              </div>
+              <b id="oSave" style={{ fontSize: 19 }}>
+                {calc ? formatTy(calc.discount) : '—'}
+              </b>
+            </div>
+            <div style={{ gridColumn: '1/-1' }}>
+              <div style={{ fontSize: 13, color: '#CFF5EC' }}>
+                Trả gốc + lãi mỗi tháng (ước tính, dư nợ giảm dần)
+              </div>
+              <b id="oMonth" style={{ fontSize: 24, color: '#fff' }}>
+                {calc ? formatVnd(calc.monthlyFirst) : '—'}
+              </b>
+            </div>
+          </div>
+        </div>
       </div>
-      {calc ? (
-        <dl className="loan-result">
-          <div>
-            <dt>Số tiền vay</dt>
-            <dd>{formatVndShort(calc.loan)}</dd>
-          </div>
-          <div>
-            <dt>Vốn tự có cần chuẩn bị</dt>
-            <dd>{formatVndShort(calc.own)}</dd>
-          </div>
-          <div>
-            <dt>Sau chiết khấu 2% tiết kiệm</dt>
-            <dd>{formatVnd(calc.discount)}</dd>
-          </div>
-          <div>
-            <dt>Trả gốc + lãi tháng đầu (ước tính, dư nợ giảm dần)</dt>
-            <dd>{formatVnd(calc.monthlyFirst)}</dd>
-          </div>
-        </dl>
-      ) : (
-        <p className="muted">
-          Nhập giá căn để xem số tiền vay, vốn tự có và tiền trả mỗi tháng. Giá từng
-          căn theo đợt mở bán — gọi {SITE.hotline} ({SITE.contactName}) để nhận bảng
-          giá mới nhất.
-        </p>
-      )}
-      <p className="muted small">
-        Chỉ tham khảo dòng tiền — chưa gồm lệ phí trước bạ, công chứng, sang tên. Giá
-        chính thức theo bảng giá từng căn tại thời điểm giao dịch.
-      </p>
     </div>
   )
 }

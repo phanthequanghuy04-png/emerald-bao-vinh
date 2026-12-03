@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import QRCode from 'qrcode'
 import { useAuth } from '../context/AuthContext'
 import { LOT_OPTIONS, SITE, VISIT_NEED_OPTIONS } from '../data/content'
 import { FieldError, SubmitButton } from './ui'
@@ -8,12 +9,13 @@ import { showToast } from '../lib/toast'
 /**
  * Đặt lịch xem đất 2 bước (chỉ khi đã đăng nhập, không SMS):
  * bước 1 điền thông tin, bước 2 xác nhận lại rồi lưu vào tài khoản.
+ * Chỉ báo 3 bước theo demo — bước 3 "Lưu vào tài khoản" là trạng thái hiển thị.
  * Nút submit có spinner + "Đang xử lý..." trong lúc chờ API (timeout 10s).
  */
 export default function VisitBookingForm() {
   const { user, createVisit } = useAuth()
   const [step, setStep] = useState(1)
-  const [need, setNeed] = useState<string>(VISIT_NEED_OPTIONS[1])
+  const [need, setNeed] = useState<string>(VISIT_NEED_OPTIONS[0])
   const [customNeed, setCustomNeed] = useState('')
   const [lot, setLot] = useState<string>(LOT_OPTIONS[0])
   const [date, setDate] = useState('')
@@ -23,26 +25,59 @@ export default function VisitBookingForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
+  // Mã QR Zalo thật (demo sinh bằng qrcodejs; React dùng gói `qrcode`).
+  const [qrZalo, setQrZalo] = useState('')
+  useEffect(() => {
+    let alive = true
+    QRCode.toDataURL(`https://zalo.me/${SITE.hotlineDigits}`, { width: 176, margin: 0 })
+      .then((url) => {
+        if (alive) setQrZalo(url)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
 
   if (!user) {
     return (
-      <div className="glass visit-login-note">
-        <h3>Đặt lịch xem đất & booking</h3>
-        <p>
+      <div className="form-card reveal-scale">
+        <h3 style={{ fontSize: 22 }}>Đặt lịch xem đất &amp; booking</h3>
+        <p className="card-line">
           Chỉ tài khoản đã đăng nhập mới đặt lịch được — lịch lưu vào tài khoản của
           bạn, không gửi qua SMS.
         </p>
-        <p className="muted">Vui lòng đăng nhập hoặc đăng ký để đặt lịch xem đất.</p>
-        <Link to="/dang-nhap" className="btn-primary">
-          Đăng nhập / Đăng ký →
-        </Link>
+        <div className="book-gate" id="bookGate">
+          <div className="bg-ic" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </div>
+          <b>Vui lòng đăng nhập hoặc đăng ký để đặt lịch xem đất</b>
+          <p>
+            Form đặt lịch chỉ hiện với tài khoản đã đăng nhập. Đăng nhập xong, họ tên,
+            số điện thoại và email của bạn sẽ được điền sẵn — lịch lưu vào tài khoản,
+            không gửi qua SMS.
+          </p>
+          <Link to="/dang-nhap" className="btn" id="bookGateBtn">
+            Đăng nhập / Đăng ký →
+          </Link>
+        </div>
       </div>
     )
   }
 
   if (done) {
     return (
-      <div className="glass visit-done">
+      <div className="form-card visit-done">
         <p className="big-check">✓</p>
         <h3>Thành công! Đặt lịch xem đất</h3>
         <p>
@@ -79,7 +114,7 @@ export default function VisitBookingForm() {
       setError('Vui lòng điền nhu cầu cụ thể của bạn.')
       return
     }
-    if (!date) {
+    if (need === 'Đặt lịch xem đất' && !date) {
       setError('Vui lòng chọn ngày muốn xem dự án.')
       return
     }
@@ -111,14 +146,23 @@ export default function VisitBookingForm() {
   }
 
   return (
-    <div className="glass visit-form">
-      <h3>Đặt lịch xem đất & booking</h3>
-      <p className="muted">
-        {step === 1 ? '1 · Điền thông tin' : '2 · Xác nhận lại'} — lịch lưu vào tài khoản,
+    <div className="form-card reveal-scale">
+      <h3 style={{ fontSize: 22 }}>Đặt lịch xem đất &amp; booking</h3>
+      <p className="card-line">
+        Chỉ tài khoản đã đăng nhập mới đặt lịch được — lịch lưu vào tài khoản của bạn,
         không gửi qua SMS.
       </p>
+      <div className="form-steps" id="formSteps" aria-label="Tiến trình đăng ký">
+        <div className="done" data-step="1">
+          1 · Điền thông tin
+        </div>
+        <div className={step === 2 ? 'done' : undefined} data-step="2">
+          2 · Xác nhận lại
+        </div>
+        <div data-step="3">3 · Lưu vào tài khoản</div>
+      </div>
       {step === 1 ? (
-        <form onSubmit={handleSubmitStep1}>
+        <form className="reg" id="regForm" onSubmit={handleSubmitStep1} noValidate>
           <div className="form-2col">
             <label className="field">
               <span>Họ và tên *</span>
@@ -170,7 +214,7 @@ export default function VisitBookingForm() {
               </select>
             </label>
             <label className="field">
-              <span>Ngày muốn xem dự án *</span>
+              <span>Ngày muốn xem dự án</span>
               <input
                 type="date"
                 value={date}
@@ -211,7 +255,7 @@ export default function VisitBookingForm() {
               maxLength={300}
               onChange={(e) => setMsg(e.target.value)}
               rows={3}
-              placeholder="Ghi chú thêm cho Em Hà..."
+              placeholder="Mã căn quan tâm, thời gian xem nhà..."
             />
             <small className="muted">{msg.length} / 300 ký tự</small>
           </label>
@@ -242,7 +286,7 @@ export default function VisitBookingForm() {
             <div>
               <dt>Ngày / giờ</dt>
               <dd>
-                {date}
+                {date || 'Chưa chọn ngày'}
                 {time ? ` · ${time}` : ''}
               </dd>
             </div>
@@ -261,17 +305,56 @@ export default function VisitBookingForm() {
             <button type="button" className="btn-ghost" onClick={() => setStep(1)}>
               ← Sửa lại
             </button>
-            <SubmitButton loading={loading}>Xác nhận & lưu lịch →</SubmitButton>
+            <SubmitButton loading={loading}>Xác nhận &amp; lưu lịch →</SubmitButton>
           </div>
         </form>
       )}
-      <p className="muted small">
+      <p style={{ fontSize: 13, color: 'var(--muted)', margin: '14px 0 0' }}>
         Hotline tư vấn ({SITE.contactName}):{' '}
-        <a href={SITE.hotlineTel}>{SITE.hotline}</a> · Facebook:{' '}
-        <a href={SITE.facebook} target="_blank" rel="noreferrer">
+        <a href={SITE.hotlineTel} style={{ fontWeight: 800, color: 'var(--green-dark)' }}>
+          {SITE.hotline}
+        </a>{' '}
+        · Facebook:{' '}
+        <a
+          href={SITE.facebook}
+          target="_blank"
+          rel="noreferrer"
+          style={{ fontWeight: 800, color: 'var(--green-dark)' }}
+        >
           {SITE.facebookName}
         </a>
       </p>
+      <div className="qr-block">
+        <div className="qr-box" id="qrZalo" aria-label="Mã QR mở Zalo 0935 059 036">
+          {qrZalo ? (
+            <img src={qrZalo} alt="Mã QR mở Zalo 0935 059 036" width={88} height={88} />
+          ) : (
+            <a
+              href={`https://zalo.me/${SITE.hotlineDigits}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{ fontWeight: 800, color: '#0A554C', fontSize: 13, textAlign: 'center' }}
+            >
+              Mở Zalo / {SITE.hotline}
+            </a>
+          )}
+        </div>
+        <div>
+          <b>Quét để chat Zalo — 0935 059 036</b>
+          <span>
+            Hoặc bấm{' '}
+            <a
+              href={`https://zalo.me/${SITE.hotlineDigits}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{ fontWeight: 800, color: '#0A554C' }}
+            >
+              mở Zalo
+            </a>
+            .
+          </span>
+        </div>
+      </div>
     </div>
   )
 }
