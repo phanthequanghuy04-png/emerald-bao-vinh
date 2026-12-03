@@ -191,11 +191,12 @@ nav.main a:hover{background:rgba(20,184,166,.16);color:var(--green-dark);transfo
 .btn-ghostw{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff !important;box-shadow:none}
 
 /* Stats — glass pills row */
-.stats{margin-top:-44px;position:relative;z-index:5;padding:0 20px}
+.stats{margin-top:24px;position:relative;z-index:5;padding:0 20px}
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1140px;margin:0 auto}
 /* Dãy 4 thẻ trắng dưới hero: nền TRẮNG ĐẶC (bỏ kính bán trong suốt
-   var(--glass-strong) + backdrop-filter) — thẻ vẫn tràn lên đáy hero tối
-   (margin-top:-44px) nhưng không còn ngả xám ở 1/3 trên / cắt đôi. */
+   var(--glass-strong) + backdrop-filter) và NẰM HOÀN TOÀN DƯỚI hero
+   (margin-top:24px dương — KHÔNG còn margin-top:-44px kéo thẻ chồng
+   lên đáy hero; thẻ tách hẳn khỏi hero theo yêu cầu 17:18 2026-12-03). */
 .stat{background:#FFFFFF;border:1px solid var(--glass-border);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:30px;padding:20px 14px;text-align:center;box-shadow:var(--glass-shadow);transition:transform .35s ease}
 .stat:hover{transform:translateY(-6px) scale(1.02)}
 .stat b{font-size:20px;color:var(--green-dark);display:block}
@@ -813,8 +814,8 @@ details[open ] summary::after{transform:translateY(-50%) rotate(45deg)}
   .hero-cta{margin-top:18px;gap:9px}
   .hero-cta .btn{padding:12px 18px;font-size:14px}
   .btn-contact{font-size:14.5px;padding:13px 20px}
-  /* Thống kê + section bớt cao */
-  .stats{margin-top:-38px}
+  /* Thống kê + section bớt cao — thẻ trắng nằm hẳn dưới hero (không margin âm) */
+  .stats{margin-top:20px}
   .stat{padding:13px 8px;border-radius:20px}
   .stat b{font-size:15.5px}
   .stat span{font-size:11.5px}
