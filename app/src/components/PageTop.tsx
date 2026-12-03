@@ -88,7 +88,7 @@ export default function PageTop({
       </div>
       {showHead ? (
         <div className="wrap">
-          <div className="sec-head reveal">
+          <div className="sec-head reveal page-top-head">
             <div className="kicker">{kicker}</div>
             <h2>{title}</h2>
             {sub ? <p className="lead">{renderLead(sub)}</p> : null}

@@ -545,7 +545,7 @@ nav.main a.active, .mobile-nav a.active{background:rgba(20,184,166,.2);color:var
 .explore-card b{font-size:16.5px;display:block}
 .explore-card span{color:var(--muted);font-size:13.5px}
 /* Thanh chuyen muc nhanh trong tung trang con + the dang xem */
-.page-switch{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0;padding:13px 15px;border-radius:24px}
+.page-switch{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 28px;padding:16px 18px;border-radius:24px}
 .page-switch .ps-label{font-weight:800;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--green-dark);margin-right:2px}
 @media(prefers-color-scheme:dark){.page-switch .ps-label{color:#5EEAD4}}
 html[data-theme="dark"] .page-switch .ps-label{color:#5EEAD4}
@@ -553,6 +553,9 @@ html[data-theme="light"] .page-switch .ps-label{color:var(--green-dark)}
 .page-switch a{text-decoration:none;font-weight:700;font-size:14px;padding:9px 15px;border-radius:999px;background:rgba(20,184,166,.09);border:1px solid var(--glass-border);transition:all .3s ease;white-space:nowrap}
 .page-switch a:hover{background:rgba(20,184,166,.2);transform:translateY(-2px)}
 .page-switch a.active{background:linear-gradient(135deg,#14B8A6,#0F766E);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:0 10px 22px rgba(20,184,166,.35)}
+/* Đầu trang con: tách cụm tiêu đề khỏi nav pill phía trên cho thoáng
+   (kicker → h2: 14px → 20px). Chỉ áp cho sec-head của PageTop. */
+.page-top-head h2{margin-top:20px}
 .explore-card.active{border:2px solid var(--green);box-shadow:0 18px 40px rgba(20,184,166,.28), inset 0 1px 0 rgba(255,255,255,.9)}
 .explore-card.active b::after{content:"Đang xem";display:inline-block;vertical-align:2px;margin-left:9px;background:linear-gradient(135deg,#14B8A6,#0F766E);color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 9px;border-radius:999px}
 /* Animation & blur nhẹ hơn trên mobile để cuộn mượt, không giật lag */
