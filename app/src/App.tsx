@@ -108,9 +108,35 @@ function PageEffects() {
       )
       animEls.forEach((el) => pio?.observe(el))
     }
+    // Phần tử .reveal render muộn (dữ liệu tải bất đồng bộ, ví dụ thẻ lô ở
+    // trang Quỹ căn chỉ hiện sau khi API trả về) không có trong danh sách quét
+    // lúc đầu nên không bao giờ được gắn .in và mãi tàng hình. MutationObserver
+    // bắt các phần tử mới xuất hiện và gắn chúng vào observer (hoặc gắn .in
+    // ngay khi giảm chuyển động).
+    const seenReveal = new WeakSet<Element>(revealEls)
+    const mo = new MutationObserver((mutations) => {
+      mutations.forEach((m) => {
+        m.addedNodes.forEach((node) => {
+          if (!(node instanceof Element)) return
+          const els: Element[] = []
+          if (node.matches('.reveal, .reveal-scale')) els.push(node)
+          node
+            .querySelectorAll('.reveal, .reveal-scale')
+            .forEach((el) => els.push(el))
+          els.forEach((el) => {
+            if (seenReveal.has(el)) return
+            seenReveal.add(el)
+            if (io) io.observe(el)
+            else el.classList.add('in')
+          })
+        })
+      })
+    })
+    mo.observe(document.body, { childList: true, subtree: true })
     return () => {
       io?.disconnect()
       pio?.disconnect()
+      mo.disconnect()
       window.clearTimeout(t1)
       window.clearTimeout(t2)
       window.clearTimeout(t3)

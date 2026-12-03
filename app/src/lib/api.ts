@@ -272,6 +272,8 @@ export async function registerApi(input: {
   email: string
   phone: string
   password: string
+  confirm_password: string
+  terms_accepted: boolean
   address?: string | null
   dob?: string | null
   need?: string | null

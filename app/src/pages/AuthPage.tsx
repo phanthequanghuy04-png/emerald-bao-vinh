@@ -149,6 +149,8 @@ export default function AuthPage() {
         phone: phone.replace(/[\s-]/g, ''),
         email: email.trim().toLowerCase(),
         password,
+        confirm_password: confirm,
+        terms_accepted: agree,
         address: address.trim() || null,
         dob: dob || null,
         need,

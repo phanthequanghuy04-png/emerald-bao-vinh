@@ -65,6 +65,8 @@ export interface RegisterInput {
   phone: string
   email: string
   password: string
+  confirm_password: string
+  terms_accepted: boolean
   address?: string | null
   dob?: string | null
   need?: string | null
