@@ -5,6 +5,48 @@
  * hoa ve [-180, 180]), pitch = tilt. Anh 360 la anh cua du an (anh 360
  * duy nhat hien co); muon anh 360 hoan toan moi phai chup lai tai cong
  * truong bang may 360.
+ *
+ * LUU Y VE TRUONG `dist`: gia tri lay tu thuoc tinh `description` cua
+ * hotspot trong pano.xml goc, NHUNG KHONG PHAI khoang cach that (met).
+ * Chung minh: cung mot dia diem co gia tri khac nhau tuy canh (Sân bay
+ * Phú Bài: 130 o canh Toàn Cảnh, 80 o canh Tiện Ích/Mặt Bằng; Sông Hương:
+ * 115 / 120 / 80); hai noi cach xa nhau rat khac lai cung gia tri
+ * (Kinh thành Huế 80 — cach ~5 km — va Biển Thuận An 85 — cach ~15 km).
+ * Day nhieu kha nang la khoang cach 3D trong khong gian ao cua Pano2VR
+ * hoac gia tri mac dinh cua tac gia goc. Vi vay web KHONG hien thi so
+ * khoang cach o tooltip/panel hotspot (chi hien ten); truong `dist` chi
+ * giu lai lam du lieu goc, khong dung de hien thi.
+ *
+ * KIEM CHUNG VI TRI (2026-12-03, doi chieu pano.xml goc):
+ * - Canh Toan Canh: 34/34 khop tuyet doi (ten, dist, yaw = pan chuan hoa
+ *   [-180, 180], pitch = tilt) so voi pano.xml node11.
+ * - Canh Tien Ich / Mat Bang: KHONG doi chieu truc tiep duoc — file
+ *   pano.xml tren tour goc chi chua node11 (da kiem chung: chi 1 lan
+ *   xuat hien Point01, khong co muc node9/node10); XML rieng cua node9/
+ *   node10 khong tim thay duong dan tu cac file skin/config. Doi chieu
+ *   cheo Tien Ich vs Mat Bang theo ten dia diem: 24/31 trung tuyet doi,
+ *   6 lech nho (<=4,9 do yaw — co the do vi tri may khac nhau), 1 lech lon
+ *   CAN KIEM TRA BANG MAT tren tour goc: "Cho Bao Vinh" yaw -77,21 do
+ *   (Tien Ich) vs -100,5 do (Mat Bang), lech 23,29 do.
+ *
+ * MAU SKIN GOC Pano2VR cho hotspot thong tin (skin.js BDS_Bao_Vinh.ggsk,
+ * da doc truc tiep — Huy doi huong 17:28: lam GIONG ban goc):
+ * - base (ht_info_center): line trang 2px dai 170px, nhan o 180px tren
+ *   diem, line scale 500ms linear.
+ * - v1 (ht_info_center_v1): line 125px, nhan o 134px, scale 1000ms ease.
+ * - v2 (ht_info_center_v2): line 230px, nhan o 233px, scale 1000ms ease.
+ * - Cham: tron trang 6px + vong lan `spread` (outline trang no 0->10px,
+ *   mo dan, 1s linear, lap vo han). Nhan: pill gradient teal
+ *   (#0F6F73->#16897F->#1AA39A), vien trang 1px, bo 10px, chu trang 14px,
+ *   CHI HIEN TEN (ban goc khong hien khoang cach).
+ * - Hien/an: chi hien khi hotspot o dai giua man hinh (pxp 30-70);
+ *   cham hien ngay (transition 0s), line + nhan scale dan.
+ * Map mau theo TEN DIA DIEM (id Point bi lech giua cac node, khong dung
+ * lam khoa): v2 = Song Huong / UBND TP Hue / Cho dau moi / Cau Bai Dau /
+ * Cau so 1; v1 = Cho Dong Ba / UBND Phu Xuan / Don Mang Ca / Cau Bao
+ * Vinh / Song An Hoa / Song Dong Ba / THPT Nguyen Hue / BV Trung uong
+ * Hue; con lai base. Ap cho ca 3 canh (gia dinh tac gia goc giu cung
+ * mau cho cung dia diem o cac node — can kiem chung bang mat).
  */
 
 export type VrSceneId = 'toan-canh' | 'tien-ich' | 'mat-bang'
@@ -25,6 +67,27 @@ export interface VrScene {
   yaw: number
   pitch: number
   hotspots: VrHotspot[]
+}
+
+/** Mẫu skin gốc theo tên địa điểm — xem ghi chú ở đầu file. */
+export const VR_TEMPLATE_BY_TITLE: Record<string, 'v1' | 'v2'> = {
+  'Sông Hương': 'v2',
+  'UBND Thành phố Huế': 'v2',
+  'Chợ đầu mối': 'v2',
+  'Cầu Bãi Dâu': 'v2',
+  'Cầu số 1 (cầu quy hoạch)': 'v2',
+  'Chợ Đông Ba': 'v1',
+  'UBND Phường Phú Xuân': 'v1',
+  'Đồn Mang Cá': 'v1',
+  'Cầu Bao Vinh': 'v1',
+  'Sông An Hòa': 'v1',
+  'Sông Đông Ba': 'v1',
+  'Trường THPT Nguyễn Huệ': 'v1',
+  'Bệnh viện Trung ương Huế': 'v1',
+}
+
+export function vrTemplate(title: string): 'base' | 'v1' | 'v2' {
+  return VR_TEMPLATE_BY_TITLE[title.trim()] ?? 'base'
 }
 
 export const VR_SCENES: VrScene[] = [

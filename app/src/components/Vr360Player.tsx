@@ -8,6 +8,7 @@ import {
   VR_MAP,
   VR_PROJECT_INFO,
   VR_SCENES,
+  vrTemplate,
   type VrHotspot,
   type VrSceneId,
 } from '../lib/vrTourData'
@@ -18,13 +19,22 @@ import {
  * trên web mình (vr/pano/, vr/assets/). KHÔNG còn iframe hay bất kỳ request
  * nào tới vr360.com.vn.
  *
- * Hiệu ứng riêng của web mình (khác và tốt hơn bản Pano2VR gốc):
+ * Hiệu ứng riêng của web mình:
  * - chuyển cảnh mờ dần (sceneFadeDuration 800ms),
  * - mở đầu zoom nhẹ từ toàn cảnh (hfov 120) vào điểm bắt đầu (hfov 100),
- * - hotspot dạng chấm sáng teal có nhịp đập + tooltip thẻ thủy tinh,
  * - hotspot chuyển cảnh dạng nút tròn có mũi tên,
  * - nút chọn cảnh / panel / zoom có animation theo design system,
  * - panel thông tin / tiện ích / bản đồ / mặt bằng trượt mở mượt mà.
+ *
+ * Hotspot thông tin làm GIỐNG skin gốc Pano2VR (Huy đổi hướng 17:28):
+ * chấm trắng 6px + vòng lan `spread`, line trắng 2px kéo lên tới nhãn
+ * pill gradient teal chỉ hiện tên (base 170px / v1 125px / v2 230px —
+ * xem VR_TEMPLATE_BY_TITLE trong vrTourData.ts); chỉ hiện khi hotspot
+ * ở dải giữa màn hình (pxp 30–70, tính theo vị trí trên màn hình mỗi
+ * frame), chấm hiện ngay, line + nhãn scale dần 1s. Bấm vào chấm/nhãn
+ * vẫn mở panel chi tiết của web mình (bản gốc bấm không làm gì).
+ * Nút → chuyển cảnh giữ nguyên kiểu của web (không có line, luôn hiện
+ * như bản gốc ht_node_a).
  *
  * Ảnh 360° là ảnh của dự án (ảnh 360 duy nhất hiện có); muốn ảnh 360 hoàn
  * toàn mới phải chụp lại tại công trường bằng máy 360.
@@ -34,6 +44,8 @@ interface PannellumViewer {
   loadScene: (sceneId: string, pitch?: number, yaw?: number, hfov?: number) => void
   on: (event: string, cb: (id?: string) => void) => void
   getHfov: () => number
+  getYaw: () => number
+  getPitch: () => number
   setHfov: (hfov: number, animate?: boolean) => void
   lookAt: (pitch: number, yaw: number, hfov: number, animate?: boolean) => void
   toggleFullscreen: () => void
@@ -87,6 +99,27 @@ const SCENE_LABEL_KEYS: Record<VrSceneId, string> = {
   'mat-bang': 'vrSceneFloorplan',
 }
 
+/**
+ * Dựng nội dung hotspot thông tin giống skin gốc: chấm + line + nhãn tên.
+ * Pannellum gọi hàm này một lần khi tạo hotspot (createTooltipFunc);
+ * KHÔNG dùng `text` nữa nên không còn tooltip hover mặc định — nhãn tên
+ * luôn hiện (khi ở dải giữa màn hình) như bản gốc.
+ */
+function buildInfoHotspot(div: HTMLElement, args: unknown) {
+  const { title } = (args as { title: string }) ?? { title: '' }
+  const inner = document.createElement('span')
+  inner.className = 'vr-hs-inner'
+  const dot = document.createElement('span')
+  dot.className = 'vr-hs-dot'
+  const line = document.createElement('span')
+  line.className = 'vr-hs-line'
+  const label = document.createElement('span')
+  label.className = 'vr-hs-label'
+  label.textContent = title
+  inner.append(dot, line, label)
+  div.appendChild(inner)
+}
+
 export default function Vr360Player({ large = false }: { large?: boolean }) {
   const { t } = useUi()
   const [loaded, setLoaded] = useState(false)
@@ -109,6 +142,7 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
     if (!loaded) return
     let cancelled = false
     let viewer: PannellumViewer | null = null
+    let bandRaf = 0
     const safety = window.setTimeout(() => setTourReady(true), 9000)
     loadPannellum()
       .then((pannellum) => {
@@ -137,8 +171,11 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
                     pitch: h.pitch,
                     yaw: h.yaw,
                     type: 'info',
-                    text: `${h.title} · ${h.dist} m`,
-                    cssClass: 'vr-hs',
+                    cssClass:
+                      'vr-hs' +
+                      (vrTemplate(h.title) === 'base' ? '' : ` vr-hs-${vrTemplate(h.title)}`),
+                    createTooltipFunc: buildInfoHotspot,
+                    createTooltipArgs: { title: h.title },
                     clickHandlerFunc: (_e: unknown, args: unknown) => {
                       const hs = (args as { hotspot: VrHotspot }).hotspot
                       setPanel({ kind: 'info', hotspot: hs })
@@ -175,13 +212,48 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
           if (id && id !== sceneRef.current) {
             sceneRef.current = id as VrSceneId
             setScene(id as VrSceneId)
+            // Chuyển cảnh (kể cả bấm nút → trên hotspot) thì đóng panel chi tiết.
+            setPanel(null)
           }
         })
+        // Hiện/ẩn hotspot theo dải giữa màn hình (giống logic pxp 30–70
+        // của skin gốc): chỉ tính lại khi góc nhìn đổi, chỉ ghi class khi
+        // đổi trạng thái. Pannellum tự ẩn hotspot sau lưng camera
+        // (visibility:hidden) — vòng này tôn trọng trạng thái đó.
+        let lastYaw = Number.NaN
+        let lastPitch = Number.NaN
+        let lastHfov = Number.NaN
+        const tickBand = () => {
+          bandRaf = requestAnimationFrame(tickBand)
+          const root = panoRef.current
+          const v = viewerRef.current
+          if (!root || !v) return
+          const yaw = v.getYaw()
+          const pitch = v.getPitch()
+          const hfov = v.getHfov()
+          if (yaw === lastYaw && pitch === lastPitch && hfov === lastHfov) return
+          lastYaw = yaw
+          lastPitch = pitch
+          lastHfov = hfov
+          const rect = root.getBoundingClientRect()
+          if (!rect.width) return
+          root.querySelectorAll<HTMLElement>('.vr-hs').forEach((el) => {
+            const r = el.getBoundingClientRect()
+            const pxp = ((r.left + r.width / 2 - rect.left) / rect.width) * 100
+            const inBand = el.style.visibility !== 'hidden' && pxp > 30 && pxp < 70
+            if ((el.dataset.inBand === '1') !== inBand) {
+              el.dataset.inBand = inBand ? '1' : '0'
+              el.classList.toggle('vr-hs-in', inBand)
+            }
+          })
+        }
+        bandRaf = requestAnimationFrame(tickBand)
       })
       .catch(() => setLoadError(true))
     return () => {
       cancelled = true
       window.clearTimeout(safety)
+      if (bandRaf) cancelAnimationFrame(bandRaf)
       viewer?.destroy()
       viewerRef.current = null
     }
@@ -190,6 +262,8 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
   const goScene = (id: VrSceneId) => {
     sceneRef.current = id
     setScene(id)
+    // Chuyển cảnh bằng tab chọn cảnh thì đóng panel chi tiết.
+    setPanel(null)
     const sc = VR_SCENES.find((s) => s.id === id)
     if (viewerRef.current && sc) {
       viewerRef.current.loadScene(id, sc.pitch, sc.yaw, 100)
@@ -364,9 +438,6 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
               </div>
               {panel.kind === 'info' ? (
                 <div className="vr-info">
-                  <p>
-                    <b>{t('vrDistance')}:</b> {panel.hotspot.dist} m
-                  </p>
                   <div className="vr-info-actions">
                     <button
                       type="button"

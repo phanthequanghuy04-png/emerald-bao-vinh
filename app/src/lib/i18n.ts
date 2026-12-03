@@ -72,7 +72,6 @@ const DICT: Dict = {
   vrViewMap: { vi: 'Xem trên bản đồ', en: 'View on map' },
   vrZoomIn: { vi: 'Phóng to', en: 'Zoom in' },
   vrZoomOut: { vi: 'Thu nhỏ', en: 'Zoom out' },
-  vrDistance: { vi: 'Khoảng cách', en: 'Distance' },
   vrAmenitiesNote: { vi: 'Bấm vào từng tiện ích để xem ảnh minh họa.', en: 'Tap an amenity to see its photo.' },
   vrOpenImage: { vi: 'Mở ảnh lớn', en: 'Open full image' },
   vrHint: { vi: 'Kéo để xoay 360° · Cuộn để phóng to · Chạm 2 lần để xem toàn màn hình', en: 'Drag to rotate 360° · Scroll to zoom · Double-tap for fullscreen' },

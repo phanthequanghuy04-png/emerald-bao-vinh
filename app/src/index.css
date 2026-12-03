@@ -673,8 +673,11 @@ nav.main a:hover::after,nav.main a.active::after{transform:scaleX(1)}
 #toTop{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:65;width:52px;height:52px;min-height:52px;border-radius:50%;border:1px solid var(--glass-border);background:var(--glass-strong);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--glass-shadow);cursor:pointer;display:none;place-items:center;color:var(--green-dark);transition:transform .35s var(--ease),opacity .35s var(--ease)}
 #toTop.show{display:grid;animation:popIn .35s var(--ease) both}
 #toTop:hover{transform:translateY(-4px)}
-#toTop svg.ring{position:absolute;inset:3px;transform:rotate(-90deg)}
-#toTop svg.ring circle{fill:none;stroke-width:2.5}
+/* Tên class là progress-ring (KHÔNG dùng "ring"): "ring" trùng utility
+   .ring của Tailwind v4, Tailwind tự sinh box-shadow 0 0 0 1px currentColor
+   lên hộp SVG vuông → khung vuông xanh đậm quanh nút tròn (lỗi 2026-12-03). */
+#toTop svg.progress-ring{position:absolute;inset:3px;transform:rotate(-90deg)}
+#toTop svg.progress-ring circle{fill:none;stroke-width:2.5}
 #toTop .ring-bg{stroke:rgba(20,184,166,.18)}
 #toTop .ring-fg{stroke:#0F766E;stroke-linecap:round}
 #toTop .arr{font-size:19px;font-weight:900;line-height:1}
@@ -2633,7 +2636,7 @@ header.site-head .mobile-nav {
     0 0 0 5px var(--green),
     var(--glass-shadow);
 }
-#toTop .ring {
+#toTop .progress-ring {
   border: 0;
   outline: none;
   background: transparent;
@@ -2763,12 +2766,29 @@ header.site-head .mobile-nav {
    createHotSpot trong pannellum.js — nên selector phải dùng
    .pnlm-hotspot-base, dùng .pnlm-hotspot sẽ không khớp và chấm sáng sẽ
    0x0, tàng hình, không bấm được (lỗi đã gặp trên bản live 901c128f). */
-/* Vùng chạm tối thiểu 44px (chuẩn chạm mobile): khung ngoài 44px trong
-   suốt, chấm nhìn vẫn 20px ở giữa (::before), vòng nhịp đập 36px (::after)
-   — giữ nguyên hiệu ứng nhịp đập cũ, chỉ mở rộng vùng bấm. */
-.vr-pano .pnlm-hotspot-base.vr-hs{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:transparent;border:0;box-shadow:none;cursor:pointer}
-.vr-pano .pnlm-hotspot-base.vr-hs::before{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#5eead4,#0F766E 60%,#0b4f49);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 4px rgba(20,184,166,.35),0 0 18px rgba(20,184,166,.8)}
-.vr-pano .pnlm-hotspot-base.vr-hs::after{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:2px solid rgba(94,234,212,.9);animation:vr-pulse 2s ease-out infinite}
+/* Hotspot thông tin — GIỐNG skin gốc Pano2VR (ht_info_center / v1 / v2).
+   Khung ngoài 44px trong suốt giữ nguyên vùng chạm tối thiểu (chuẩn
+   chạm mobile). Bên trong: chấm trắng 6px + vòng lan `spread` (outline
+   trắng nở 0→10px, mờ dần, 1s linear, lặp — y hệt @keyframes spread của
+   skin gốc), line trắng 2px kéo lên tới nhãn pill gradient teal chỉ hiện
+   tên. Độ dài line + vị trí nhãn theo mẫu: base 170/170px, v1 125/124px,
+   v2 230/223px. Chỉ hiện khi hotspot ở dải giữa màn hình (class
+   .vr-hs-in do Vr360Player gắn theo pxp 30–70): chấm hiện ngay
+   (transition 0s), line + nhãn scale dần (base: line 500ms linear;
+   v1/v2: 1000ms ease). Bấm vào chấm/nhãn mở panel chi tiết. */
+.vr-pano .pnlm-hotspot-base.vr-hs{width:44px;height:44px;margin:-22px 0 0 -22px;background:transparent;border:0;box-shadow:none;cursor:pointer}
+.vr-pano .vr-hs-inner{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.vr-pano .vr-hs-dot{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;pointer-events:auto;transform:scale(0);transform-origin:50% 50%;transition:transform 0s;animation:vr-spread 1s linear infinite}
+.vr-pano .vr-hs-in .vr-hs-dot{transform:scale(1)}
+.vr-pano .vr-hs-line{position:absolute;left:-1px;bottom:5px;width:2px;height:170px;background:#fff;pointer-events:none;transform:scale(0);transform-origin:50% 50%;transition:transform 500ms linear}
+.vr-pano .vr-hs-v1 .vr-hs-line{height:125px;transition:transform 1000ms ease}
+.vr-pano .vr-hs-v2 .vr-hs-line{height:230px;transition:transform 1000ms ease}
+.vr-pano .vr-hs-in .vr-hs-line{transform:scale(1)}
+.vr-pano .vr-hs-label{position:absolute;left:0;bottom:170px;transform:translateX(-50%) scale(0);transform-origin:50% 50%;transition:transform 1000ms ease;white-space:nowrap;text-align:center;color:#fff;font-size:14px;font-weight:300;padding:9px 16px;border:1px solid #fff;border-radius:10px;background:linear-gradient(90deg,#0F6F73 0%,#16897F 20%,#1AA39A 50%,#16897F 80%,#0F6F73 100%);pointer-events:auto}
+.vr-pano .vr-hs-v1 .vr-hs-label{bottom:124px}
+.vr-pano .vr-hs-v2 .vr-hs-label{bottom:223px}
+.vr-pano .vr-hs-in .vr-hs-label{transform:translateX(-50%) scale(1)}
+@keyframes vr-spread{0%{outline:2px solid rgba(255,255,255,.9);outline-offset:0}100%{outline:2px solid rgba(255,255,255,0);outline-offset:10px}}
 @keyframes vr-pulse{0%{transform:scale(.6);opacity:1}70%{transform:scale(1.5);opacity:0}100%{transform:scale(1.5);opacity:0}}
 /* Hotspot chuyển cảnh: nút tròn teal có mũi tên (44px cho đủ vùng chạm) */
 .vr-pano .pnlm-hotspot-base.vr-hs-scene{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background-image:none;background:linear-gradient(135deg,#14B8A6,#0F766E);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(20,184,166,.6);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800}

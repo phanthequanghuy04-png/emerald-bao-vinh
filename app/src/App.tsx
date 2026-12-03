@@ -513,7 +513,7 @@ export default function App() {
           })
         }
       >
-        <svg className="ring" viewBox="0 0 46 46" aria-hidden="true">
+        <svg className="progress-ring" viewBox="0 0 46 46" aria-hidden="true">
           <circle className="ring-bg" cx="23" cy="23" r="20" />
           <circle
             className="ring-fg"
