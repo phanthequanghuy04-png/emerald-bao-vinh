@@ -206,7 +206,7 @@ export function MyVisitsPage() {
                 <div className="bk-main">
                   <b>{v.customer_name}</b> — {v.phone}
                   <span>
-                    {v.need} · Lô/căn: {v.lot || 'Chưa chọn'}
+                    {v.need === 'Khác' && v.need_other ? `Khác: ${v.need_other}` : v.need} · Lô/căn: {v.lot || 'Chưa chọn'}
                   </span>
                   <span>
                     Ngày hẹn xem đất:{' '}

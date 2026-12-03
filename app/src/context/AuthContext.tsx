@@ -50,6 +50,7 @@ interface AuthContextValue {
   getMyVisits: () => Promise<SiteVisit[]>
   createVisit: (input: {
     need?: string
+    need_other?: string | null
     lot?: string
     date?: string | null
     time?: string | null
@@ -206,6 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const createVisit = useCallback(
     async (input: {
       need?: string
+      need_other?: string | null
       lot?: string
       date?: string | null
       time?: string | null

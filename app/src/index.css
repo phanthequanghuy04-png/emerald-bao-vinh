@@ -1621,17 +1621,27 @@ html[data-theme="dark"] .field textarea {
 .summary > div {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: 6px 16px;
   padding: 8px 0;
   border-bottom: 1px solid var(--glass-border);
+  /* FIX 2026-12-03 (bước 3 form đặt lịch bị cắt chữ bên phải trên mobile):
+     cho phép giá trị xuống dòng dưới nhãn khi hẹp thay vì tràn ngang khỏi
+     màn hình; áp chung cho cả Profile/Admin dùng .summary. */
+  flex-wrap: wrap;
 }
 .summary dt {
   color: var(--muted);
+  flex-shrink: 0;
 }
 .summary dd {
   margin: 0;
   font-weight: 600;
   text-align: right;
+  /* Co được dưới min-content + bẻ cả chuỗi dài không khoảng trắng. */
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* ---- Chip trạng thái React → màu .st-chip demo ---- */
@@ -2495,4 +2505,25 @@ header.site-head .mobile-nav {
   /* Giữ tối ưu mobile: tắt backdrop-filter diện lớn, dùng ảnh mờ vẽ sẵn */
   header.site-head .header-in,
   header.site-head .mobile-nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* ==========================================================================
+   NÚT VỀ ĐẦU TRANG #toTop — SỬA KHUNG VUÔNG (2026-12-03)
+   Nguyên nhân: quy tắc toàn cục dòng 86
+   `:focus-visible{outline:3px solid var(--color-ring:#0F766E);
+   outline-offset:3px;border-radius:8px}` áp cho cả nút tròn #toTop — khi nút
+   nhận focus (bấm/chạm/tab), khung outline hiện thành hình vuông bo 8px,
+   viền xanh đậm #0F766E bao quanh nút tròn; cạnh thẳng của khung vuông nằm
+   sát cung tròn tiến trình nên trông như cung bị lệch/cắt ở mép. Demo cũng
+   có quy tắc toàn cục này (chỉ lộ khi nút được focus, ảnh demo chụp lúc nút
+   chưa focus nên không thấy). Vòng ring tự nó đã đúng tâm ở mọi cỡ (SVG
+   inset:3px, circle r=20, chu vi 125.6) nên không sửa hình học ring.
+   Sửa: ghi đè riêng cho #toTop — outline TRÒN theo đúng hình nút
+   (border-radius:50%), giữ chỉ báo focus cho bàn phím. Hành vi không đổi:
+   nút chỉ hiện khi scrollY > 600, ring phản ánh tiến độ cuộn (JS App.tsx).
+   ========================================================================== */
+#toTop:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  border-radius: 50%;
 }

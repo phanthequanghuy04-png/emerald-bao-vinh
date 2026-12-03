@@ -181,7 +181,7 @@ export default function AdminPage() {
       if (visitStatus !== 'all' && v.status !== visitStatus) return false
       if (visitDate && v.visit_date !== visitDate) return false
       if (!q) return true
-      return `${v.customer_name} ${v.phone} ${v.email ?? ''} ${v.lot} ${v.need}`
+      return `${v.customer_name} ${v.phone} ${v.email ?? ''} ${v.lot} ${v.need} ${v.need_other ?? ''}`
         .toLowerCase()
         .includes(q)
     })
@@ -354,7 +354,7 @@ export default function AdminPage() {
       'Khách': v.customer_name,
       'SĐT': v.phone,
       Email: v.email ?? '',
-      'Nhu cầu': v.need,
+      'Nhu cầu': v.need === 'Khác' && v.need_other ? `Khác: ${v.need_other}` : v.need,
       'Lô': v.lot,
       'Ngày': v.visit_date ?? '',
       'Giờ': v.visit_time ?? '',
@@ -457,7 +457,7 @@ export default function AdminPage() {
                   <b>{v.customer_name}</b> — {v.phone}
                   <span>Email: {v.email || 'Chưa cung cấp'}</span>
                   <span>
-                    {v.need} · Lô/căn: {v.lot || 'Chưa chọn'}
+                    {v.need === 'Khác' && v.need_other ? `Khác: ${v.need_other}` : v.need} · Lô/căn: {v.lot || 'Chưa chọn'}
                   </span>
                   <span>
                     Ngày xem:{' '}

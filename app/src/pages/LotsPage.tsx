@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useNavigate } from 'react-router-dom'
 import PageTop from '../components/PageTop'
-import HoldBookingForm from '../components/HoldBookingForm'
 import { useAuth } from '../context/AuthContext'
 import type { Lot } from '../lib/api'
-import { SITE } from '../data/content'
+import { SITE, VISIT_NEED_OPTIONS } from '../data/content'
 
 type AreaFilter = 'all' | '133-140' | '141-148'
 
@@ -32,12 +32,22 @@ const LOT_META: { label: string; value: (g: 'LK05' | 'LK13') => string }[] = [
 
 export default function LotsPage() {
   const { getLotsData } = useAuth()
+  const navigate = useNavigate()
   const [lots, setLots] = useState<Lot[]>([])
   const [loading, setLoading] = useState(true)
   const [group, setGroup] = useState<'all' | 'LK05' | 'LK13'>('all')
   const [area, setArea] = useState<AreaFilter>('all')
   const [compare, setCompare] = useState<string[]>([])
-  const [holdLot, setHoldLot] = useState<string | null>(null)
+
+  // Nút "Giữ chỗ LK05/LK13" mở form "Đặt lịch xem đất & booking" ở trang
+  // Kiến thức & Liên hệ với lô + nhu cầu giữ chỗ đã chọn sẵn (khối giữ chỗ
+  // riêng trên trang này đã bỏ theo ý Huy 2026-12-03 — chức năng giữ chỗ đã
+  // có trong form đặt lịch, mục "Giữ chỗ / booking 50 triệu").
+  const openHoldForm = (g: 'LK05' | 'LK13') => {
+    navigate('/kien-thuc-lien-he', {
+      state: { lot: g, need: VISIT_NEED_OPTIONS[0] },
+    })
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -152,7 +162,7 @@ export default function LotsPage() {
                       ))}
                     </div>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                      <button type="button" className="btn" onClick={() => setHoldLot(g)}>
+                      <button type="button" className="btn" onClick={() => openHoldForm(g)}>
                         Giữ chỗ {g} — 50 triệu
                       </button>
                       <button
@@ -181,10 +191,6 @@ export default function LotsPage() {
             >
               Cả hai dãy chung khoảng đất 133–148 m² — gọi hotline để nhận bảng tách lô.
             </p>
-
-            {holdLot ? (
-              <HoldBookingForm lotCode={holdLot} onDone={() => setHoldLot(null)} />
-            ) : null}
 
             <div className="glass note-box reveal" id="compareBox">
               <h3 style={{ fontSize: 19 }}>So sánh LK05 ↔ LK13</h3>

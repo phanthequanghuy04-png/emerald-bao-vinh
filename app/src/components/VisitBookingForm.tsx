@@ -1,10 +1,29 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { useAuth } from '../context/AuthContext'
 import { LOT_OPTIONS, SITE, VISIT_NEED_OPTIONS } from '../data/content'
 import { FieldError, SubmitButton } from './ui'
 import { showToast } from '../lib/toast'
+
+/**
+ * Nhãn "Bạn cần hỗ trợ gì?" hiển thị đúng demo v22 (12 lựa chọn, xem
+ * VISIT_NEED_OPTIONS), nhưng 3 nhãn KHÔNG khớp chuỗi backend v2 kiểm tra
+ * (server/src/app.js VISIT_NEEDS) nên gửi lên bị 400 "Nhu cầu hỗ trợ không
+ * hợp lệ" — lỗi người dùng báo ở bước 3 (dù đã chọn đúng trên form):
+ * - 'Giữ chỗ / booking 50 triệu' (demo) -> 'Giữ chỗ/booking 50 triệu' (backend)
+ * - 'Tư vấn căn T1 (LK05 / LK13)' -> 'Tư vấn căn T1'
+ * - 'Khác — tự điền nhu cầu' -> 'Khác' (+ need_other = nội dung tự điền)
+ * Các lựa chọn còn lại trùng khớp, gửi nguyên. Không sửa được server/ nên map
+ * ở đây lúc gửi; bảng tóm tắt bước 2 vẫn hiện nhãn demo đã chọn. Muốn đổi
+ * nhãn hiển thị theo backend thì sửa VISIT_NEED_OPTIONS + bỏ map này.
+ */
+const NEED_TO_API: Record<string, string> = {
+  'Giữ chỗ / booking 50 triệu': 'Giữ chỗ/booking 50 triệu',
+  'Tư vấn căn T1 (LK05 / LK13)': 'Tư vấn căn T1',
+  'Khác — tự điền nhu cầu': 'Khác',
+}
+const CUSTOM_NEED_LABEL = 'Khác — tự điền nhu cầu'
 
 /**
  * Đặt lịch xem đất 2 bước (chỉ khi đã đăng nhập, không SMS):
@@ -14,10 +33,20 @@ import { showToast } from '../lib/toast'
  */
 export default function VisitBookingForm() {
   const { user, createVisit } = useAuth()
+  // Mở form từ thẻ lô ở trang Quỹ căn: nút "Giữ chỗ LK05/LK13" điều hướng tới
+  // đây kèm router state { lot, need } để chọn sẵn lô + nhu cầu giữ chỗ.
+  // (Khối giữ chỗ riêng trên trang Quỹ căn đã bỏ theo ý Huy 2026-12-03;
+  // state không hợp lệ thì rơi về mặc định như cũ.)
+  const location = useLocation()
+  const navState = (location.state ?? {}) as { lot?: string; need?: string }
+  const pick = (options: readonly string[], value: string | undefined, fallback: string) =>
+    value !== undefined && options.includes(value) ? value : fallback
+  const initialNeed = pick(VISIT_NEED_OPTIONS, navState.need, VISIT_NEED_OPTIONS[0])
+  const initialLot = pick(LOT_OPTIONS, navState.lot, LOT_OPTIONS[0])
   const [step, setStep] = useState(1)
-  const [need, setNeed] = useState<string>(VISIT_NEED_OPTIONS[0])
+  const [need, setNeed] = useState<string>(initialNeed)
   const [customNeed, setCustomNeed] = useState('')
-  const [lot, setLot] = useState<string>(LOT_OPTIONS[0])
+  const [lot, setLot] = useState<string>(initialLot)
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [msg, setMsg] = useState('')
@@ -110,8 +139,12 @@ export default function VisitBookingForm() {
   const handleSubmitStep1 = (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
-    if (need === 'Khác — tự điền nhu cầu' && !customNeed.trim()) {
+    if (need === CUSTOM_NEED_LABEL && !customNeed.trim()) {
       setError('Vui lòng điền nhu cầu cụ thể của bạn.')
+      return
+    }
+    if (need === CUSTOM_NEED_LABEL && customNeed.trim().length > 200) {
+      setError('Nội dung "Khác" tối đa 200 ký tự.')
       return
     }
     if (need === 'Đặt lịch xem đất' && !date) {
@@ -130,7 +163,10 @@ export default function VisitBookingForm() {
         .filter(Boolean)
         .join('\n')
       await createVisit({
-        need: need === 'Khác — tự điền nhu cầu' ? customNeed.trim() : need,
+        // Gửi giá trị backend v2 kiểm tra (NEED_TO_API) + nội dung "Khác"
+        // qua need_other — xem ghi chú ở NEED_TO_API phía trên.
+        need: NEED_TO_API[need] ?? need,
+        need_other: need === CUSTOM_NEED_LABEL ? customNeed.trim() : null,
         lot,
         date,
         time: time || null,
@@ -191,12 +227,13 @@ export default function VisitBookingForm() {
               </select>
             </label>
           </div>
-          {need === 'Khác — tự điền nhu cầu' ? (
+          {need === CUSTOM_NEED_LABEL ? (
             <label className="field">
               <span>Nhu cầu cụ thể của bạn *</span>
               <input
                 type="text"
                 value={customNeed}
+                maxLength={200}
                 onChange={(e) => setCustomNeed(e.target.value)}
                 placeholder="VD: cần tư vấn hướng căn, lịch thanh toán..."
               />
@@ -277,7 +314,7 @@ export default function VisitBookingForm() {
             </div>
             <div>
               <dt>Nhu cầu</dt>
-              <dd>{need === 'Khác — tự điền nhu cầu' ? customNeed : need}</dd>
+              <dd>{need === CUSTOM_NEED_LABEL ? customNeed : need}</dd>
             </div>
             <div>
               <dt>Lô quan tâm</dt>

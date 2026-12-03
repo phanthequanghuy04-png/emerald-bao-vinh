@@ -242,7 +242,7 @@ export function getLocalVisits(userId?: number): SiteVisit[] {
 
 export function createLocalVisit(
   user: User,
-  input: { need?: string; lot?: string; date?: string | null; time?: string | null; msg?: string | null },
+  input: { need?: string; need_other?: string | null; lot?: string; date?: string | null; time?: string | null; msg?: string | null },
 ): SiteVisit {
   const all = load<SiteVisit[]>(LS_VISITS, [])
   const visit: SiteVisit = {
@@ -252,6 +252,7 @@ export function createLocalVisit(
     phone: user.phone,
     email: user.email,
     need: input.need || 'Đặt lịch xem đất',
+    need_other: input.need_other ?? null,
     lot: input.lot || 'Chưa chọn lô cụ thể',
     visit_date: input.date ?? null,
     visit_time: input.time ?? null,

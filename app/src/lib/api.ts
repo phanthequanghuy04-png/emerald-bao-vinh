@@ -175,6 +175,7 @@ export interface SiteVisit {
   phone: string
   email?: string | null
   need: string
+  need_other?: string | null
   lot: string
   visit_date: string | null
   visit_time: string | null
@@ -310,6 +311,7 @@ export async function changePasswordApi(
 
 export interface CreateVisitInput {
   need?: string
+  need_other?: string | null
   lot?: string
   date?: string | null
   time?: string | null

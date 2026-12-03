@@ -71,6 +71,7 @@ export const VISIT_NEED_OPTIONS = [
   'Giữ chỗ / booking 50 triệu',
   'Đặt lịch xem đất',
   'Tư vấn căn T1 (LK05 / LK13)',
+  'Bảng giá từng căn',
   'Pháp lý & sổ hồng',
   'Vay MB 70%',
   'Mặt bằng tổng thể',
