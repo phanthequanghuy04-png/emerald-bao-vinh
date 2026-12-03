@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ExploreNav from '../components/ExploreNav'
 import NewsSection from '../components/NewsSection'
-import Vr360Section from '../components/Vr360Section'
 import { AMENITIES } from '../data/content'
 import { useUi } from '../context/UiContext'
 import { img } from '../lib/assets'
@@ -82,68 +81,6 @@ const AMENITY_ICONS: React.ReactNode[] = [
   </>,
 ]
 
-/** 5 ảnh THẬT dưới hero (không phải render): 3 ảnh sự kiện từ web chính
-    thức emeraldbaovinh.vn (đã chuẩn bị sẵn WebP q90 trong
-    app/public/images/real-*.webp) + 2 ảnh flycam thật đã có trong repo.
-    - real-vres: đại diện dự án nhận chứng nhận VRES trên sân khấu, backdrop
-      "Dự án BĐS đạt chuẩn VRES 2026" (1920×1280).
-    - real-khai-truong: lễ khai trương Văn phòng bán hàng, sân khấu rắc kim
-      tuyến, khách mời trên thảm đỏ (1024×1024). Nửa dưới ảnh có dải banner
-      quảng cáo "CHÍNH THỨC NHẬN BOOKING 2%/20" in sẵn trong ảnh gốc — GIỮ
-      NGUYÊN, không cắt (Huy sẽ cắt sau nếu muốn ảnh sạch).
-    - real-le-ky-ket: lễ ký kết đối tác phân phối, ảnh tập thể trước backdrop
-      xanh tại Khách sạn Indochine Palace Huế (1920×1280).
-    - flycam-angle / flycam-top: ảnh chụp thật lô đất từ trên cao, góc nghiêng
-      / nhìn từ trên xuống (1536×1152).
-    KHÔNG dùng aerial-day/night.webp ở đây — đó là phối cảnh 3D (render).
-    Ảnh đầu (VRES) làm ảnh lớn nổi bật; các ảnh sau xếp lưới 2 cột. */
-const REAL_PHOTOS = [
-  {
-    src: 'real-vres.webp',
-    width: 1920,
-    height: 1280,
-    titleKey: 'realT1',
-    descKey: 'realD1',
-    alt: 'Ảnh thật: đại diện dự án Emerald Bao Vinh nhận chứng nhận VRES trên sân khấu, backdrop "Dự án BĐS đạt chuẩn VRES 2026"',
-    featured: true,
-  },
-  {
-    src: 'real-khai-truong.webp',
-    width: 1024,
-    height: 1024,
-    titleKey: 'realT2',
-    descKey: 'realD2',
-    alt: 'Ảnh thật: lễ khai trương Văn phòng bán hàng Emerald Bao Vinh, khách mời nâng ly trên sân khấu thảm đỏ, kim tuyến rơi',
-    featured: false,
-  },
-  {
-    src: 'real-le-ky-ket.webp',
-    width: 1920,
-    height: 1280,
-    titleKey: 'realT3',
-    descKey: 'realD3',
-    alt: 'Ảnh thật: lễ ký kết đối tác phân phối Emerald Bao Vinh, ảnh tập thể trước backdrop xanh tại Khách sạn Indochine Palace Huế',
-    featured: false,
-  },
-  {
-    src: 'flycam-angle.webp',
-    width: 1536,
-    height: 1152,
-    titleKey: 'realT4',
-    descKey: 'realD4',
-    alt: 'Ảnh flycam thực tế góc nghiêng toàn khu Emerald Bao Vinh: đường nhựa mới, vỉa hè cây xanh, các lô đất đã phân lô, xung quanh là ruộng xanh và khu dân cư hiện hữu',
-    featured: false,
-  },
-  {
-    src: 'flycam-top.webp',
-    width: 1536,
-    height: 1152,
-    titleKey: 'realT5',
-    descKey: 'realD5',
-    alt: 'Ảnh flycam thực tế nhìn thẳng từ trên xuống toàn khu Emerald Bao Vinh: đường nội khu và các lô đất đã phân lô, phía trên là sông và khu dân cư, bên phải có sân bóng và nhà mái đỏ',
-    featured: false,
-  },
-] as const
 
 export default function HomePage() {
   const { t } = useUi()
@@ -350,51 +287,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Ảnh thật ngay dưới hero — 5 ảnh thật (3 sự kiện + 2 flycam),
-          1 ảnh lớn + lưới 2 cột, thẻ kính theo phong cách demo. */}
-      <section className="real-photos-sec" aria-label={t('realTitle')}>
-        <div className="wrap">
-          <div className="sec-head reveal">
-            <div className="kicker">{t('realKicker')}</div>
-            <h2>{t('realTitle')}</h2>
-          </div>
-          <div className="fly-grid">
-            {REAL_PHOTOS.map((f, i) => (
-              <div
-                key={f.src}
-                className={`fly-card glass reveal-scale${f.featured ? ' real-featured' : ''}`}
-                style={i > 0 ? ({ '--d': `${(i * 0.08).toFixed(2)}s` } as React.CSSProperties) : undefined}
-              >
-                <figure style={{ margin: 0 }}>
-                  <img
-                    className="real-img"
-                    loading="lazy"
-                    decoding="async"
-                    width={f.width}
-                    height={f.height}
-                    src={img(f.src)}
-                    alt={f.alt}
-                    onError={(e) => {
-                      // Ảnh mới (real-*.webp) chưa lên repo live thì ẩn ảnh vỡ,
-                      // chỉ còn thẻ + caption; không hiện icon ảnh vỡ.
-                      e.currentTarget.style.display = 'none'
-                    }}
-                  />
-                </figure>
-                <h3>{t(f.titleKey)}</h3>
-                <p className="card-line">{t(f.descKey)}</p>
-              </div>
-            ))}
-          </div>
-          <div className="reveal" style={{ textAlign: 'center', marginTop: 22 }}>
-            <Link className="real-more" to="/hinh-anh-thuc-te">
-              {t('realAll')}
-            </Link>
-          </div>
-        </div>
-      </section>
 
-      <Vr360Section />
 
       {/* Stats sau hero — 4 cột, tràn lên trên hero 44px. */}
       <div className="wrap stats">
@@ -420,6 +313,16 @@ export default function HomePage() {
 
       {/* Mục chọn nội dung ngay sau hero. */}
       <ExploreNav current="/" />
+
+      {/* Teaser dẫn sang landing page VR360 riêng — trang chủ không nhúng tour. */}
+      <div className="vr-teaser glass reveal">
+        <div className="kicker">{t('vrKicker')}</div>
+        <h3>{t('vrTitle')}</h3>
+        <p>{t('vrTeaser')}</p>
+        <Link to="/vr360" className="btn">
+          {t('vrGoTo')}
+        </Link>
+      </div>
 
       {/* Tổng quan — demo có đúng 3 thẻ value-card (không có thẻ thứ 4). */}
       <section id="tong-quan">

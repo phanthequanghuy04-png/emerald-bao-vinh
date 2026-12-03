@@ -27,6 +27,18 @@ export default function Vr360Page() {
           <div className="reveal">
             <Vr360Player large />
           </div>
+          <div className="vr-cta glass reveal">
+            <h3>{t('vrCtaTitle')}</h3>
+            <p>{t('vrCtaText')}</p>
+            <div className="vr-cta-btns">
+              <Link to="/kien-thuc-lien-he" className="btn">
+                {t('bookVisit')}
+              </Link>
+              <a className="btn btn-outline" href="tel:0935059036">
+                {t('vrCtaCall')}
+              </a>
+            </div>
+          </div>
         </div>
       </section>
     </main>

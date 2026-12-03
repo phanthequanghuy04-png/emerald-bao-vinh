@@ -2643,17 +2643,7 @@ header.site-head .mobile-nav {
      thu thành 2 nút tròn 48px ở góc phải dưới (Zalo giữ chữ, hotline chỉ còn
      icon ☎, số điện thoại vẫn đầy đủ trong footer/trang liên hệ và trong
      aria-label); #toTop hạ xuống ngay trên 2 nút tròn (72px).
-   - Stats có margin-top:-44px để tràn lên hero; khi mục ảnh thật chèn giữa
-     hero và stats thì bỏ độ tràn đó để stats không đè lên ảnh.
    ========================================================================== */
-/* --- Mục ảnh thật dưới hero (5 ảnh thật) --- */
-.real-photos-sec .real-featured{grid-column:1/-1}
-.real-photos-sec .real-img{width:100%;height:auto;display:block;border-radius:22px;background:rgba(20,184,166,.12)}
-.real-photos-sec .fly-card h3{font-size:18px}
-.real-more{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;font-weight:800;font-size:15px;color:var(--green-dark);text-decoration:none;border:1.5px solid var(--green);background:var(--glass);box-shadow:var(--glass-shadow)}
-.real-more:hover{background:rgba(20,184,166,.16)}
-.real-photos-sec + .stats{margin-top:0}
-@media(max-width:860px){.real-photos-sec .real-featured{grid-column:auto}}
 
 @media(max-width:640px){
   /* Header 1 dòng ở 360px: lề 6px + đệm 6px + khe 5px để vừa
@@ -2737,3 +2727,13 @@ header.site-head .mobile-nav {
 .vr-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px}
 .vr-hint{margin:0;padding:0 16px 16px;text-align:center;color:var(--muted);font-size:13.5px}
 @media(max-width:640px){.vr-stage{max-height:62vh}.vr-stage.vr-large{min-height:420px}}
+
+/* Teaser dẫn sang landing page VR360 (trang chủ không nhúng tour). */
+.vr-teaser{max-width:720px;margin:26px auto 0;padding:26px 28px;text-align:center;border-radius:var(--r-lg)}
+.vr-teaser h3{font-size:clamp(20px,3vw,26px);margin:8px 0}
+.vr-teaser p{color:var(--muted);margin:0 0 18px}
+/* CTA đặt lịch xem đất trên landing page /vr360. */
+.vr-cta{margin-top:22px;padding:26px 28px;text-align:center;border-radius:var(--r-lg)}
+.vr-cta h3{font-size:clamp(20px,3vw,26px);margin:0 0 8px}
+.vr-cta p{color:var(--muted);margin:0 0 18px}
+.vr-cta-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
