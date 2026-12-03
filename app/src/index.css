@@ -2409,11 +2409,13 @@ nav.main a {
    - VỪA 1 DÒNG (đo bằng font Be Vietnam Pro thật, tải từ google/fonts):
      pill 1180px, padding 8px 12px → lòng 1154px; logo ~98px + nav 759px +
      auth ~148px + lang ~61px + theme 40px + gap 4×6px = ~1130px (tiếng Việt,
-     dài nhất), dư ~24px; khi đăng nhập avatar tối đa ~156px (tên cắt 100px)
-     → ~1138px, vẫn vừa. Vì vậy menu phải thu nhỏ so với demo (14px/pad 14px):
-     nav 12px, pad 7px 6px, gap 2px; auth 12px/pad 9px 10px; lang icon 16px;
-     theme 40px. Đây là điểm chỉnh duy nhất so với demo, bắt buộc để 8 mục +
-     3 cụm phải vừa pill 1180px mà không cắt 2 đầu (lỗi cũ).
+     dài nhất, lúc chưa đăng nhập), dư ~24px; khi đăng nhập nút Profile chỉ
+     còn avatar tròn 40px → tổng chỉ ~1022px. Vì vậy menu phải thu nhỏ so
+     với demo (14px/pad 14px): nav 12px, pad 7px 6px, gap 2px; auth 12px/pad
+     9px 10px; lang icon 16px; theme 40px. Đây là điểm chỉnh duy nhất so với
+     demo, bắt buộc để 8 mục + 3 cụm phải vừa pill 1180px mà không cắt 2 đầu
+     (lỗi cũ). Tên tài khoản dài (vd "Quản trị viên") KHÔNG hiện trên nút
+     Profile nữa — chỉ avatar tròn, tránh cắt chữ.
    - Mobile giữ nguyên như trước (burger ≤900px, logo co nhỏ, 1 dòng).
    ========================================================================== */
 /* Khung ngoài trong suốt — pill thật là .header-in */
@@ -2453,7 +2455,10 @@ header.site-head .lang-btn { padding: 0 8px; gap: 4px; }
 header.site-head .lang-btn .ic { width: 16px; height: 16px; }
 header.site-head .theme-btn { width: 40px; height: 40px; min-height: 40px; }
 header.site-head .theme-btn .ic { width: 18px; height: 18px; }
-header.site-head .avatar-name { max-width: 100px; }
+/* Nút Profile chỉ còn avatar tròn 40px (padding 4px quanh vòng tròn 32px):
+   không còn chữ tên nên không thể cắt chữ; tên đầy đủ hiện trong menu tài
+   khoản + aria-label của nút. */
+header.site-head .avatar-btn { padding: 4px; }
 /* Mobile-nav thành pill riêng (đúng demo .mobile-nav); React chỉ render khi mở nên display:grid */
 header.site-head .mobile-nav {
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px;

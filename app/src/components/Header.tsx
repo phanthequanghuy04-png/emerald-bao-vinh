@@ -106,12 +106,16 @@ export default function Header() {
               className="avatar-btn"
               aria-haspopup="menu"
               aria-expanded={accountOpen}
+              aria-label={`Tài khoản: ${user.name}`}
+              title={user.name}
               onClick={() => setAccountOpen((v) => !v)}
             >
+              {/* Chỉ avatar tròn — KHÔNG hiện chữ tên: tên dài như "Quản trị viên"
+                  từng bị cắt thành "Quản trị v..."; tên đầy đủ vẫn hiện trong
+                  menu tài khoản mở ra bên dưới. */}
               <span className="avatar-circle" aria-hidden="true">
                 {initial}
               </span>
-              <span className="avatar-name">{user.name}</span>
             </button>
             {accountOpen ? (
               <div className="acct-menu glass" role="menu" aria-label="Menu tài khoản">
