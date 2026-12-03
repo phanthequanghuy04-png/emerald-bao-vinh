@@ -217,7 +217,9 @@ export default function HomePage() {
               ✦ <span className="tw">{tw}</span>
             </p>
             <div className="hero-highlights" ref={highlightsRef}>
-              <div className="hl">
+              {/* Thẻ đầu giữ nền vàng gold như demo (chỉ đổi chữ giá thành
+                  "Giá liên hệ Em Hà" theo quyết định không để giá trên web). */}
+              <div className="hl hl-gold">
                 <span>{t('hlDeed')}</span>
                 <b>{t('hlDeedValue')}</b>
               </div>
