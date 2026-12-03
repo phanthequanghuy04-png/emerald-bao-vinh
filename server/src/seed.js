@@ -39,6 +39,15 @@ const lots = LOT_CODES.map((code, i) => ({
   // Nhà thô 3 tầng, diện tích sàn 256,07m², kích thước 7m x 19m.
   build_area: 256.07,
   floors: 3,
+  // Dac ta T1 (schema v2): ngang 7m x dai 19m, dien tich xay dung
+  // 88,89m2, mat do xay dung 59,74–66,83%, 4PN/4WC.
+  width_m: 7,
+  depth_m: 19,
+  build_footprint: 88.89,
+  density_min: 59.74,
+  density_max: 66.83,
+  bedrooms: 4,
+  bathrooms: 4,
   // KHÔNG lưu giá từng lô: khách liên hệ Em Hà (0935 059 036) để hỏi giá.
   direction: null,
   status: 'updating',
@@ -49,12 +58,12 @@ const lots = LOT_CODES.map((code, i) => ({
 
 // password_hash là PLACEHOLDER (xem chú thích đầu file) — xem src/auth.js.
 const users = [
-  { id: 1, name: 'Quản trị viên', email: 'admin@emeraldbaovinh.vn', phone: 'admin', password_hash: PLACEHOLDER_HASH, role: 'admin', address: null, dob: null, need: null, lot: null, locked: 0, created_at: CREATED_AT },
-  { id: 2, name: 'Khách Test', email: 'test@emeraldbaovinh.vn', phone: '0900000001', password_hash: PLACEHOLDER_HASH, role: 'user', address: null, dob: null, need: 'Để ở', lot: 'LK05', locked: 0, created_at: CREATED_AT },
+  { id: 1, name: 'Quản trị viên', email: 'admin@emeraldbaovinh.vn', phone: 'admin', username: 'admin', password_hash: PLACEHOLDER_HASH, role: 'admin', address: null, dob: null, need: null, lot: null, locked: 0, terms_accepted: 0, terms_accepted_at: null, created_at: CREATED_AT, updated_at: CREATED_AT },
+  { id: 2, name: 'Khách Test', email: 'test@emeraldbaovinh.vn', phone: '0900000001', username: '0900000001', password_hash: PLACEHOLDER_HASH, role: 'user', address: null, dob: null, need: 'Để ở', lot: 'LK05', locked: 0, terms_accepted: 1, terms_accepted_at: CREATED_AT, created_at: CREATED_AT, updated_at: CREATED_AT },
 ];
 
 const siteVisits = [
-  { id: 1, user_id: 2, customer_name: 'Khách Test', phone: '0900000001', email: 'test@emeraldbaovinh.vn', need: 'Đặt lịch xem đất', lot: 'LK05', visit_date: '2026-12-20', visit_time: '09:30', message: 'Lịch mẫu — xem đất lô LK05.', admin_note: null, status: 'pending', created_at: CREATED_AT, updated_at: CREATED_AT },
+  { id: 1, user_id: 2, customer_name: 'Khách Test', phone: '0900000001', email: 'test@emeraldbaovinh.vn', need: 'Đặt lịch xem đất', need_other: null, lot: 'LK05', visit_date: '2026-12-20', visit_time: '09:30:00', message: 'Lịch mẫu — xem đất lô LK05.', admin_note: null, status: 'pending', created_at: CREATED_AT, updated_at: CREATED_AT },
 ];
 
 const bookings = [

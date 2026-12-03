@@ -1,6 +1,10 @@
 -- ============================================================
--- Emerald Bao Vinh — Database: emerald
+-- Emerald Bao Vinh — Database: emerald (SCHEMA v2 — 2026-12-03)
 -- MySQL / MariaDB — utf8mb4
+-- v2 them: users.username / terms_accepted / terms_accepted_at /
+-- updated_at; site_visits.need_other; lots: width_m / depth_m /
+-- build_footprint / density_min / density_max / bedrooms / bathrooms.
+-- KHONG co cot gia. Nang cap DB da co: chay emerald-migration-v2.sql.
 -- Bám đúng mẫu camping.sql của dự án camping-shop.
 -- Chỉ import file này, không chạy MySQL thật trong bước này.
 -- ============================================================
@@ -29,6 +33,8 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(250) NOT NULL,
   email VARCHAR(250) NOT NULL UNIQUE,
   phone VARCHAR(15) NULL UNIQUE,
+  -- Ten dang nhap: admin goc = 'admin'; user thuong mac dinh = SDT.
+  username VARCHAR(50) NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   role VARCHAR(10) NOT NULL DEFAULT 'user',
   address VARCHAR(500) NULL,
@@ -36,7 +42,11 @@ CREATE TABLE IF NOT EXISTS users (
   need VARCHAR(100) NULL,
   lot VARCHAR(20) NULL,
   locked TINYINT(1) NOT NULL DEFAULT 0,
+  -- Dong y dieu khoan khi dang ky (form demo 3 buoc, bat buoc).
+  terms_accepted TINYINT(1) NOT NULL DEFAULT 0,
+  terms_accepted_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT chk_users_role CHECK (role IN ('user', 'admin'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -56,6 +66,16 @@ CREATE TABLE IF NOT EXISTS lots (
   area_max DECIMAL(6,1) NULL,
   build_area DECIMAL(6,2) NULL,
   floors TINYINT NULL,
+  -- Dac ta can T1 (theo mat bang T1): ngang 7m x dai 19m, dien tich
+  -- xay dung 88,89m2, mat do xay dung 59,74–66,83%, 4PN/4WC.
+  -- build_area = dien tich san 256,07m2; KHONG co cot gia.
+  width_m DECIMAL(5,2) NULL,
+  depth_m DECIMAL(5,2) NULL,
+  build_footprint DECIMAL(6,2) NULL,
+  density_min DECIMAL(5,2) NULL,
+  density_max DECIMAL(5,2) NULL,
+  bedrooms TINYINT NULL,
+  bathrooms TINYINT NULL,
   direction VARCHAR(50) NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'updating',
   description TEXT NULL,
@@ -76,6 +96,9 @@ CREATE TABLE IF NOT EXISTS site_visits (
   phone VARCHAR(15) NOT NULL,
   email VARCHAR(250) NULL,
   need VARCHAR(100) NOT NULL DEFAULT 'Đặt lịch xem đất',
+  -- Noi dung khi need = 'Khác' (toi da 200 ky tu); chip "quan tam them"
+  -- tren demo KHONG luu nen khong co cot cho no.
+  need_other VARCHAR(200) NULL,
   lot VARCHAR(20) NULL,
   visit_date DATE NULL,
   visit_time TIME NULL,
@@ -150,34 +173,34 @@ CREATE TABLE IF NOT EXISTS payments (
 -- ============================================================
 
 -- users mẫu (hash PLACEHOLDER — xem ghi chú ở bảng users).
-INSERT INTO users (id, name, email, phone, password_hash, role, need, lot) VALUES
-  (1, 'Quản trị viên', 'admin@emeraldbaovinh.vn', 'admin', '$2y$10$PLACEHOLDER_DO_NOT_USE_IN_PROD', 'admin', NULL, NULL),
-  (2, 'Khách Test', 'test@emeraldbaovinh.vn', '0900000001', '$2y$10$PLACEHOLDER_DO_NOT_USE_IN_PROD', 'user', 'Để ở', 'LK05');
+INSERT INTO users (id, name, email, phone, username, password_hash, role, need, lot, terms_accepted, terms_accepted_at) VALUES
+  (1, 'Quản trị viên', 'admin@emeraldbaovinh.vn', 'admin', 'admin', '$2y$10$PLACEHOLDER_DO_NOT_USE_IN_PROD', 'admin', NULL, NULL, 0, NULL),
+  (2, 'Khách Test', 'test@emeraldbaovinh.vn', '0900000001', '0900000001', '$2y$10$PLACEHOLDER_DO_NOT_USE_IN_PROD', 'user', 'Để ở', 'LK05', 1, '2026-12-03 00:00:00');
 
 -- lots mẫu: 17 lô T1 (LK05 số 7–13, 16–22; LK13 số 2, 3, 4).
 -- Không lưu giá từng lô: khách liên hệ Em Hà để hỏi giá.
-INSERT INTO lots (id, code, `group`, area_min, area_max, build_area, floors, direction, status, description) VALUES
-  (1, 'LK05-07', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (2, 'LK05-08', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (3, 'LK05-09', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (4, 'LK05-10', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (5, 'LK05-11', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (6, 'LK05-12', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (7, 'LK05-13', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (8, 'LK05-16', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (9, 'LK05-17', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (10, 'LK05-18', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (11, 'LK05-19', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (12, 'LK05-20', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (13, 'LK05-21', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (14, 'LK05-22', 'LK05', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (15, 'LK13-02', 'LK13', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (16, 'LK13-03', 'LK13', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
-  (17, 'LK13-04', 'LK13', 133, 148, 256.07, 3, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.');
+INSERT INTO lots (id, code, `group`, area_min, area_max, build_area, floors, width_m, depth_m, build_footprint, density_min, density_max, bedrooms, bathrooms, direction, status, description) VALUES
+  (1, 'LK05-07', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (2, 'LK05-08', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (3, 'LK05-09', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (4, 'LK05-10', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (5, 'LK05-11', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (6, 'LK05-12', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (7, 'LK05-13', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (8, 'LK05-16', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (9, 'LK05-17', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (10, 'LK05-18', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (11, 'LK05-19', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (12, 'LK05-20', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (13, 'LK05-21', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (14, 'LK05-22', 'LK05', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (15, 'LK13-02', 'LK13', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (16, 'LK13-03', 'LK13', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.'),
+  (17, 'LK13-04', 'LK13', 133, 148, 256.07, 3, 7, 19, 88.89, 59.74, 66.83, 4, 4, NULL, 'updating', 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.');
 
 -- Lịch xem đất mẫu.
-INSERT INTO site_visits (id, user_id, customer_name, phone, email, need, lot, visit_date, visit_time, message, status) VALUES
-  (1, 2, 'Khách Test', '0900000001', 'test@emeraldbaovinh.vn', 'Đặt lịch xem đất', 'LK05', '2026-12-20', '09:30:00', 'Lịch mẫu — xem đất lô LK05.', 'pending');
+INSERT INTO site_visits (id, user_id, customer_name, phone, email, need, need_other, lot, visit_date, visit_time, message, status) VALUES
+  (1, 2, 'Khách Test', '0900000001', 'test@emeraldbaovinh.vn', 'Đặt lịch xem đất', NULL, 'LK05', '2026-12-20', '09:30:00', 'Lịch mẫu — xem đất lô LK05.', 'pending');
 
 -- Booking giữ chỗ mẫu (cọc 50 triệu, CK 2%).
 INSERT INTO bookings (id, code, user_id, lot_id, customer_name, phone, email, amount, discount_percent, discount_amount, status, note) VALUES

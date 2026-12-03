@@ -30,10 +30,18 @@ function applyLotFilters(list, { q, group, status }) {
   return out;
 }
 
+function normalizeRole(role) {
+  return role === 'customer' ? 'user' : role;
+}
+
 function publicUser(user) {
   if (!user) return null;
   const { password_hash: _password_hash, ...rest } = user;
+  // Role cu 'customer' (neu con sot trong DB) coi nhu 'user'.
+  rest.role = normalizeRole(rest.role);
+  // username mac dinh = SDT (schema v2); admin goc co username 'admin'.
+  if (!rest.username) rest.username = rest.phone || null;
   return rest;
 }
 
-module.exports = { removeDiacritics, matchesQuery, applyLotFilters, publicUser };
+module.exports = { removeDiacritics, matchesQuery, applyLotFilters, publicUser, normalizeRole };
