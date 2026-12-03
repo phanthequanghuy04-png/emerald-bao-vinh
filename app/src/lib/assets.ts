@@ -1,4 +1,7 @@
 /** Đường dẫn ảnh trong public/images — khớp base '/emerald-bao-vinh/'. */
 export function img(file: string): string {
-  return `${import.meta.env.BASE_URL}images/${file}`
+  // Một số dữ liệu trong content.ts đã ghi sẵn 'images/...' — bỏ tiền tố
+  // trùng để khỏi tạo đường dẫn kép 'images/images/...' (404).
+  const f = file.startsWith('images/') ? file.slice('images/'.length) : file
+  return `${import.meta.env.BASE_URL}images/${f}`
 }

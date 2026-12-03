@@ -165,21 +165,22 @@ img { max-width: 100%; display: block; }
 }
 
 .header-in {
-  max-width: 1200px;
+  max-width: none;
   margin: 0 auto;
-  padding: 8px 16px;
+  padding: 8px 20px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-height: 60px;
 }
 
 .logo-box { flex-shrink: 0; display: flex; align-items: center; }
-.logo-img { height: 40px; width: auto; }
+.logo-img { height: 36px; width: auto; }
 .dark .logo-img { filter: brightness(0) invert(1); }
 
 .main-nav {
   flex: 1;
+  min-width: 0;
   display: none;
   justify-content: center;
   flex-wrap: nowrap;
@@ -197,8 +198,8 @@ img { max-width: 100%; display: block; }
   color: var(--color-foreground);
   text-decoration: none;
   font-weight: 600;
-  font-size: 0.9rem;
-  padding: 8px 10px;
+  font-size: 0.88rem;
+  padding: 8px 8px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -219,7 +220,7 @@ img { max-width: 100%; display: block; }
   color: #fff;
   font-weight: 700;
   font-size: 0.9rem;
-  padding: 9px 14px;
+  padding: 9px 12px;
   border-radius: 999px;
   text-decoration: none;
   white-space: nowrap;
