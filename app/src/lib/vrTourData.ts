@@ -47,6 +47,18 @@
  * Vinh / Song An Hoa / Song Dong Ba / THPT Nguyen Hue / BV Trung uong
  * Hue; con lai base. Ap cho ca 3 canh (gia dinh tac gia goc giu cung
  * mau cho cung dia diem o cac node — can kiem chung bang mat).
+ *
+ * HIEU CHINH 2026-12-03 (vr-data-corrected.json, doi chieu file goc):
+ * - 31 icon tien ich VR_AMENITY_ICONS: VERIFIED 31/31 (pan, tilt, size,
+ *   contentId) so voi window.SKIN_CONFIG.customHotspots, config.js L3742.
+ * - Canh Toan Canh: VERIFIED 34/34 so voi pano.xml node11.
+ * - Canh Tien Ich / Mat Bang: UNVERIFIED — khong co file nguon nao chua
+ *   toa do Point cua node9/node10 (pano.xml chi co node11; node9.xml /
+ *   node10.xml / pano9.xml tra 404; config.js khong co muc Point) nen
+ *   GIU NGUYEN SO CU, khong tu doi. Rieng "Cho Bao Vinh" Mat Bang giu
+ *   -100,5 do (ung vien -77,21 do nhu Tien Ich CHI ap dung sau khi kiem
+ *   tra bang mat voi tour goc). Khong ap dung do lech khung anh uoc luong
+ *   -7 do Toan Canh (chua do truc tiep bang pixel song song).
  */
 
 export type VrSceneId = 'toan-canh' | 'tien-ich' | 'mat-bang'
@@ -183,6 +195,124 @@ export const VR_AMENITY_ICONS: VrAmenityIcon[] = [
   { hsId: 'hs_rtdij8', num: '44', pan: -96.4, tilt: -58.7, size: 25, title: '44. Bãi đỗ xe số 2', images: [`${INFO_IMG}tien-ich-44-v2.webp`] },
   { hsId: 'hs_lx1pol', num: '45', pan: -173.4, tilt: -67.7, size: 25, title: '45. Bãi đỗ xe số 3', images: [`${INFO_IMG}tien-ich-45.webp`] },
 ]
+
+/**
+ * File khung den "Anh minh hoa" cua tour goc — NOI DUNG GOC cua file
+ * (1280x714, nen den chu trang), khong phai loi tai anh. Tour goc cung
+ * dung file nay cho 4 tien ich khong co anh that + 1 muc chung (xem
+ * VR_PLACEHOLDER_IDS). Web KHONG hien file nay nua — cac cho dung anh
+ * deu doi sang placeholder thiet ke (VrImagePlaceholder) thay vi khung
+ * den. KHONG bia anh that, KHONG tao anh AI gia lam anh that.
+ */
+export const VR_PLACEHOLDER_IMAGE = `${INFO_IMG}anh-minh-hoa.webp`
+
+/** 5 muc dung placeholder thiet ke (4 tien ich + 1 muc chung). */
+export const VR_PLACEHOLDER_IDS = [
+  'info_ebv_vo7g27', // 25. Café Booth
+  'info_ebv_jbxui0', // 28. Vườn treo Nhiệt đới
+  'info_ebv_br8zqc', // 32. Vườn Nhài Tây
+  'info_ebv_mdc8k0', // 38. Vườn Bằng Lăng
+  'info_mufaiq', // Ảnh minh họa (mục chung; cũng ở panel Thông tin dự án)
+]
+
+export function isVrPlaceholderImage(src: string): boolean {
+  return src.endsWith('/anh-minh-hoa.webp')
+}
+
+/** Số thứ tự ở đầu tiêu đề ("25. Café Booth" → "25"; "Ảnh minh họa" → null). */
+export function vrPlaceholderNum(title: string): string | null {
+  const m = title.trim().match(/^(\d+(?:\s*[–-]\s*\d+)?)\./)
+  return m ? m[1].replace(/\s+/g, '') : null
+}
+
+/** Tên tiện ích đã bỏ tiền tố số ("25. Café Booth" → "Café Booth"). */
+export function vrPlaceholderName(title: string): string {
+  return title.replace(/^\d+(?:\s*[–-]\s*\d+)?\.\s*/, '').trim() || title
+}
+
+/**
+ * CỤM ICON TIỆN ÍCH QUÁ GẦN NHAU ở cảnh Tiện Ích — GOM CỤM (quyết định
+ * triển khai 2026-12-03, làm KHÁC GỐC có chủ ý, ghi rõ lý do):
+ * Khoảng cách góc THẬT trên mặt cầu (công thức cos cầu, báo cáo nghiên
+ * cứu §d): 27–28: 1,75°; 28–43: 1,52°; 27–26: 1,61°; 25–27: 2,53°;
+ * 28–29: 2,64°; 29–43: 2,50°; 24–26: 3,03°; 21–23: 3,11°; 23–25: 3,50°;
+ * 25–28: 4,26°. Ở hfov ~60° trên pano rộng ~945px, 1° ≈ 15px gần tâm
+ * khung → hai icon 20–25px cách nhau 1,5° chỉ tách ~23px → ĐÈ NHAU là
+ * đúng hình học, KHÔNG phải lỗi dữ liệu (pan/tilt đã khớp tuyệt đối
+ * config.js). Bản gốc KHÔNG xử lý gì (size cố định 20/25/36px, không
+ * gom cụm, không scale theo zoom) nên gốc cũng đè nhau như vậy.
+ * CÁCH CHỌN: gom mỗi cụm thành 1 badge hiện số lượng, bấm để MỞ RỘNG
+ * tại chỗ (hiện đủ icon thành viên ở đúng vị trí gốc, bấm lại để thu
+ * gọn) — thay vì ẩn icon theo zoom hay mở panel danh sách.
+ * Lý do: (1) "giữ đủ 31 icon bấm được": mở rộng tại chỗ giữ mọi icon
+ * chạm được trực tiếp trong pano (kể cả 4 icon placeholder 25/28/32/38
+ * vẫn mở được Lightbox); ẩn theo zoom hay mở panel đều làm icon mất
+ * khỏi pano; (2) ở góc mở đầu, zoom-gating sẽ giấu hẳn icon cho tới
+ * khi người dùng tự zoom vào — mà trên mobile 390px ngay cả hfov tối
+ * thiểu 30° thì 1,5° cũng chỉ ~19px, vẫn chạm nhau; (3) panel gallery
+ * (danh sách) vẫn tới được bằng nút "Tiện ích" ở thanh điều khiển nên
+ * không cần badge mở panel nữa. Mặc định cụm THU GỌN (ảnh mặc định
+ * sạch, không còn icon đè nhau); chỉ khi người dùng chủ động bấm badge
+ * thì icon thành viên mới hiện (lúc đó chúng vẫn ở gần nhau, nhưng là
+ * lựa chọn của người dùng và có thể zoom thêm để chạm riêng từng icon).
+ * Icon thành viên KHÔNG bị xóa khỏi dữ liệu (VR_AMENITY_ICONS vẫn đủ
+ * 31, pan/tilt/size giữ nguyên 100%) — chỉ ẩn khỏi pano khi cụm thu
+ * gọn (class vr-amen-hidden), hiện lại khi mở rộng.
+ * Badge đặt ở trọng tâm cụm (trung bình pan/tilt của các icon thành
+ * viên). 3 cụm này chính là 3 cụm Huy chỉ ra (18:36 2026-12-03): giữa
+ * (21/23/25/27/28/29/43), phải (3–10/1/2), trái (37/44). Cụm giữa gồm
+ * thêm 24 + 26 (cũng chỉ cách 3,0°–3,5°). Hai cặp còn chạm nhẹ ở mép
+ * (11–18/19, 30/31 — desktop chỉ ~2px, mobile ~6–10px, số vẫn đọc
+ * được) KHÔNG gom thêm để khỏi giấu quá nhiều icon; zoom vào là tách
+ * hẳn (đã kiểm chứng: zoom 2 nấc trên mobile 390px → 0 cặp chồng).
+ */
+export const VR_AMENITY_CLUSTERS: Array<{
+  id: string
+  members: string[]
+  pan: number
+  tilt: number
+}> = [
+  {
+    id: 'mid',
+    members: [
+      'hs_a35bro', // 21. Khu vui chơi trẻ em
+      'hs_dve8uc', // 23. Đường dạo Hương Giang
+      'hs_l8h0ut', // 24. Quảng trường
+      'hs_vo7g27', // 25. Café Booth
+      'hs_qdinf7', // 26. Thác nước Ngọc Lục Bảo
+      'hs_186udj', // 27. Biểu tượng dự án
+      'hs_jbxui0', // 28. Vườn treo Nhiệt đới
+      'hs_z90gu2', // 29. Cây ánh sáng
+      'hs_o6nmpq', // 43. Bãi đỗ xe số 1
+    ],
+    pan: -57.3,
+    tilt: -81.5,
+  },
+  {
+    id: 'east',
+    members: [
+      'hs_7dfbmf', // 1. Bể bơi người lớn
+      'hs_d4a93v', // 2. Bể bơi trẻ em
+      'hs_h3eamv', // 3–10. Tháp Tây
+    ],
+    pan: 52.8,
+    tilt: -60.7,
+  },
+  {
+    id: 'west',
+    members: [
+      'hs_ayeyh0', // 37. Vườn Anh Đào
+      'hs_rtdij8', // 44. Bãi đỗ xe số 2
+    ],
+    pan: -97.3,
+    tilt: -58,
+  },
+]
+
+/** Tìm cụm chứa một icon tiện ích (theo hsId), hoặc undefined. */
+export function vrAmenityClusterOf(hsId: string) {
+  return VR_AMENITY_CLUSTERS.find((c) => c.members.includes(hsId))
+}
 
 export const VR_SCENES: VrScene[] = [
   {

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { img, vrFile } from '../lib/assets'
+import { isVrPlaceholderImage } from '../lib/vrTourData'
+import VrImagePlaceholder from './VrPlaceholder'
 
 /** Đường dẫn ảnh: ảnh vr/... dùng vrFile, link ngoài giữ nguyên, còn lại dùng img(). */
 function resolveSrc(src: string): string {
@@ -119,7 +121,9 @@ export default function Lightbox({
         </>
       ) : null}
       <div className="lb-scroll" onClick={(e) => e.stopPropagation()}>
-        {imgBroken ? (
+        {isVrPlaceholderImage(item.src) ? (
+          <VrImagePlaceholder title={item.title} variant="lightbox" />
+        ) : imgBroken ? (
           <div
             className="img-fallback"
             role="status"
