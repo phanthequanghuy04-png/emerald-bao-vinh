@@ -16,7 +16,16 @@ function statusChipClass(status: string): string {
 /** Khung chung cho các trang Profile: nav riêng + nút quay lại trang chủ. */
 export function ProfileLayout() {
   const { user, loading } = useAuth()
-  if (loading) return <main className="page"><p>Đang tải...</p></main>
+  if (loading)
+    return (
+      <main className="page">
+        <div className="form-card glass" role="status" aria-live="polite">
+          <p className="card-line" style={{ margin: 0 }}>
+            Đang tải dữ liệu tài khoản…
+          </p>
+        </div>
+      </main>
+    )
   if (!user) return <Navigate to="/dang-nhap" replace />
   return (
     <main id="main" className="page profile-page">
@@ -135,6 +144,14 @@ export function MyVisitsPage() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<number | null>(null)
   const [editDate, setEditDate] = useState('')
+  // Ngày hôm nay theo giờ Việt Nam (YYYY-MM-DD) — ô đổi ngày xem đất
+  // không cho chọn ngày quá khứ (backend vốn đã chặn).
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
   const [editTime, setEditTime] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -255,6 +272,7 @@ export function MyVisitsPage() {
                         <input
                           type="date"
                           value={editDate}
+                          min={today}
                           onChange={(e) => setEditDate(e.target.value)}
                         />
                       </label>

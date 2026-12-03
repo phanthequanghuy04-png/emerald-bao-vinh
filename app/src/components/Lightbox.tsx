@@ -17,6 +17,11 @@ export default function Lightbox({
 }) {
   const [idx, setIdx] = useState(start)
   const [zoom, setZoom] = useState(100)
+  const [imgBroken, setImgBroken] = useState(false)
+
+  useEffect(() => {
+    setImgBroken(false)
+  }, [idx])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -38,7 +43,10 @@ export default function Lightbox({
 
   return (
     <div
-      className="lightbox open"
+      // has-nav: CSS chỉ hiện nút ‹ › khi có class này
+      // (.lightbox.has-nav .lb-nav{display:grid}); bản cũ không gắn class
+      // nên nút trước/sau luôn display:none dù có nhiều ảnh.
+      className={`lightbox open${images.length > 1 ? ' has-nav' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="Xem ảnh phóng to"
@@ -104,7 +112,26 @@ export default function Lightbox({
         </>
       ) : null}
       <div className="lb-scroll" onClick={(e) => e.stopPropagation()}>
-        <img id="lbImg" src={img(item.src)} alt={item.alt ?? item.title} style={{ width: `${zoom}%` }} />
+        {imgBroken ? (
+          <div
+            className="img-fallback"
+            role="status"
+            style={{ minWidth: 'min(480px, 86vw)' }}
+          >
+            <b>{item.title}</b>
+            <span>
+              Ảnh này chưa tải được — thử xem ảnh khác hoặc tải lại trang.
+            </span>
+          </div>
+        ) : (
+          <img
+            id="lbImg"
+            src={img(item.src)}
+            alt={item.alt ?? item.title}
+            style={{ width: `${zoom}%` }}
+            onError={() => setImgBroken(true)}
+          />
+        )}
       </div>
     </div>
   )

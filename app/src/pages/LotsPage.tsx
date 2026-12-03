@@ -75,13 +75,19 @@ export default function LotsPage() {
 
   const visibleGroups = useMemo(() => {
     const all: ('LK05' | 'LK13')[] = ['LK05', 'LK13']
+    // Thẻ LK05/LK13 là nội dung tĩnh (mô tả dãy, không phải dòng dữ liệu từng
+    // lô) nên CHỈ lọc theo lựa chọn của khách, KHÔNG chặn theo dữ liệu API:
+    // bản cũ chặn bằng `lots.some(l => l.group === g)` — API chậm/trả rỗng/
+    // sai mã dãy là cả hai thẻ biến mất, trang chỉ còn tab + vùng trống lớn.
     return all.filter((g) => {
       if (group !== 'all' && group !== g) return false
       if (area !== 'all' && !CARD_SIZES[g].includes(area)) return false
-      if (!loading && !lots.some((l) => l.group === g)) return false
       return true
     })
-  }, [group, area, loading, lots])
+  }, [group, area])
+
+  // API/lots local chỉ dùng để biết quỹ căn có dữ liệu hay không (hiện ghi
+  // chú), không dùng để ẩn thẻ nhóm.
 
   const cmpMsg =
     compare.length > 0
@@ -136,7 +142,82 @@ export default function LotsPage() {
         </div>
 
         {loading ? (
-          <p>Đang tải quỹ căn...</p>
+          <div className="lot-grid" aria-busy="true" aria-live="polite">
+            {(['LK05', 'LK13'] as const).map((g) => (
+              <div key={g} className="lot-card glass" aria-hidden="true">
+                <div className="lot-head">
+                  <span className="lot-code">{g}</span>
+                  <span className="status">● Đang tải…</span>
+                </div>
+                <p className="card-line" style={{ marginTop: 14 }}>
+                  Đang tải quỹ căn — nếu mạng chậm, danh sách sẽ hiện ngay khi
+                  tải xong.
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : lots.length === 0 ? (
+          <>
+            <div className="glass note-box" role="status">
+              <h3 style={{ fontSize: 19 }}>Chưa tải được danh sách lô</h3>
+              <p style={{ color: 'var(--muted)', fontSize: '14.5px', margin: '6px 0 0' }}>
+                Quỹ căn T1 (LK05, LK13) vẫn đang mở booking GĐ1 — gọi{' '}
+                <b>0935 059 036</b> (Em Hà) để kiểm tra căn còn trống và nhận
+                bảng giá mới nhất.
+              </p>
+            </div>
+            <div className="glass note-box reveal" id="compareBox">
+              <h3 style={{ fontSize: 19 }}>So sánh LK05 ↔ LK13</h3>
+              <p style={{ color: 'var(--muted)', fontSize: '14.5px', margin: '6px 0 0' }}>
+                Chung mẫu T1 — khác nhau ở vị trí dãy, hướng và giá từng căn: xác nhận
+                qua hotline.
+              </p>
+              <div className="compare-wrap">
+                <table className="cmp" aria-label="Bảng so sánh LK05 và LK13">
+                  <tbody>
+                    <tr>
+                      <th>Tiêu chí</th>
+                      <th>LK05</th>
+                      <th>LK13</th>
+                    </tr>
+                    <tr>
+                      <td>
+                        <b>Mã căn</b>
+                      </td>
+                      <td>7–13; 16–22</td>
+                      <td>2; 3; 4</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <b>Diện tích đất / sàn</b>
+                      </td>
+                      <td colSpan={2} style={{ textAlign: 'center' }}>
+                        Chung mẫu T1: đất 133–148 m² · sàn 256,07 m² · xây dựng 88,89 m² ·
+                        mật độ 59,74%–66,83%
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <b>Công năng</b>
+                      </td>
+                      <td colSpan={2} style={{ textAlign: 'center' }}>
+                        3 tầng · 4 phòng ngủ · 4 WC · gara ô tô trong nhà
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <b>Giá &amp; trạng thái</b>
+                      </td>
+                      <td colSpan={2} style={{ textAlign: 'center' }}>
+                        Chưa tới 4 tỷ/căn · Đang nhận booking GĐ1 · Kiểm tra căn còn trống
+                        qua hotline {SITE.hotline}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
         ) : (
           <>
             <div className="lot-grid" id="lotGrid">

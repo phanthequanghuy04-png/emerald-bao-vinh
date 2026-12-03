@@ -10,9 +10,11 @@ import { SITE } from '../data/content'
  * - Vốn tự có = giá căn − số tiền vay; tiết kiệm CK 2% = giá căn × 2%.
  * - Trả mỗi tháng = công thức niên kim (trả đều): m = L·r/(1−(1+r)^−n),
  *   với r = lãi suất/12, n = kỳ hạn × 12; hiển thị "… đ / tháng" như demo.
- * - Ô nhập giá căn ĐỂ TRỐNG, khách tự nhập, KHÔNG đặt sẵn giá mẫu
- *   (Huy chốt 12:40 2026-12-03). Chưa nhập giá thì khung kết quả hiện
- *   "—" kèm dòng chờ nhập rõ ràng, không giống bị hỏng.
+ * - Ô nhập giá căn ĐIỀN SẴN giá mẫu 3.900.000.000 ("chưa tới 4 tỷ",
+ *   giá mẫu của demo, người dùng sửa được) để máy tính tính ngay và hiện
+ *   đủ 4 kết quả khi mở trang (Huy đổi ý 2026-12-03, thay quyết định cũ
+ *   12:40 "không đặt sẵn giá mẫu"). Chỉ khi người dùng xóa trắng ô giá
+ *   thì khung kết quả mới hiện "—" kèm dòng chờ nhập.
  */
 
 /** Số tiền ≥ 1 tỷ hiển thị đúng 2 chữ số thập phân, vd 2,80 tỷ. */
@@ -27,7 +29,9 @@ function formatTy(n: number): string {
 }
 
 export default function LoanCalculator() {
-  const [priceInput, setPriceInput] = useState('')
+  // Giá mẫu điền sẵn 3.900.000.000 ("chưa tới 4 tỷ") — máy tính chạy ngay
+  // khi mở trang; người dùng sửa/xóa được như ô nhập thường.
+  const [priceInput, setPriceInput] = useState('3.900.000.000')
   const [rate, setRate] = useState(8.5)
   const [years, setYears] = useState(20)
   const [ratio, setRatio] = useState(70)
@@ -70,7 +74,7 @@ export default function LoanCalculator() {
             value={priceInput}
             onChange={(e) => setPriceInput(e.target.value)}
             placeholder="VD: 3.900.000.000"
-            aria-label="Giá căn (VNĐ) — bạn tự nhập, chưa có giá mẫu"
+            aria-label="Giá căn (VNĐ) — giá mẫu 3.900.000.000 đã điền sẵn, bạn sửa được"
           />
           <label>
             Tỷ lệ vay <output>{ratio}%</output>
@@ -116,8 +120,8 @@ export default function LoanCalculator() {
           </b>
           {calc ? null : (
             <p style={{ fontSize: 13, color: '#CFF5EC', margin: '10px 0 0' }}>
-              Nhập giá căn ở ô bên trái để xem kết quả — chưa có giá mẫu, bạn tự
-              nhập giá.
+              Ô giá đang trống — nhập giá căn ở ô bên trái để xem kết quả
+              (giá mẫu 3.900.000.000, bạn sửa được).
             </p>
           )}
           <div

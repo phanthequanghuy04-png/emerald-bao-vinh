@@ -106,14 +106,14 @@ export const EXPLORE_CARDS: ExploreCard[] = [
     titleVi: 'Quỹ căn',
     titleEn: 'Available lots',
     descVi: 'LK05 / LK13 · lọc, so sánh, giữ chỗ 50 triệu',
-    image: 'images/model-street-logo.webp',
+    image: 'images/render-3d.webp',
   },
   {
     to: '/chinh-sach',
     titleVi: 'Chính sách + Vay',
     titleEn: 'Policy & loan',
     descVi: 'Booking 50 triệu · CK 2% · vay MB 70%',
-    image: 'images/render-night-pool.webp',
+    image: 'images/model-books-coffee.webp',
   },
   {
     to: '/nha-mau-t1',
@@ -134,7 +134,7 @@ export const EXPLORE_CARDS: ExploreCard[] = [
     titleVi: 'Phối cảnh 3D',
     titleEn: '3D renders',
     descVi: 'Mô hình sa bàn & phối cảnh khi hoàn thiện',
-    image: 'images/render-3d.webp',
+    image: 'images/render-riverside.webp',
   },
   {
     to: '/phap-ly-tien-do',
@@ -148,7 +148,7 @@ export const EXPLORE_CARDS: ExploreCard[] = [
     titleVi: 'Kiến thức & Liên hệ',
     titleEn: 'Guides & contact',
     descVi: 'Kinh nghiệm mua đất · đăng ký tư vấn Em Hà',
-    image: 'images/model-maison-blanche.webp',
+    image: 'images/model-overview.webp',
   },
 ]
 
@@ -248,7 +248,7 @@ export const GALLERY_3D: GalleryItem[] = [
   { src: 'images/render-night-pool.webp', title: 'Phối cảnh buổi tối', desc: 'Nhà phố & hồ bơi — hình minh họa.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D buổi tối dãy nhà phố và hồ bơi Emerald Bao Vinh' },
   { src: 'images/render-3d.webp', title: 'Phối cảnh từ trên cao', desc: 'Sân bóng & hồ bơi — hình minh họa.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D từ trên cao dãy nhà, sân bóng và hồ bơi Emerald Bao Vinh' },
   { src: 'images/render-riverside.webp', title: 'Phối cảnh toàn khu ven sông', desc: 'Shophouse, công viên, mặt nước.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D toàn khu ven sông, dãy shophouse và sân bóng Emerald Bao Vinh' },
-  { src: 'images/render-overview.webp', title: 'Phối cảnh đường nội khu', desc: 'Nhà phố 3 tầng lúc hoàng hôn.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D đường nội khu, dãy nhà phố 3 tầng lúc hoàng hôn Emerald Bao Vinh' },
+  { src: 'images/render-street-sunset.webp', title: 'Phối cảnh đường nội khu lúc hoàng hôn', desc: 'Nhà phố 3 tầng lúc hoàng hôn.', kind: 'render', alt: 'Hình minh họa — Phối cảnh 3D đường nội khu lúc hoàng hôn, dãy nhà phố 3 tầng Emerald Bao Vinh' },
 ]
 
 export const FLYCAM = [

@@ -82,8 +82,13 @@ h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
 h2{font-size:clamp(27px,4vw,39px);font-weight:700;letter-spacing:-.01em}
 p{text-wrap:pretty}
 ::selection{background:rgba(20,184,166,.32)}
-/* UI/UX Pro Max §1 Accessibility — visible focus for keyboard users */
-:focus-visible{outline:3px solid var(--color-ring);outline-offset:3px;border-radius:8px}
+/* UI/UX Pro Max §1 Accessibility — visible focus for keyboard users.
+   LƯU Ý (sửa 2026-12-03, vụ #toTop): KHÔNG đặt border-radius ở đây nữa.
+   Bản cũ `border-radius:8px` ép MỌI phần tử đang focus thành bo 8px — nút
+   tròn #toTop (border-radius:50%) bị ép thành khung vuông khi focus (bấm/
+   chạm/tab). Outline ở trình duyệt hiện đại tự chạy theo border-radius
+   riêng của từng phần tử nên bỏ dòng này không mất chỉ báo focus. */
+:focus-visible{outline:3px solid var(--color-ring);outline-offset:3px}
 a,button,.tab,[data-zoom]{cursor:pointer}
 .skip-link{position:fixed;top:12px;left:16px;z-index:200;background:var(--color-primary);color:#fff !important;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:999px;transform:translateY(-76px);transition:transform var(--dur) var(--ease);box-shadow:0 12px 28px rgba(19,78,74,.35)}
 .skip-link:focus{transform:translateY(0)}
@@ -809,12 +814,21 @@ details[open ] summary::after{transform:translateY(-50%) rotate(45deg)}
 /* ===== TỐI ƯU HIỆU NĂNG — giữ nguyên 100% hiệu ứng, chỉ đổi cách trình duyệt thực hiện =====
    1) Mọi animation/transition chỉ chạy trên transform & opacity (compositor, không layout/paint lại).
    2) Animation của phần tử ngoài màn hình được JS tạm dừng qua class .anim-off (IntersectionObserver).
-   3) Cô lập vùng vẽ lại: contain cho thẻ, content-visibility cho section ngoài khung hình. */
+   3) Cô lập vùng vẽ lại: contain cho thẻ.
+   ĐÃ BỎ content-visibility:auto cho section (sửa 2026-12-03, phần C — quét
+   vùng trống): quy tắc cũ `.page section:not(.hero){content-visibility:auto;
+   contain-intrinsic-size:auto 640px}` khiến section ngoài khung hình bị
+   trình duyệt "bỏ qua" (skipped): IntersectionObserver của hiệu ứng reveal
+   không bắn cho phần tử trong section bị bỏ qua, section cao hơn 640px bị
+   ước lượng sai chiều cao gây nhảy layout, và khi cuộn nhanh/chụp màn hình
+   section hiện thành vùng nền gradient trống trơn. Bỏ hẳn để mọi section
+   luôn render thật; chi phí hiệu năng không đáng kể với số section ít của
+   web này. */
 .anim-off,.anim-off *{animation-play-state:paused !important}
 .ticker-track{will-change:transform}
 .pay-card,.lot-card,.stat,.fly-card,.gal-card,.legal-list li{contain:layout paint}
 .value-card,.loc-card,.step,.amen div{contain:layout style} /* 4 thẻ này giữ layout+style thay vì paint: paint containment sẽ cắt mất bóng hover ::after vẽ sẵn tràn ra ngoài mép thẻ */
-.page section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 640px}
+.page section:not(.hero){content-visibility:visible}
 /* Mobile: thay backdrop-filter diện tích lớn (rất nặng trên máy yếu) bằng ảnh nền mờ VẼ SẴN ../images/bg-blur.webp
    phủ thêm lớp màu kính tương ứng — hình thức kính mờ giữ nguyên, chi phí GPU gần như bằng 0 */
 @media(max-width:640px){
@@ -1085,6 +1099,19 @@ footer p{line-height:1.5}
 @media(max-width:640px){.gmap-fallback .fb-actions .btn{width:100%}}
 html[data-theme="dark"] .gmap-fallback{background:linear-gradient(rgba(153,246,228,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(153,246,228,.06) 1px,transparent 1px),linear-gradient(160deg,#0A3830,#04211D);background-size:44px 44px,44px 44px,100% 100%}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .gmap-fallback{background:linear-gradient(rgba(153,246,228,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(153,246,228,.06) 1px,transparent 1px),linear-gradient(160deg,#0A3830,#04211D);background-size:44px 44px,44px 44px,100% 100%}}
+/* Khung chờ bản đồ (phần C): khi iframe Google chưa onLoad, khung .gmap-frame
+   trước đây chỉ là nền xanh nhạt trống (iframe opacity:0) tới 6s. Hiện khối
+   chờ có ghim + địa chỉ + tọa độ để khung không bao giờ trống. */
+.gmap-loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:9px;text-align:center;padding:28px 20px;color:var(--ink);background:linear-gradient(160deg,#EDF7F1,#DFF2EC 55%,#E8F2F9)}
+.gmap-loading h4{margin:2px 0 0;font-size:19px}
+.gmap-loading p{margin:0;color:var(--muted);font-size:14.5px}
+.gmap-loading .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(15,118,110,.25);border-top-color:#0F766E;animation:spin .8s linear infinite;margin:0 auto} /* @keyframes spin đã có ở trên */
+html[data-theme="dark"] .gmap-loading{background:linear-gradient(160deg,#0A3830,#04211D)}
+/* Khung dự phòng khi ảnh lỗi (phần C): dùng chung cho ảnh bản đồ, mặt bằng,
+   flycam — giữ đúng khung hình (aspect-ratio của ảnh gốc) + tiêu đề để thẻ
+   không bao giờ thành ô trống khi file ảnh 404/lỗi mạng. */
+.img-fallback{display:grid;place-items:center;align-content:center;gap:6px;text-align:center;min-height:180px;padding:20px;border-radius:24px;background:rgba(20,184,166,.1);border:1px dashed rgba(15,118,110,.45);color:var(--muted);font-size:14.5px;font-weight:600}
+.img-fallback b{color:var(--ink);font-size:15.5px}
 /* Avatar Profile trên nút header sau đăng nhập */
 .avatar-dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.55);font-weight:900;font-size:13px;line-height:1;flex-shrink:0}
 /* ===== Lucian 408 · Account menu — avatar header mo menu tai khoan — NEN DAC hoan toan, khong kinh trong suot ===== */
@@ -2508,22 +2535,55 @@ header.site-head .mobile-nav {
 }
 
 /* ==========================================================================
-   NÚT VỀ ĐẦU TRANG #toTop — SỬA KHUNG VUÔNG (2026-12-03)
-   Nguyên nhân: quy tắc toàn cục dòng 86
-   `:focus-visible{outline:3px solid var(--color-ring:#0F766E);
-   outline-offset:3px;border-radius:8px}` áp cho cả nút tròn #toTop — khi nút
-   nhận focus (bấm/chạm/tab), khung outline hiện thành hình vuông bo 8px,
-   viền xanh đậm #0F766E bao quanh nút tròn; cạnh thẳng của khung vuông nằm
-   sát cung tròn tiến trình nên trông như cung bị lệch/cắt ở mép. Demo cũng
-   có quy tắc toàn cục này (chỉ lộ khi nút được focus, ảnh demo chụp lúc nút
-   chưa focus nên không thấy). Vòng ring tự nó đã đúng tâm ở mọi cỡ (SVG
-   inset:3px, circle r=20, chu vi 125.6) nên không sửa hình học ring.
-   Sửa: ghi đè riêng cho #toTop — outline TRÒN theo đúng hình nút
-   (border-radius:50%), giữ chỉ báo focus cho bàn phím. Hành vi không đổi:
-   nút chỉ hiện khi scrollY > 600, ring phản ánh tiến độ cuộn (JS App.tsx).
+   NÚT VỀ ĐẦU TRANG #toTop — SỬA KHUNG VUÔNG, LẦN 2 (2026-12-03)
+   Kết luận cũ (chỉ do outline khi focus, sửa bằng
+   `#toTop:focus-visible{border-radius:50%}`) là SAI / chưa đủ: kiểm chứng
+   trực quan trên web live sau commit fe7a931 vẫn thấy khung vuông mỏng bao
+   quanh nút tròn cả lúc nút không hover.
+   Nguyên nhân gốc thực sự — 2 lớp, đều nằm trong file này:
+   (1) Quy tắc toàn cục dòng 86 (bản cũ)
+       `:focus-visible{outline:3px solid var(--color-ring);
+       outline-offset:3px;border-radius:8px}` ÉP border-radius:8px lên MỌI
+       phần tử đang focus — nút tròn #toTop (border-radius:50%) bị ép thành
+       khung vuông bo 8px mỗi khi giữ focus. Nút giữ focus sau khi bấm/chạm
+       hoặc Tab tới, trông "đang nghỉ" (không hover) nhưng vẫn mang outline
+       vuông 3px #0F766E + offset 3px — đúng hình "khung vuông mỏng bao quanh
+       nút tròn". Bản sửa lần 1 chỉ ghi đè border-radius:50% trong
+       `#toTop:focus-visible` mà vẫn giữ outline: nếu bản live chưa chứa
+       khối ghi đè đó, hoặc trình duyệt áp outline trước khi tính radius,
+       khung vuông vẫn hiện. (2) Không có gì khác bảo đảm nút không bao giờ
+       vẽ outline: nút là <button> nên mọi quy tắc outline toàn cục đều áp
+       được lên nó.
+   Sửa triệt để (không dựa vào outline nữa):
+   - #toTop KHÔNG BAO GIỜ dùng outline, ở mọi trạng thái (nghỉ/hover/focus/
+     focus-visible/active): `outline:none` + ép `border-radius:50%` ở mọi
+     trạng thái, đặt ở cuối file để thắng mọi quy tắc toàn cục.
+   - Chỉ báo focus cho bàn phím chuyển sang VÒNG TRÒN box-shadow 2 lớp
+     (viền trắng + viền xanh lá) trên :focus-visible — box-shadow luôn chạy
+     theo border-radius nên không bao giờ thành vuông; giữ thêm tooltip
+     "Về đầu trang" ([data-tip]) khi focus. Vòng tiến trình (SVG .ring) và
+     hành vi (chỉ hiện khi scrollY > 600) giữ nguyên.
+   - Sửa luôn gốc toàn cục: dòng 86 đã bỏ `border-radius:8px` (xem trên),
+     outline nay chạy theo radius riêng của từng phần tử (nút tròn khác như
+     .theme-btn/.menu-btn cũng hết bị vuông khi focus).
    ========================================================================== */
-#toTop:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
+#toTop,
+#toTop:hover,
+#toTop:focus,
+#toTop:focus-visible,
+#toTop:active {
   border-radius: 50%;
+  outline: none;
+}
+#toTop:focus-visible {
+  /* Vòng focus TRÒN: viền trắng + viền xanh lá, theo đúng hình nút. */
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.95),
+    0 0 0 5px var(--green),
+    var(--glass-shadow);
+}
+#toTop .ring {
+  border: 0;
+  outline: none;
+  background: transparent;
 }

@@ -48,6 +48,14 @@ export default function VisitBookingForm() {
   const [customNeed, setCustomNeed] = useState('')
   const [lot, setLot] = useState<string>(initialLot)
   const [date, setDate] = useState('')
+  // Ngày hôm nay theo giờ Việt Nam, định dạng YYYY-MM-DD cho input date —
+  // chặn chọn ngày quá khứ ở phía client (backend vốn đã chặn).
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
   const [time, setTime] = useState('')
   const [msg, setMsg] = useState('')
   const [extras, setExtras] = useState<string[]>([])
@@ -255,6 +263,7 @@ export default function VisitBookingForm() {
               <input
                 type="date"
                 value={date}
+                min={today}
                 onChange={(e) => setDate(e.target.value)}
               />
             </label>

@@ -100,6 +100,10 @@ export default function Header() {
           <img
             src={img(theme === 'dark' ? 'logo-dark.png' : 'logo-light.png')}
             alt="Logo Emerald Bao Vinh"
+            onError={(e) => {
+              // Logo lỗi (404): ẩn ảnh vỡ, header vẫn còn menu/nút.
+              e.currentTarget.style.display = 'none'
+            }}
           />
         </Link>
 

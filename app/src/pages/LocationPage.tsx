@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import Lightbox from '../components/Lightbox'
 import PageTop from '../components/PageTop'
 import GoogleMap from '../components/GoogleMap'
-import { DESTINATIONS } from '../data/content'
+import { DESTINATIONS, MAPS_PIN_URL } from '../data/content'
 import { img } from '../lib/assets'
 
 type Group = 'all' | 'under5' | '6to10' | '11to15' | 'other'
@@ -30,6 +30,7 @@ export default function LocationPage() {
   const [q, setQ] = useState('')
   const [suggestOpen, setSuggestOpen] = useState(false)
   const [lightbox, setLightbox] = useState(false)
+  const [mapImgBroken, setMapImgBroken] = useState(false)
 
   const filtered = useMemo(() => {
     const norm = (s: string) =>
@@ -60,7 +61,9 @@ export default function LocationPage() {
   }, [q])
 
   const groups: Exclude<Group, 'all'>[] = ['under5', '6to10', '11to15', 'other']
-  const showEmpty = q.trim().length > 0 && filtered.length === 0
+  // Hộp trống hiện với MỌI trường hợp lọc ra 0 điểm đến (không chỉ khi gõ
+  // từ khóa): tránh lưới trắng trơn khi bộ lọc/dữ liệu không khớp gì.
+  const showEmpty = filtered.length === 0
 
   return (
     <main id="main" className="page">
@@ -130,21 +133,39 @@ export default function LocationPage() {
 
       <section className="section">
         <div className="map-wrap reveal-scale">
-          <img
-            loading="lazy"
-            decoding="async"
-            className="map-img"
-            src={img('map-overview.webp')}
-            alt={MAP_ALT}
-            data-zoom
-            tabIndex={0}
-            role="button"
-            aria-label="Phóng to bản đồ vị trí"
-            onClick={() => setLightbox(true)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') setLightbox(true)
-            }}
-          />
+          {mapImgBroken ? (
+            <div className="img-fallback" role="status">
+              <b>Bản đồ liên kết vùng</b>
+              <span>
+                Ảnh bản đồ chưa tải được — xem vị trí ghim trên Google Maps.
+              </span>
+              <a
+                className="btn btn-maps"
+                href={MAPS_PIN_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                🗺️ Mở ghim lô đất trên Google Maps ↗
+              </a>
+            </div>
+          ) : (
+            <img
+              loading="lazy"
+              decoding="async"
+              className="map-img"
+              src={img('map-overview.webp')}
+              alt={MAP_ALT}
+              data-zoom
+              tabIndex={0}
+              role="button"
+              aria-label="Phóng to bản đồ vị trí"
+              onClick={() => setLightbox(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') setLightbox(true)
+              }}
+              onError={() => setMapImgBroken(true)}
+            />
+          )}
         </div>
         <figcaption style={{ textAlign: 'left' }}>
           Bản đồ liên kết vùng — thời gian di chuyển tham khảo.

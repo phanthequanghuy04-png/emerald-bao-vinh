@@ -23,6 +23,7 @@ const FP_ALT =
 
 export default function HouseT1Page() {
   const [lightbox, setLightbox] = useState(false)
+  const [fpBroken, setFpBroken] = useState(false)
   return (
     <main id="main" className="page">
       <PageTop
@@ -53,21 +54,32 @@ export default function HouseT1Page() {
         </div>
         <figure className="reveal-scale" style={{ marginTop: 20 }}>
           <div className="fp-wrap">
-            <img
-              loading="lazy"
-              decoding="async"
-              className="fp-img"
-              src={img('floorplan-t1.webp')}
-              alt={FP_ALT}
-              data-zoom
-              tabIndex={0}
-              role="button"
-              aria-label="Phóng to mặt bằng căn T1"
-              onClick={() => setLightbox(true)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') setLightbox(true)
-              }}
-            />
+            {fpBroken ? (
+              <div className="img-fallback" role="status">
+                <b>Mặt bằng căn T1 (7m × 19m)</b>
+                <span>
+                  Ảnh mặt bằng chưa tải được — gọi <b>0935 059 036</b> (Em Hà)
+                  để nhận mặt bằng tầng 1 · 2 · 3 · mái, hoặc tải lại trang.
+                </span>
+              </div>
+            ) : (
+              <img
+                loading="lazy"
+                decoding="async"
+                className="fp-img"
+                src={img('floorplan-t1.webp')}
+                alt={FP_ALT}
+                data-zoom
+                tabIndex={0}
+                role="button"
+                aria-label="Phóng to mặt bằng căn T1"
+                onClick={() => setLightbox(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') setLightbox(true)
+                }}
+                onError={() => setFpBroken(true)}
+              />
+            )}
           </div>
           <figcaption>
             Mặt bằng tầng 1 · tầng 2 · tầng 3 · mặt bằng mái — căn T1 (7m × 19m). Bấm

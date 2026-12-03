@@ -53,11 +53,29 @@ function ScrollToTop() {
  *   .in cho .reveal/.reveal-scale; quét bù (sweep) lúc 60/500/1300ms.
  * - Observer rootMargin 80px gắn .anim-off cho hiệu ứng lặp ngoài khung hình.
  * Chạy lại mỗi lần đổi route vì trang mới mount nội dung mới.
+ *
+ * CỨNG HÓA 2026-12-03 (phần C — quét vùng trống): bản cũ chỉ quét danh sách
+ * .reveal lúc đổi route + MutationObserver chỉ bắt node mới thêm vào rồi
+ * phó mặc cho IntersectionObserver. Nếu IO không bắn cho một phần tử muộn
+ * (VD: thẻ lô + bảng so sánh ở Quỹ căn render sau khi API về; section bị
+ * content-visibility bỏ qua; đổi route đúng lúc dữ liệu đang tải), phần tử
+ * đó ở mãi opacity:0 — trang hiện vùng nền gradient trống lớn. Nay:
+ * - sweepAll() quét TOÀN BỘ `.reveal:not(.in)` trong document (không chỉ
+ *   danh sách lúc đầu), gắn .in ngay cho phần tử đã trong/gần khung hình;
+ * - sweepAll() chạy định kỳ 1,5s + khi cuộn/resize + khi node mới thêm vào,
+ *   nên mọi cơ chế render muộn (thêm node, đổi class, đổi điều kiện hiển
+ *   thị) đều được bắt; phần tử dưới khung hình vẫn giữ nguyên animation
+ *   khi cuộn tới (chỉ gắn .in khi đã trong/gần khung hình, biên +240px).
  */
 function PageEffects() {
   const { pathname } = useLocation()
   useEffect(() => {
     const reduced = prefersReduced()
+    const inView = (el: Element): boolean => {
+      const r = el.getBoundingClientRect()
+      if (!r.width && !r.height) return false
+      return r.bottom > -240 && r.top < window.innerHeight + 240
+    }
     const revealEls = Array.from(
       document.querySelectorAll('.reveal, .reveal-scale'),
     )
@@ -78,6 +96,20 @@ function PageEffects() {
     } else {
       revealEls.forEach((el) => el.classList.add('in'))
     }
+    // Quét toàn bộ .reveal chưa .in (kể cả render muộn): phần tử đã trong/
+    // gần khung hình thì gắn .in ngay, còn lại gắn vào observer.
+    const sweepAll = () => {
+      document
+        .querySelectorAll('.reveal:not(.in), .reveal-scale:not(.in)')
+        .forEach((el) => {
+          if (reduced || inView(el)) {
+            el.classList.add('in')
+            io?.unobserve(el)
+          } else if (io) {
+            io.observe(el)
+          }
+        })
+    }
     const sweep = () => {
       revealEls.forEach((el) => {
         if (el.classList.contains('in')) return
@@ -90,6 +122,21 @@ function PageEffects() {
     const t1 = window.setTimeout(sweep, 60)
     const t2 = window.setTimeout(sweep, 500)
     const t3 = window.setTimeout(sweep, 1300)
+    // Lưới an toàn định kỳ + khi cuộn/resize: bắt mọi .reveal mà IO bỏ lỡ.
+    const t4 = window.setTimeout(sweepAll, 1500)
+    const sweepTimer = window.setInterval(sweepAll, 1500)
+    let raf = 0
+    let scrollDirty = false
+    const onScrollResize = () => {
+      if (scrollDirty) return
+      scrollDirty = true
+      raf = requestAnimationFrame(() => {
+        scrollDirty = false
+        sweepAll()
+      })
+    }
+    window.addEventListener('scroll', onScrollResize, { passive: true })
+    window.addEventListener('resize', onScrollResize)
 
     let pio: IntersectionObserver | null = null
     if ('IntersectionObserver' in window && !reduced) {
@@ -126,11 +173,19 @@ function PageEffects() {
           els.forEach((el) => {
             if (seenReveal.has(el)) return
             seenReveal.add(el)
+            // Phần tử muộn đã nằm trong khung hình thì hiện ngay, khỏi chờ IO.
+            if (reduced || inView(el)) {
+              el.classList.add('in')
+              return
+            }
             if (io) io.observe(el)
             else el.classList.add('in')
           })
         })
       })
+      // Đổi class/điều kiện hiển thị không thêm node (VD: lọc, đổi tab) cũng
+      // có thể làm .reveal xuất hiện — quét bù sau mỗi đợt mutation.
+      sweepAll()
     })
     mo.observe(document.body, { childList: true, subtree: true })
     return () => {
@@ -140,6 +195,11 @@ function PageEffects() {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
       window.clearTimeout(t3)
+      window.clearTimeout(t4)
+      window.clearInterval(sweepTimer)
+      window.cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScrollResize)
+      window.removeEventListener('resize', onScrollResize)
     }
   }, [pathname])
   return null
@@ -352,7 +412,14 @@ function ProfileAdminRoute() {
       </div>
     )
   }
-  if (!loaded) return <p className="muted">Đang tải…</p>
+  if (!loaded)
+    return (
+      <div className="form-card glass" role="status" aria-live="polite">
+        <p className="card-line" style={{ margin: 0 }}>
+          Đang tải dữ liệu quản trị…
+        </p>
+      </div>
+    )
   return <AdminIntroCard accounts={accounts} visits={visits} />
 }
 

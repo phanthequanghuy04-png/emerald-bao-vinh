@@ -87,6 +87,14 @@ export default function AdminPage() {
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
   const [editVisit, setEditVisit] = useState<SiteVisit | null>(null)
   const [editDate, setEditDate] = useState('')
+  // Ngày hôm nay theo giờ Việt Nam (YYYY-MM-DD) — ô đổi ngày hẹn gặp
+  // không cho chọn ngày quá khứ (backend vốn đã chặn).
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
   const [editTime, setEditTime] = useState('')
   const [editStatus, setEditStatus] = useState<VisitStatus>('pending')
   const [editNote, setEditNote] = useState('')
@@ -521,6 +529,7 @@ export default function AdminPage() {
                         <input
                           type="date"
                           value={editDate}
+                          min={today}
                           onChange={(e) => setEditDate(e.target.value)}
                         />
                       </label>

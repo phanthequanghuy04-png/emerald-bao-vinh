@@ -96,7 +96,17 @@ export default function ExploreNav({ current }: { current?: string }) {
                 }}
               >
                 <span className="exc-media" aria-hidden="true">
-                  <img src={img(card.image)} alt="" loading="lazy" decoding="async" />
+                  <img
+                    src={img(card.image)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      // Ảnh thu nhỏ lỗi (404/mạng): ẩn ảnh vỡ, khung
+                      // .exc-media giữ nền tint + tỉ lệ để thẻ không trống.
+                      e.currentTarget.style.display = 'none'
+                    }}
+                  />
                 </span>
                 <b>{t(TITLE_KEYS[card.to] ?? 'expLoc')}</b>
                 <span>{lang === 'vi' ? card.descVi : t(DESC_EN_KEYS[card.to] ?? 'expDescLoc')}</span>

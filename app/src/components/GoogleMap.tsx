@@ -34,6 +34,24 @@ export default function GoogleMap() {
         </span>
       </div>
       <div className="gmap-frame">
+        {!loaded && !blocked ? (
+          <div className="gmap-loading" role="status" aria-live="polite">
+            <div className="loc-pin" aria-hidden="true">
+              <svg className="ic" viewBox="0 0 24 24">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <div className="spin" aria-hidden="true" />
+            <h4>Đang tải bản đồ Google Maps…</h4>
+            <p>
+              Ghim đúng lô đất tại {SITE.street} · {SITE.ward} — tọa độ{' '}
+              <b>
+                {SITE.lat}, {SITE.lng}
+              </b>
+            </p>
+          </div>
+        ) : null}
         {blocked ? (
           <div className="gmap-fallback" id="gmapFallback">
             <div className="loc-pin" aria-hidden="true">

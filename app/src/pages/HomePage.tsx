@@ -397,13 +397,13 @@ export default function HomePage() {
               className="prod-img"
               loading="lazy"
               decoding="async"
-              width="1920"
-              height="1280"
-              src={img('render-overview.webp')}
-              alt="Phối cảnh tổng thể dự án Emerald Bao Vinh nhìn từ trên cao với công viên và clubhouse ở trung tâm"
+              width="2048"
+              height="1320"
+              src={img('render-riverside.webp')}
+              alt="Phối cảnh toàn khu ven sông — shophouse, công viên, sân bóng & mặt nước"
             />
             <figcaption>
-              Phối cảnh tổng thể dự án — công viên, clubhouse &amp; hồ bơi ở lõi trung tâm
+              Phối cảnh toàn khu ven sông — shophouse, công viên, sân bóng &amp; mặt nước
             </figcaption>
           </figure>
         </div>
