@@ -74,7 +74,7 @@ const DICT: Dict = {
   vrZoomOut: { vi: 'Thu nhỏ', en: 'Zoom out' },
   vrAmenitiesNote: { vi: 'Bấm vào từng tiện ích để xem ảnh minh họa.', en: 'Tap an amenity to see its photo.' },
   vrOpenImage: { vi: 'Mở ảnh lớn', en: 'Open full image' },
-  vrHint: { vi: 'Kéo để xoay 360° · Cuộn để phóng to · Chạm 2 lần để xem toàn màn hình', en: 'Drag to rotate 360° · Scroll to zoom · Double-tap for fullscreen' },
+  vrHint: { vi: 'Kéo để xoay 360° · Cuộn để phóng to · Di chuột / chạm vào chấm để xem tên địa điểm', en: 'Drag to rotate 360° · Scroll to zoom · Hover or tap a dot to see the place name' },
   vrGoTo: { vi: 'Xem tour VR360 →', en: 'View the VR360 tour →' },
   vrTeaser: { vi: 'Xem toàn khu 360° như đang đứng tại dự án — xoay, phóng to và nhảy thẳng tới từng điểm.', en: 'See the whole area in 360° as if you were standing there — rotate, zoom and jump straight to each spot.' },
   vrCtaTitle: { vi: 'Xem tour xong, muốn xem đất thật?', en: 'Liked the tour? Come see the land in person.' },

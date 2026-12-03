@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { img } from '../lib/assets'
+import { img, vrFile } from '../lib/assets'
+
+/** Đường dẫn ảnh: ảnh vr/... dùng vrFile, link ngoài giữ nguyên, còn lại dùng img(). */
+function resolveSrc(src: string): string {
+  if (src.startsWith('vr/')) return vrFile(src)
+  if (/^(https?:)?\/\//.test(src) || src.startsWith('data:')) return src
+  return img(src)
+}
 
 /**
  * Xem ảnh phóng to theo demo: thanh trên cùng (tiêu đề = alt cắt 60 ký tự +
@@ -126,7 +133,7 @@ export default function Lightbox({
         ) : (
           <img
             id="lbImg"
-            src={img(item.src)}
+            src={resolveSrc(item.src)}
             alt={item.alt ?? item.title}
             style={{ width: `${zoom}%` }}
             onError={() => setImgBroken(true)}

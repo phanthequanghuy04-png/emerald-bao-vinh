@@ -69,7 +69,10 @@ export interface VrScene {
   hotspots: VrHotspot[]
 }
 
-/** Mẫu skin gốc theo tên địa điểm — xem ghi chú ở đầu file. */
+/** Mẫu skin gốc theo tên địa điểm — xem ghi chú ở đầu file.
+ * LƯU Ý (thiết kế mới 2026-12-03, Huy chốt làm đẹp hơn gốc): độ dài line
+ * theo mẫu (base 170 / v1 125 / v2 230px) KHÔNG còn dùng — line mới thống
+ * nhất 84px mảnh, nhãn thủy tinh; vrTemplate chỉ giữ lại để tham khảo. */
 export const VR_TEMPLATE_BY_TITLE: Record<string, 'v1' | 'v2'> = {
   'Sông Hương': 'v2',
   'UBND Thành phố Huế': 'v2',
@@ -89,6 +92,97 @@ export const VR_TEMPLATE_BY_TITLE: Record<string, 'v1' | 'v2'> = {
 export function vrTemplate(title: string): 'base' | 'v1' | 'v2' {
   return VR_TEMPLATE_BY_TITLE[title.trim()] ?? 'base'
 }
+
+/**
+ * Góc nhìn (FOV) — TÍNH ĐỘNG theo khổ màn hình, KHÔNG hard-code một hfov.
+ * Pano2VR lưu fov DỌC (vFov), Pannellum dùng fov NGANG (hfov):
+ * hfov = 2·atan(tan(vFov/2)·aspect), aspect = rộng/cao khung pano.
+ * Số fov GỐC chính xác CHƯA đo được từ file (không có trong pano.xml /
+ * config.js / skin.js) — vFov mặc định 68° giữ tương đương khung hình hiện
+ * tại (hfov 100 ở 16:9). Cần đo live trên tour gốc (player.getFov() từng
+ * node) rồi chỉnh đúng một dòng VR_DEFAULT_VFOV này.
+ * Kẹp Pannellum phải nới theo (báo cáo A4): vFov 90° ở 16:9 cho hfov 121,3°
+ * (vượt max 120 mặc định) → max 140; vFov ≤75° ở 9:16 cho hfov <50°
+ * (dưới min 50 mặc định; vFov 68° ở 9:16 chỉ còn hfov ≈41,5°) → min 30.
+ */
+export const VR_DEFAULT_VFOV = 68
+export const VR_MIN_HFOV = 30
+export const VR_MAX_HFOV = 140
+
+export function vrHfovForAspect(vfovDeg: number, aspect: number): number {
+  const v = (vfovDeg * Math.PI) / 180
+  return (2 * Math.atan(Math.tan(v / 2) * aspect) * 180) / Math.PI
+}
+
+/** Ảnh preview cho nút chuyển cảnh: ảnh pano của chính cảnh đích (file đã
+ * có trong repo, hiển thị object-fit:cover trong khung tròn). KHÔNG dùng
+ * file preview_nodeimage_a_node{9,10,11}.jpg của gốc (không có trong repo). */
+export const VR_SCENE_PREVIEW: Record<VrSceneId, string> = {
+  'toan-canh': 'vr/pano/toan-canh.webp',
+  'tien-ich': 'vr/pano/tien-ich.webp',
+  'mat-bang': 'vr/pano/mat-bang.webp',
+}
+
+export interface VrAmenityIcon {
+  hsId: string
+  /** Số hiện trong vòng tròn icon. */
+  num: string
+  pan: number
+  tilt: number
+  /** Cỡ vòng tròn theo gốc: 25 mặc định, 20, 36 cho 2 cụm tháp. */
+  size: number
+  title: string
+  /** Ảnh mở ở chế độ full khi bấm (đường dẫn vr/... như VR_INFOS). */
+  images: string[]
+}
+
+const INFO_IMG = 'vr/assets/info-image/'
+
+/**
+ * Lớp 31 icon customHotspots ở cảnh Tiện Ích (node9) — theo đúng
+ * window.SKIN_CONFIG.customHotspots của tour gốc (báo cáo điều tra A1).
+ * Tất cả nodeId node9, bấm mở ảnh ở chế độ full. 4 tiện ích KHÔNG có ảnh
+ * riêng (#25 Café Booth, #28 Vườn treo Nhiệt đới, #32 Vườn Nhài Tây,
+ * #38 Vườn Bằng Lăng) dùng anh-minh-hoa.webp — file tien-ich-25/28/32/38.webp
+ * KHÔNG tồn tại, đừng trỏ tới. #22+#25 chung 1 icon hiển số "25" mở
+ * anh-minh-hoa.webp; tien-ich-22.webp mồ côi (không icon nào trỏ tới) nên
+ * không có icon riêng. #40 có 2 icon (2 vị trí) cùng mở tien-ich-40.webp.
+ * Node10/node11 KHÔNG có customHotspot. Lớp polygon mặt bằng (53 đa giác
+ * LK05/LK06/LK07) CHƯA làm trong đợt này.
+ */
+export const VR_AMENITY_ICONS: VrAmenityIcon[] = [
+  { hsId: 'hs_7dfbmf', num: '1', pan: 53, tilt: -62, size: 25, title: '1. Bể bơi người lớn', images: [`${INFO_IMG}tien-ich-01.webp`] },
+  { hsId: 'hs_d4a93v', num: '2', pan: 57.8, tilt: -59.9, size: 25, title: '2. Bể bơi trẻ em', images: [`${INFO_IMG}tien-ich-02.webp`] },
+  { hsId: 'hs_h3eamv', num: '3–10', pan: 47.6, tilt: -60.2, size: 36, title: '3 - 10. Tháp Tây', images: [`${INFO_IMG}tien-ich-03.webp`, `${INFO_IMG}tien-ich-04.webp`, `${INFO_IMG}tien-ich-05.webp`, `${INFO_IMG}tien-ich-06.webp`, `${INFO_IMG}tien-ich-07.webp`, `${INFO_IMG}tien-ich-08.webp`, `${INFO_IMG}tien-ich-09.webp`, `${INFO_IMG}tien-ich-10.webp`] },
+  { hsId: 'hs_sxusmh', num: '11–18', pan: -39.1, tilt: -60.7, size: 36, title: '11 - 18. Tháp Đông', images: [`${INFO_IMG}tien-ich-11.webp`, `${INFO_IMG}tien-ich-12.webp`, `${INFO_IMG}tien-ich-13.webp`, `${INFO_IMG}tien-ich-14.webp`, `${INFO_IMG}tien-ich-15.webp`, `${INFO_IMG}tien-ich-16.webp`, `${INFO_IMG}tien-ich-17.webp`, `${INFO_IMG}tien-ich-18.webp`] },
+  { hsId: 'hs_cdlwir', num: '19', pan: -45.3, tilt: -62.6, size: 25, title: '19. Bãi đỗ xe Phố đi bộ', images: [`${INFO_IMG}tien-ich-19.webp`] },
+  { hsId: 'hs_8x3j45', num: '20', pan: -10.7, tilt: -76, size: 25, title: '20. Vườn thiền', images: [`${INFO_IMG}tien-ich-20.webp`] },
+  { hsId: 'hs_a35bro', num: '21', pan: -28.1, tilt: -76.9, size: 25, title: '21. Khu vui chơi trẻ em', images: [`${INFO_IMG}tien-ich-21.webp`] },
+  { hsId: 'hs_vo7g27', num: '25', pan: -57.2, tilt: -80.1, size: 25, title: '25. Café Booth', images: [`${INFO_IMG}anh-minh-hoa.webp`] },
+  { hsId: 'hs_dve8uc', num: '23', pan: -41.1, tilt: -78.3, size: 25, title: '23. Đường dạo Hương Giang', images: [`${INFO_IMG}tien-ich-23-v2.webp`] },
+  { hsId: 'hs_l8h0ut', num: '24', pan: -34.1, tilt: -82.3, size: 25, title: '24. Quảng trường', images: [`${INFO_IMG}tien-ich-24.webp`] },
+  { hsId: 'hs_qdinf7', num: '26', pan: -55.8, tilt: -83.9, size: 20, title: '26. Thác nước Ngọc Lục Bảo', images: [`${INFO_IMG}tien-ich-26.webp`] },
+  { hsId: 'hs_186udj', num: '27', pan: -62.5, tilt: -82.5, size: 20, title: '27. Biểu tượng dự án', images: [`${INFO_IMG}tien-ich-27.webp`] },
+  { hsId: 'hs_jbxui0', num: '28', pan: -71.4, tilt: -83.9, size: 20, title: '28. Vườn treo Nhiệt đới', images: [`${INFO_IMG}anh-minh-hoa.webp`] },
+  { hsId: 'hs_z90gu2', num: '29', pan: -80.1, tilt: -81.5, size: 20, title: '29. Cây ánh sáng', images: [`${INFO_IMG}tien-ich-29.webp`] },
+  { hsId: 'hs_5eqsqa', num: '30', pan: 54.4, tilt: -68.4, size: 25, title: '30. Sân bóng rổ', images: [`${INFO_IMG}tien-ich-30.webp`] },
+  { hsId: 'hs_km0gcy', num: '31', pan: 58.7, tilt: -71.1, size: 25, title: '31. Vườn thể thao', images: [`${INFO_IMG}tien-ich-31.webp`] },
+  { hsId: 'hs_br8zqc', num: '32', pan: -54, tilt: -62.8, size: 25, title: '32. Vườn Nhài Tây', images: [`${INFO_IMG}anh-minh-hoa.webp`] },
+  { hsId: 'hs_fs3qr2', num: '33', pan: -67.6, tilt: -63.2, size: 25, title: '33. Vườn Lộc Thủy', images: [`${INFO_IMG}tien-ich-33.webp`] },
+  { hsId: 'hs_74l4zs', num: '34', pan: -78.2, tilt: -66.2, size: 25, title: '34. Vườn Hoàng Lan', images: [`${INFO_IMG}tien-ich-34.webp`] },
+  { hsId: 'hs_3cshbm', num: '35', pan: -69.6, tilt: -54.9, size: 25, title: '35. Vườn Trúc', images: [`${INFO_IMG}tien-ich-35.webp`] },
+  { hsId: 'hs_q79o2g', num: '36', pan: -100.2, tilt: -63.2, size: 25, title: '36. Vườn Hoàng Yến', images: [`${INFO_IMG}tien-ich-36.webp`] },
+  { hsId: 'hs_ayeyh0', num: '37', pan: -98.1, tilt: -57.2, size: 25, title: '37. Vườn Anh Đào', images: [`${INFO_IMG}tien-ich-37.webp`] },
+  { hsId: 'hs_mdc8k0', num: '38', pan: -111.4, tilt: -64.6, size: 25, title: '38. Vườn Bằng Lăng', images: [`${INFO_IMG}anh-minh-hoa.webp`] },
+  { hsId: 'hs_3h7azy', num: '39', pan: -125.5, tilt: -69.7, size: 25, title: '39. Vườn Sơn Thủy', images: [`${INFO_IMG}tien-ich-39.webp`] },
+  { hsId: 'hs_v44siv', num: '40', pan: 30.1, tilt: -66.5, size: 25, title: '40. Tuyến phố đi bộ', images: [`${INFO_IMG}tien-ich-40.webp`] },
+  { hsId: 'hs_jz44e7', num: '40', pan: -22.7, tilt: -66.2, size: 25, title: '40. Tuyến phố đi bộ', images: [`${INFO_IMG}tien-ich-40.webp`] },
+  { hsId: 'hs_fr753z', num: '41', pan: 4.1, tilt: -65.9, size: 25, title: '41. Cổng Bắc', images: [`${INFO_IMG}tien-ich-41.webp`] },
+  { hsId: 'hs_ac1kj5', num: '42', pan: -168.91, tilt: -65.4, size: 25, title: '42. Cổng Nam', images: [`${INFO_IMG}tien-ich-42.webp`] },
+  { hsId: 'hs_o6nmpq', num: '43', pan: -85.7, tilt: -83.9, size: 20, title: '43. Bãi đỗ xe số 1', images: [`${INFO_IMG}tien-ich-43.webp`] },
+  { hsId: 'hs_rtdij8', num: '44', pan: -96.4, tilt: -58.7, size: 25, title: '44. Bãi đỗ xe số 2', images: [`${INFO_IMG}tien-ich-44-v2.webp`] },
+  { hsId: 'hs_lx1pol', num: '45', pan: -173.4, tilt: -67.7, size: 25, title: '45. Bãi đỗ xe số 3', images: [`${INFO_IMG}tien-ich-45.webp`] },
+]
 
 export const VR_SCENES: VrScene[] = [
   {
@@ -180,7 +274,13 @@ export const VR_SCENES: VrScene[] = [
     id: 'mat-bang',
     label: 'Mặt Bằng',
     panorama: 'vr/pano/mat-bang.webp',
-    yaw: 0,
+    // Góc mở đầu suy luận từ quan sát tour gốc (báo cáo điều tra A4):
+    // gốc mở Mặt Bằng đã thấy "Trường tiểu học" (yaw -159,87) và "Cầu số 1"
+    // (yaw -172,7) → yaw ≈ -166 (trung điểm), pitch ≈ -60. Đã kiểm chứng bằng
+    // phép chiếu 3D với hfov 100: 2 điểm có pxp 51,7 / 47,2 (trong khung) trên
+    // cả desktop và mobile. Dùng tạm cho tới khi đo được số thô từ tour gốc
+    // (player.getPan()/getTilt()/getFov() live) rồi chỉnh một dòng.
+    yaw: -166,
     pitch: -60,
     hotspots: [
       { id: 'Point02', title: 'Trường tiểu học Số 1 Hương Vinh', dist: '80', yaw: -159.87, pitch: -67.7 },

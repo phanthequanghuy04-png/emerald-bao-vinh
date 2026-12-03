@@ -236,6 +236,8 @@ function useScrollEffects() {
       const p = h > 0 ? Math.min(1, y / h) : 0
       if (prog && !timelineOK) prog.style.transform = `scaleX(${p})`
       if (ring) ring.style.strokeDashoffset = (125.6 * (1 - p)).toFixed(1)
+      // Trên /vr360 hai phần tử này không render (FloatingActions trả
+      // null) nên toggle dưới đây no-op nhờ ?. — không cần nhánh riêng.
       toTopEl?.classList.toggle('show', y > 600)
       // Nút nổi chỉ hiện khi hero đã cuộn khỏi màn hình: đáy hero đo thật
       // theo từng khổ màn hình (hero cao khác nhau ở mobile/desktop).
@@ -433,6 +435,77 @@ function ProfileAdminRoute() {
   return <AdminIntroCard accounts={accounts} visits={visits} />
 }
 
+/**
+ * Nút nổi gọi/Zalo (.float-call) + nút về đầu trang (#toTop).
+ * LỖI 1 (2026-12-03, ảnh 118876): trên /vr360, trong trình duyệt Zalo ở
+ * mobile, một nút nổi có ảnh đại diện + logo Zalo đè lên mép trái panorama
+ * và bị cắt nửa ngoài màn hình. Lưu ý chẩn đoán: nút trong ảnh KHÔNG khớp
+ * .float-call của web (nút này bám góc PHẢI dưới, chỉ có chữ "Zalo"/"☎",
+ * không có ảnh đại diện; trong code cũng không có widget/avatar Zalo nào,
+ * #chatFab chỉ còn CSS chết, không có phần tử nào render) — nhiều khả năng
+ * đó là nút nổi do chính trình duyệt Zalo chèn (nằm ngoài DOM của trang,
+ * web không điều khiển được). Dù vậy, ẩn hẳn nút nổi của web trên /vr360
+ * vẫn là cách an toàn nhất: trang này đã có khối CTA dưới tour ("Đặt lịch
+ * xem đất" + "Gọi Em Hà: 0935 059 036") nên không mất kênh liên hệ, và
+ * panorama không bao giờ bị nút của web che ở mọi khổ mobile.
+ * Component này dùng useLocation nên tự ẩn/hiện lại khi chuyển route SPA
+ * (không cần reload); các trang khác giữ nguyên hành vi cũ.
+ * KHÔNG đổi class "progress-ring" thành "ring" (xem ghi chú ở #toTop).
+ */
+function FloatingActions() {
+  const { pathname } = useLocation()
+  if (pathname === '/vr360' || pathname.startsWith('/vr360/')) return null
+  return (
+    <>
+      {/* Thanh gọi/Zalo nổi (demo .float-call): ẨN tới khi cuộn qua hết hero mới hiện (tránh đè CTA "Xem bảng giá" lúc hero đang hiển thị); floatY 4s, .show khi scrollY > đáy hero. */}
+      <div className="float-call">
+        <a
+          href="https://zalo.me/0935059036"
+          target="_blank"
+          rel="noopener"
+          aria-label="Chat Zalo với Em Hà"
+          style={{ background: 'linear-gradient(135deg,#2b8fd6,#0369A1)' }}
+        >
+          Zalo
+        </a>
+        <a
+          href={SITE.hotlineTel}
+          aria-label={`Gọi ${SITE.contactName} ${SITE.hotline}`}
+        >
+          ☎ <span className="fc-num">{SITE.hotline}</span>
+        </a>
+      </div>
+      {/* Nút về đầu trang + vòng ring tiến trình (demo #450/#343): hiện khi scrollY > 600. */}
+      <button
+        id="toTop"
+        type="button"
+        aria-label="Về đầu trang"
+        data-tip="Về đầu trang"
+        onClick={() =>
+          window.scrollTo({
+            top: 0,
+            behavior: prefersReduced() ? 'auto' : 'smooth',
+          })
+        }
+      >
+        <svg className="progress-ring" viewBox="0 0 46 46" aria-hidden="true">
+          <circle className="ring-bg" cx="23" cy="23" r="20" />
+          <circle
+            className="ring-fg"
+            id="ringFg"
+            cx="23"
+            cy="23"
+            r="20"
+            strokeDasharray="125.6"
+            strokeDashoffset="125.6"
+          />
+        </svg>
+        <span className="arr">↑</span>
+      </button>
+    </>
+  )
+}
+
 export default function App() {
   useScrollEffects()
   return (
@@ -482,51 +555,9 @@ export default function App() {
         />
       </Routes>
       <Footer />
-      {/* Thanh gọi/Zalo nổi (demo .float-call): ẨN tới khi cuộn qua hết hero mới hiện (tránh đè CTA "Xem bảng giá" lúc hero đang hiển thị); floatY 4s, .show khi scrollY > đáy hero. */}
-      <div className="float-call">
-        <a
-          href="https://zalo.me/0935059036"
-          target="_blank"
-          rel="noopener"
-          aria-label="Chat Zalo với Em Hà"
-          style={{ background: 'linear-gradient(135deg,#2b8fd6,#0369A1)' }}
-        >
-          Zalo
-        </a>
-        <a
-          href={SITE.hotlineTel}
-          aria-label={`Gọi ${SITE.contactName} ${SITE.hotline}`}
-        >
-          ☎ <span className="fc-num">{SITE.hotline}</span>
-        </a>
-      </div>
-      {/* Nút về đầu trang + vòng ring tiến trình (demo #450/#343): hiện khi scrollY > 600. */}
-      <button
-        id="toTop"
-        type="button"
-        aria-label="Về đầu trang"
-        data-tip="Về đầu trang"
-        onClick={() =>
-          window.scrollTo({
-            top: 0,
-            behavior: prefersReduced() ? 'auto' : 'smooth',
-          })
-        }
-      >
-        <svg className="progress-ring" viewBox="0 0 46 46" aria-hidden="true">
-          <circle className="ring-bg" cx="23" cy="23" r="20" />
-          <circle
-            className="ring-fg"
-            id="ringFg"
-            cx="23"
-            cy="23"
-            r="20"
-            strokeDasharray="125.6"
-            strokeDashoffset="125.6"
-          />
-        </svg>
-        <span className="arr">↑</span>
-      </button>
+      {/* Nút nổi gọi/Zalo + về đầu trang: xem FloatingActions — ẩn hẳn trên
+          /vr360 để không che panorama, các trang khác giữ nguyên. */}
+      <FloatingActions />
     </BrowserRouter>
   )
 }
