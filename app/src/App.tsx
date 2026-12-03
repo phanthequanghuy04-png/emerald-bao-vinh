@@ -211,7 +211,9 @@ function PageEffects() {
  * Cuộn trang (demo: 1 listener scroll passive + cập nhật DOM trong rAF):
  * - Thanh tiến trình #scrollProgress (CSS animation-timeline khi hỗ trợ,
  *   JS đặt scaleX dự phòng), vòng ring #ringFg (chu vi 125.6).
- * - Nút #toTop hiện khi scrollY > 600; .float-call .show khi scrollY > 520.
+ * - Nút #toTop hiện khi scrollY > 600; .float-call .show chỉ khi đã cuộn
+ *   qua hết hero (đáy .hero đo bằng getBoundingClientRect; trang không có
+ *   hero thì ngưỡng dự phòng 600) — nút nổi không còn đè CTA hero.
  * - Header thêm .scrolled khi scrollY > 24; KHÔNG tự ẩn (giữ nút Profile).
  */
 function useScrollEffects() {
@@ -235,7 +237,13 @@ function useScrollEffects() {
       if (prog && !timelineOK) prog.style.transform = `scaleX(${p})`
       if (ring) ring.style.strokeDashoffset = (125.6 * (1 - p)).toFixed(1)
       toTopEl?.classList.toggle('show', y > 600)
-      floatCall?.classList.toggle('show', y > 520)
+      // Nút nổi chỉ hiện khi hero đã cuộn khỏi màn hình: đáy hero đo thật
+      // theo từng khổ màn hình (hero cao khác nhau ở mobile/desktop).
+      const heroEl = document.querySelector('.hero')
+      const heroBottom = heroEl
+        ? heroEl.getBoundingClientRect().bottom + y
+        : 600
+      floatCall?.classList.toggle('show', y > heroBottom)
       headerEl?.classList.toggle('scrolled', y > 24)
       headerEl?.classList.remove('hdr-hide')
     }
@@ -474,7 +482,7 @@ export default function App() {
         />
       </Routes>
       <Footer />
-      {/* Thanh gọi/Zalo nổi (demo .float-call): luôn hiện, floatY 4s, .show khi scrollY > 520. */}
+      {/* Thanh gọi/Zalo nổi (demo .float-call): ẨN tới khi cuộn qua hết hero mới hiện (tránh đè CTA "Xem bảng giá" lúc hero đang hiển thị); floatY 4s, .show khi scrollY > đáy hero. */}
       <div className="float-call">
         <a
           href="https://zalo.me/0935059036"

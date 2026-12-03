@@ -563,7 +563,10 @@ export default function HomePage() {
                 </li>
                 <li>
                   <span className="check">✓</span>
-                  <span>Đường quy hoạch trước nhà 13,5 m</span>
+                  <span>
+                    Đường quy hoạch trước nhà{' '}
+                    <span style={{ whiteSpace: 'nowrap' }}>13,5&nbsp;m</span>
+                  </span>
                 </li>
               </ul>
             </div>

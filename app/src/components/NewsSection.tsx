@@ -33,9 +33,9 @@ export default function NewsSection({ limit }: { limit?: number }) {
               key={a.id}
               className="news-card glass reveal"
               style={
-                i % 3 === 0
+                i % 4 === 0
                   ? undefined
-                  : ({ '--d': `${((i % 3) * 0.08).toFixed(2)}s` } as CSSProperties)
+                  : ({ '--d': `${((i % 4) * 0.08).toFixed(2)}s` } as CSSProperties)
               }
             >
               <a
