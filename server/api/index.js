@@ -12,16 +12,12 @@ const app = require('../src/app');
 // request đầu tiên sẽ chờ qua middleware ensureDb nếu cần).
 db.initDb();
 
-// Tao/cap nhat tai khoan admin that tu ADMIN_EMAIL / ADMIN_PASSWORD
-// (chay nen, catch loi, khong chan request — giong server.js nhung
-// khong await de function serverless khong bi treo khi DB cham).
+// Tao/cap nhat tai khoan admin that tu ADMIN_EMAIL / ADMIN_PASSWORD.
+// Chay nen khi function cold start (khong chan request); tu thu lai
+// nhieu lan vi TiDB free tier hay timeout (ETIMEDOUT) luc cold start.
 // Chi chay khi co ADMIN_PASSWORD; khong co thi dung tai khoan mau.
-db.initDb().then(() => {
-  app.ensureAdminUser().catch((err) => {
-    console.warn(`[api] Không tạo được tài khoản admin từ biến môi trường (${err.message}) — dùng tài khoản mẫu.`);
-  });
-}).catch(() => {
-  // DB chua len: bo qua, request sau se thu lai qua ensureDb.
-});
+// (Route dang nhap cung cho dong bo xong truoc khi kiem tra mat khau,
+// dung chung mot promise nen chi dong bo mot lan.)
+app.ensureAdminSynced();
 
 module.exports = app;

@@ -431,6 +431,28 @@ async function ensureAdminUser() {
   return created.id;
 }
 
+// Đồng bộ tài khoản admin từ biến môi trường (có thử lại). Dùng chung một
+// promise cho mọi request: route đăng nhập chờ tối đa ~12s để mật khẩu admin
+// được cập nhật xong rồi mới kiểm tra mật khẩu — tránh lỗi "Sai tên đăng
+// nhập hoặc mật khẩu" ngay sau redeploy khi TiDB timeout lúc cold start.
+let adminSyncPromise = null;
+function ensureAdminSynced() {
+  if (adminSyncPromise) return adminSyncPromise;
+  adminSyncPromise = (async () => {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await ensureAdminUser();
+        return true;
+      } catch (err) {
+        console.warn(`[admin] Đồng bộ tài khoản admin lần ${attempt}/3 thất bại (${err.message}).`);
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 3000));
+      }
+    }
+    return false;
+  })();
+  return adminSyncPromise;
+}
+
 // --- Health / lô đất --------------------------------------------------------
 
 app.get('/api/health', (req, res) => {
@@ -572,6 +594,9 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(400).json({ error: 'Vui lòng nhập đầy đủ tài khoản và mật khẩu.' });
   }
   try {
+    // Chờ đồng bộ mật khẩu admin từ biến môi trường xong (tối đa ~12s) rồi
+    // mới kiểm tra mật khẩu, tránh lỗi sai mật khẩu ngay sau redeploy.
+    await Promise.race([ensureAdminSynced(), new Promise((r) => setTimeout(r, 12000))]);
     const user = await fetchUserByIdentifier(idn);
     if (!user) {
       return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu. Vui lòng thử lại.' });
@@ -1507,5 +1532,6 @@ app.delete('/api/admin/lots/:id', requireAuth, requireAdmin, async (req, res) =>
 
 app.locals.store = store;
 app.ensureAdminUser = ensureAdminUser;
+app.ensureAdminSynced = ensureAdminSynced;
 
 module.exports = app;
