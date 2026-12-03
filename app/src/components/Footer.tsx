@@ -11,7 +11,9 @@ export default function Footer() {
         <div className="f-grid">
           <div>
             <Link to="/" className="logo-box logo-footer" aria-label="Emerald Bao Vinh — về trang chủ">
-              <img src={img('logo.png')} alt="Logo Emerald Bao Vinh" />
+              {/* Logo Emerald chữ trắng (logo-dark.png) cho nền footer tối — đúng demo:
+                  demo nhúng logo Emerald trắng ở ô này, logo REAL chỉ ở ô logo-real bên dưới. */}
+              <img src={img('logo-dark.png')} alt="Logo Emerald Bao Vinh" />
             </Link>
             <Link to="/" className="logo-box logo-real" aria-label="Emerald Bao Vinh — về trang chủ">
               <img src={img('logo-real.png')} alt="Logo REAL — Tạo nên cuộc sống thịnh vượng" />

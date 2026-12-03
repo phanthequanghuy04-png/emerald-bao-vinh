@@ -23,7 +23,8 @@ const TICKER_ITEMS = [
   'SỔ HỒNG RIÊNG',
 ]
 
-/** Header chỉ 1 dòng, dính luôn đầu trang, không tự ẩn khi cuộn; giữ full-width (không pill nổi như demo). */
+/** Header pill kính nổi đúng demo v22: .header-in max-width 1180px, bo 999px,
+    logo REAL 46px; chỉ 1 dòng, dính luôn đầu trang, không tự ẩn khi cuộn. */
 export default function Header() {
   const { user, logout } = useAuth()
   const { theme, toggleTheme, lang, setLang, t } = useUi()

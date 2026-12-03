@@ -6,8 +6,9 @@
    React-compat ở cuối file.
    - Tokens demo: :root gốc + khối override cuối demo (Be Vietnam Pro,
      ink #0E3A34, muted #334155) — cả hai lớp giữ đúng thứ tự như demo.
-   - Header React giữ full-width + logo 36px (mục 1.2 spec); mọi phần khác
-     theo demo. Xem lớp "REACT ADAPTATION" ở cuối file.
+   - Header React: pill kính nổi đúng demo (xem khối "HEADER PILL THEO DEMO v22"
+     ở cuối file): .header-in max-width 1180px, bo 999px, logo REAL 46px.
+     Mọi phần khác theo demo. Xem lớp "REACT ADAPTATION" ở cuối file.
    ========================================================================== */
 
 @theme inline {
@@ -1268,8 +1269,11 @@ html[data-theme="dark"] .lang-btn .ic{color:#5EEAD4}
    REACT ADAPTATION + COMPAT (Agent A) — ghi đè sau CSS demo, theo spec §1/§3.
    - Demo dùng biến var(--teal)/var(--teal-2) ở .book-gate .bg-ic nhưng không
      định nghĩa: định nghĩa tại đây theo palette demo.
-   - Header React: full-width, dính đầu trang, KHÔNG pill nổi (mục 1.2).
-   - Logo header 36px (demo 46px); mobile giữ co nhỏ theo demo.
+   - Header: xem khối "HEADER PILL THEO DEMO v22" ở cuối file — khối đó thắng
+     các ghi đè full-width/logo 36px dưới đây (giữ lại để khỏi xáo trộn lịch sử
+     file, nhưng không còn hiệu lực với header).
+   - Logo header 36px (demo 46px) — ĐÃ BỊ KHỐI CUỐI FILE GHI ĐÈ THÀNH 46px;
+     mobile giữ co nhỏ theo demo.
    - main/.page: React Router hiện 1 trang/lần nên .page luôn block + pageIn.
    - Compat: class React cũ còn dùng ở file ngoài phạm vi Agent A
      (.btn-primary/.btn-ghost, .field, .status-pill, .lot-table, .profile-nav a,
@@ -2390,4 +2394,95 @@ html[data-theme="dark"] .account-menu {
 /* ---- Fix giữ nguyên trên tên class mới (Agent B): chữ menu 0.88rem ---- */
 nav.main a {
   font-size: 0.88rem;
+}
+
+/* ==========================================================================
+   HEADER PILL THEO DEMO v22 (2026-12-03) — khối cuối file, thắng mọi ghi đè
+   header trước đó ("HEADER GỘP 1 KHỐI" + REACT ADAPTATION full-width/logo 36px).
+   - .header-in là pill kính nổi đúng demo: max-width 1180px, bo 999px, nền
+     var(--header-bg), blur(20px) saturate(1.6), viền glass, bóng glass-shadow,
+     animation fadeUp .7s; header.site-head chỉ còn khung trong suốt, sticky
+     top 12px, KHÔNG tự ẩn khi cuộn (giữ nút Profile bấm được mọi vị trí).
+   - Ticker + mobile-nav tách thành pill riêng (đúng demo: ticker-in pill
+     999px, mobile-nav pill 28px, cùng max-width 1180px).
+   - Logo REAL (logo.png) cao 46px như demo — KHÔNG đổi sang logo Emerald.
+   - VỪA 1 DÒNG (đo bằng font Be Vietnam Pro thật, tải từ google/fonts):
+     pill 1180px, padding 8px 12px → lòng 1154px; logo ~98px + nav 759px +
+     auth ~148px + lang ~61px + theme 40px + gap 4×6px = ~1130px (tiếng Việt,
+     dài nhất), dư ~24px; khi đăng nhập avatar tối đa ~156px (tên cắt 100px)
+     → ~1138px, vẫn vừa. Vì vậy menu phải thu nhỏ so với demo (14px/pad 14px):
+     nav 12px, pad 7px 6px, gap 2px; auth 12px/pad 9px 10px; lang icon 16px;
+     theme 40px. Đây là điểm chỉnh duy nhất so với demo, bắt buộc để 8 mục +
+     3 cụm phải vừa pill 1180px mà không cắt 2 đầu (lỗi cũ).
+   - Mobile giữ nguyên như trước (burger ≤900px, logo co nhỏ, 1 dòng).
+   ========================================================================== */
+/* Khung ngoài trong suốt — pill thật là .header-in */
+header.site-head {
+  position: sticky; top: 12px; z-index: 50;
+  margin: 12px 14px 0; padding: 0;
+  background: transparent; border: none; border-radius: 0; box-shadow: none;
+  overflow: visible;
+}
+/* Ticker thành pill riêng (đúng demo .ticker-in) */
+header.site-head .ticker-in {
+  max-width: 1180px; margin: 0 auto 10px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,.3);
+  box-shadow: 0 12px 28px rgba(15,118,110,.3);
+  padding: 8px 10px 8px 16px;
+}
+/* Pill kính nổi — đúng demo */
+header.site-head .header-in {
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 6px;
+  padding: 8px 12px; max-width: 1180px; margin: 0 auto;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid var(--glass-border); border-radius: 999px;
+  box-shadow: var(--glass-shadow);
+  animation: fadeUp .7s ease both;
+}
+/* Logo REAL 46px như demo (desktop); 40px ở 641–900px; ≤640px giữ nguyên luật cũ */
+@media (min-width: 901px) {
+  header.site-head .logo-box img { height: 46px; max-width: min(240px, 52vw); }
+}
+/* Menu vừa 1 dòng — cỡ thu nhỏ so với demo (xem tính toán ở đầu khối) */
+header.site-head nav.main { gap: 2px; }
+header.site-head nav.main a { font-size: 12px; padding: 7px 6px; }
+header.site-head .auth-btn { font-size: 12px; padding: 9px 10px; }
+header.site-head .lang-btn { padding: 0 8px; gap: 4px; }
+header.site-head .lang-btn .ic { width: 16px; height: 16px; }
+header.site-head .theme-btn { width: 40px; height: 40px; min-height: 40px; }
+header.site-head .theme-btn .ic { width: 18px; height: 18px; }
+header.site-head .avatar-name { max-width: 100px; }
+/* Mobile-nav thành pill riêng (đúng demo .mobile-nav); React chỉ render khi mở nên display:grid */
+header.site-head .mobile-nav {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  max-width: 1180px; margin: 10px auto 0; padding: 10px;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid var(--glass-border); border-radius: 28px;
+  box-shadow: var(--glass-shadow);
+}
+@media (min-width: 1600px) {
+  header.site-head .header-in,
+  header.site-head .ticker-in,
+  header.site-head .mobile-nav { max-width: 1320px; }
+}
+@media (max-width: 900px) {
+  header.site-head { top: 8px; margin: 8px 10px 0; }
+  header.site-head .header-in { padding: 8px 10px; gap: 8px; border-radius: 28px; }
+  header.site-head .ticker-in { margin-bottom: 8px; }
+  header.site-head .mobile-nav { margin-top: 8px; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  header.site-head .logo-box img { height: 40px; }
+}
+@media (max-width: 640px) {
+  header.site-head .header-in { padding: 7px 8px; gap: 6px; border-radius: 22px; }
+  header.site-head .ticker-in { padding: 5px 8px 5px 11px; }
+  header.site-head .theme-btn { width: 38px; height: 38px; min-height: 38px; }
+  /* Giữ tối ưu mobile: tắt backdrop-filter diện lớn, dùng ảnh mờ vẽ sẵn */
+  header.site-head .header-in,
+  header.site-head .mobile-nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
