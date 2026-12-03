@@ -1,0 +1,6 @@
+# Emerald Bao Vinh — file không bao giờ commit lên git
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
