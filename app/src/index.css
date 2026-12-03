@@ -2397,25 +2397,33 @@ nav.main a {
 }
 
 /* ==========================================================================
-   HEADER PILL THEO DEMO v22 (2026-12-03) — khối cuối file, thắng mọi ghi đè
-   header trước đó ("HEADER GỘP 1 KHỐI" + REACT ADAPTATION full-width/logo 36px).
+   HEADER PILL THEO DEMO v22 — ĐÍNH CHÍNH 2026-12-03 (ảnh demo là chuẩn cao
+   nhất, thay mọi ghi chú header/logo trước đó): khối cuối file, thắng mọi ghi
+   đè header trước đó ("HEADER GỘP 1 KHỐI" + REACT ADAPTATION full-width/logo
+   36px).
    - .header-in là pill kính nổi đúng demo: max-width 1180px, bo 999px, nền
      var(--header-bg), blur(20px) saturate(1.6), viền glass, bóng glass-shadow,
      animation fadeUp .7s; header.site-head chỉ còn khung trong suốt, sticky
      top 12px, KHÔNG tự ẩn khi cuộn (giữ nút Profile bấm được mọi vị trí).
    - Ticker + mobile-nav tách thành pill riêng (đúng demo: ticker-in pill
      999px, mobile-nav pill 28px, cùng max-width 1180px).
-   - Logo REAL (logo.png) cao 46px như demo — KHÔNG đổi sang logo Emerald.
-   - VỪA 1 DÒNG (đo bằng font Be Vietnam Pro thật, tải từ google/fonts):
-     pill 1180px, padding 8px 12px → lòng 1154px; logo ~98px + nav 759px +
-     auth ~148px + lang ~61px + theme 40px + gap 4×6px = ~1130px (tiếng Việt,
-     dài nhất, lúc chưa đăng nhập), dư ~24px; khi đăng nhập nút Profile chỉ
-     còn avatar tròn 40px → tổng chỉ ~1022px. Vì vậy menu phải thu nhỏ so
-     với demo (14px/pad 14px): nav 12px, pad 7px 6px, gap 2px; auth 12px/pad
-     9px 10px; lang icon 16px; theme 40px. Đây là điểm chỉnh duy nhất so với
-     demo, bắt buộc để 8 mục + 3 cụm phải vừa pill 1180px mà không cắt 2 đầu
-     (lỗi cũ). Tên tài khoản dài (vd "Quản trị viên") KHÔNG hiện trên nút
-     Profile nữa — chỉ avatar tròn, tránh cắt chữ.
+   - Logo EMERALD (logo-light.png xanh lá; dark mode đổi sang logo-dark.png
+     trắng — demo đổi logo bằng content:url khi dark, React đổi src theo theme
+     trong Header.tsx), cao 46px / max-width 240px như cascade cuối của demo
+     (quy tắc gốc 44px/180px bị ghi đè bởi header .logo-box img 46px /
+     min(240px,52vw)). .logo-box giữ trong suốt (không pill trắng như demo
+     gốc) theo quyết định logo không nền của Huy.
+   - Menu desktop chỉ 4 mục như demo (Tổng quan / Vị trí / Bảng giá / Căn T1);
+     menu burger mobile đủ 8 mục như demo. Nút Profile khi đăng nhập chỉ hiện
+     avatar tròn 40px (tên dài "Quản trị viên" từng bị cắt thành "Quản trị v...").
+   - VỪA 1 DÒNG — ĐÚNG CỠ DEMO, không cần thu nhỏ (đo bằng font Be Vietnam
+     Pro thật, tải từ google/fonts): pill 1180px, padding 10px 14px → lòng
+     1154px; logo 248px + nav 341px (margin-left 10px) + auth 208px
+     (+ margin-left 8px) + lang 85px + theme 44px + gap 4×14px = ~1028px
+     (tiếng Việt, lúc chưa đăng nhập), dư ~126px; khi đăng nhập nút Profile
+     chỉ còn avatar 40px → tổng ~852px. Tiếng Anh tương tự (~1026px).
+     Vì vậy nav 14px/pad 10px 14px, auth .btn 15px/pad 13px 24px, lang 44px,
+     theme 44px — đúng y demo, không chỉnh gì.
    - Mobile giữ nguyên như trước (burger ≤900px, logo co nhỏ, 1 dòng).
    ========================================================================== */
 /* Khung ngoài trong suốt — pill thật là .header-in */
@@ -2434,8 +2442,8 @@ header.site-head .ticker-in {
 }
 /* Pill kính nổi — đúng demo */
 header.site-head .header-in {
-  display: flex; align-items: center; flex-wrap: nowrap; gap: 6px;
-  padding: 8px 12px; max-width: 1180px; margin: 0 auto;
+  display: flex; align-items: center; flex-wrap: nowrap; gap: 14px;
+  padding: 10px 14px; max-width: 1180px; margin: 0 auto;
   background-color: var(--header-bg);
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
@@ -2443,18 +2451,15 @@ header.site-head .header-in {
   box-shadow: var(--glass-shadow);
   animation: fadeUp .7s ease both;
 }
-/* Logo REAL 46px như demo (desktop); 40px ở 641–900px; ≤640px giữ nguyên luật cũ */
+/* Logo Emerald 46px / max-width 240px như demo (desktop); 40px ở 641–900px; ≤640px giữ nguyên luật cũ */
 @media (min-width: 901px) {
   header.site-head .logo-box img { height: 46px; max-width: min(240px, 52vw); }
 }
-/* Menu vừa 1 dòng — cỡ thu nhỏ so với demo (xem tính toán ở đầu khối) */
-header.site-head nav.main { gap: 2px; }
-header.site-head nav.main a { font-size: 12px; padding: 7px 6px; }
-header.site-head .auth-btn { font-size: 12px; padding: 9px 10px; }
-header.site-head .lang-btn { padding: 0 8px; gap: 4px; }
-header.site-head .lang-btn .ic { width: 16px; height: 16px; }
-header.site-head .theme-btn { width: 40px; height: 40px; min-height: 40px; }
-header.site-head .theme-btn .ic { width: 18px; height: 18px; }
+/* Menu đúng cỡ demo (14px/pad 10px 14px, gap 4px) — vừa 1 dòng với 4 mục
+   (xem tính toán ở đầu khối). Auth/lang/theme cũng về đúng cỡ demo
+   (đã bỏ các ghi đè thu nhỏ của lần sửa 8 mục trước đây). */
+header.site-head nav.main { gap: 4px; }
+header.site-head nav.main a { font-size: 14px; padding: 10px 14px; }
 /* Nút Profile chỉ còn avatar tròn 40px (padding 4px quanh vòng tròn 32px):
    không còn chữ tên nên không thể cắt chữ; tên đầy đủ hiện trong menu tài
    khoản + aria-label của nút. */

@@ -4,27 +4,38 @@ import { useAuth } from '../context/AuthContext'
 import { useUi } from '../context/UiContext'
 import { img } from '../lib/assets'
 
-/** 8 mục menu desktop (đã bỏ "Trang chủ" — bấm logo để về trang chủ). */
-const NAV = [
-  { to: '/vi-tri', labelKey: 'location' },
-  { to: '/quy-can', labelKey: 'lots' },
-  { to: '/chinh-sach', labelKey: 'policy' },
-  { to: '/nha-mau-t1', labelKey: 'houseT1' },
-  { to: '/hinh-anh-thuc-te', labelKey: 'realPhotos' },
-  { to: '/phoi-canh-3d', labelKey: 'renders3d' },
-  { to: '/phap-ly-tien-do', labelKey: 'legal' },
-  { to: '/kien-thuc-lien-he', labelKey: 'knowledge' },
+/** Menu desktop đúng demo v22 (ảnh demo + file demo là chuẩn cao nhất):
+    chỉ 4 mục — Tổng quan, Vị trí, Bảng giá, Căn T1. "Tổng quan" về trang
+    chủ (end: true để chỉ active đúng ở trang chủ, không active ở trang con).
+    (Menu 8 mục cũ đã bỏ theo đính chính 2026-12-03.) */
+const NAV_DESKTOP = [
+  { to: '/', labelKey: 'navOverview', end: true },
+  { to: '/vi-tri', labelKey: 'location', end: false },
+  { to: '/quy-can', labelKey: 'navPricing', end: false },
+  { to: '/nha-mau-t1', labelKey: 'navT1', end: false },
 ] as const
 
-/** Ticker ưu đãi — KHÔNG mục giá (Huy chốt bỏ bảng giá). */
+/** Menu burger mobile — đủ 8 mục như demo (thêm Chính sách & Vay, Pháp lý,
+    Ảnh thực tế, Phối cảnh 3D; demo không có "Kiến thức & Liên hệ"). */
+const NAV_MOBILE = [
+  ...NAV_DESKTOP,
+  { to: '/chinh-sach', labelKey: 'navPolicy', end: false },
+  { to: '/phap-ly-tien-do', labelKey: 'navLegal', end: false },
+  { to: '/hinh-anh-thuc-te', labelKey: 'navPhotos', end: false },
+  { to: '/phoi-canh-3d', labelKey: 'renders3d', end: false },
+] as const
+
+/** Ticker ưu đãi đúng demo v22 (4 mục, lặp 2 lần khi render). */
 const TICKER_ITEMS = [
   'BOOKING 50 TRIỆU — CK 2%',
+  'GIÁ CHƯA TỚI 4 TỶ/CĂN',
   'MB VAY TỚI 70%',
   'SỔ HỒNG RIÊNG',
 ]
 
 /** Header pill kính nổi đúng demo v22: .header-in max-width 1180px, bo 999px,
-    logo REAL 46px; chỉ 1 dòng, dính luôn đầu trang, không tự ẩn khi cuộn. */
+    logo EMERALD (logo-light.png; dark mode đổi logo-dark.png trắng như demo),
+    menu desktop 4 mục; chỉ 1 dòng, dính luôn đầu trang, không tự ẩn khi cuộn. */
 export default function Header() {
   const { user, logout } = useAuth()
   const { theme, toggleTheme, lang, setLang, t } = useUi()
@@ -82,15 +93,23 @@ export default function Header() {
       <div className="header-in">
         {/* Logo trái — bấm về trang chủ (không có nút Trang chủ riêng). */}
         <Link to="/" className="logo-box" aria-label="Emerald Bao Vinh — về trang chủ">
-          <img src={img('logo.png')} alt="Logo Emerald Bao Vinh" />
+          {/* Logo Emerald xanh lá (logo-light.png làm từ PDF gốc) — đối chiếu
+              base64 header demo: MSE 128 so với logo-light, 11035 so với logo
+              REAL. Dark mode đổi sang logo-dark.png trắng, đúng cách demo đổi
+              logo bằng content:url khi dark. */}
+          <img
+            src={img(theme === 'dark' ? 'logo-dark.png' : 'logo-light.png')}
+            alt="Logo Emerald Bao Vinh"
+          />
         </Link>
 
         {/* Menu giữa (desktop). */}
         <nav className="main" aria-label="Điều hướng chính">
-          {NAV.map((item) => (
+          {NAV_DESKTOP.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.end}
               className={({ isActive }) => (isActive ? 'active' : undefined)}
             >
               {t(item.labelKey)}
@@ -269,10 +288,11 @@ export default function Header() {
       {/* Menu mobile bung xuống dưới header (vẫn 1 dòng header). */}
       {menuOpen ? (
         <nav className="mobile-nav" id="mobileNav" aria-label="Menu di động">
-          {NAV.map((item) => (
+          {NAV_MOBILE.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.end}
               className={({ isActive }) => (isActive ? 'active' : undefined)}
             >
               {t(item.labelKey)}

@@ -8,9 +8,10 @@ import { SITE } from '../data/content'
 type AreaFilter = 'all' | '133-140' | '141-148'
 
 /**
- * Quỹ căn — KHÔNG hiển thị giá từng lô (không bảng giá, không cột giá,
- * không giá mẫu). Mỗi lô chỉ hiện mã, diện tích, số tầng, hướng, trạng
- * thái + nút liên hệ Em Hà để hỏi giá.
+ * Bảng giá & Quỹ căn (đúng demo v22, đính chính 2026-12-03): thông báo chung
+ * "Giá chưa tới 4 tỷ/căn" + gọi Em Hà để hỏi giá từng căn — TUYỆT ĐỐI KHÔNG
+ * hiển thị giá từng lô (demo cũng không có giá từng lô). Mỗi lô chỉ hiện
+ * mã, diện tích, số tầng, hướng, trạng thái + nút liên hệ Em Hà để hỏi giá.
  * (Giữ tính năng lọc dãy LK05/LK13 + form giữ chỗ inline theo mục 1.5.)
  */
 const CARD_SIZES: Record<'LK05' | 'LK13', AreaFilter[]> = {
@@ -26,6 +27,7 @@ const LOT_META: { label: string; value: (g: 'LK05' | 'LK13') => string }[] = [
   { label: 'Diện tích sàn', value: () => '256,07 m²' },
   { label: 'Đường trước nhà', value: () => 'Quy hoạch 13,5 m' },
   { label: 'Hướng căn', value: () => 'Chưa công bố — liên hệ xác nhận' },
+  { label: 'Giá bán', value: () => 'Chưa tới 4 tỷ/căn — giá từng căn theo bảng giá đợt mở bán' },
 ]
 
 export default function LotsPage() {
@@ -79,9 +81,13 @@ export default function LotsPage() {
   return (
     <main id="main" className="page">
       <PageTop
-        kicker="Quỹ căn · LK05 / LK13"
-        title="Quỹ căn GĐ1"
-        sub="Đất 133–148 m² · Nhà liền kề T1, 3 tầng, 256,07 m² sàn. Giá từng căn theo đợt mở bán — gọi hotline để nhận bảng giá mới nhất."
+        kicker="Bảng giá GĐ1"
+        title="Giá chưa tới 4 tỷ/căn — đất 133–148 m²"
+        sub={
+          <>
+            Giá từng căn theo đợt mở bán — gọi <b>0935 059 036</b> để nhận bảng giá mới nhất.
+          </>
+        }
         current="/quy-can"
       />
 
@@ -220,11 +226,11 @@ export default function LotsPage() {
                     </tr>
                     <tr>
                       <td>
-                        <b>Trạng thái</b>
+                        <b>Giá &amp; trạng thái</b>
                       </td>
                       <td colSpan={2} style={{ textAlign: 'center' }}>
-                        Đang nhận booking GĐ1 · Kiểm tra căn còn trống qua hotline{' '}
-                        {SITE.hotline}
+                        Chưa tới 4 tỷ/căn · Đang nhận booking GĐ1 · Kiểm tra căn còn trống
+                        qua hotline {SITE.hotline}
                       </td>
                     </tr>
                   </tbody>
