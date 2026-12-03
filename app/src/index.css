@@ -2737,3 +2737,60 @@ header.site-head .mobile-nav {
 .vr-cta h3{font-size:clamp(20px,3vw,26px);margin:0 0 8px}
 .vr-cta p{color:var(--muted);margin:0 0 18px}
 .vr-cta-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ===== HERO SLIDER — 6 ảnh hero-new làm nền full-bleed, nội dung phủ trên ảnh =====
+   Độ nổi bật trên ảnh (Huy chốt 16:27): lớp phủ tối gradient NHIỀU LỚP, đậm
+   nhất ở vùng chữ (tính toán: với ảnh sáng nhất ~luminance 0.85, vùng tiêu đề
+   phủ tổng ~0.79 → nền hiệu dụng ~0.18 → tương phản chữ trắng ≈ 4.5:1; ảnh
+   tông trung bình cho ~7:1 trở lên) + text-shadow cho chữ trắng; thẻ số liệu /
+   chip dùng nền tối đặc (không trong suốt quá); 2 nút CTA có viền sáng + bóng
+   đổ mạnh để tách khỏi ảnh sáng. */
+.hero-slides{position:absolute;inset:0;z-index:0;overflow:hidden}
+.hero-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:0;transition:opacity 350ms ease;will-change:opacity}
+.hero-slide.on{opacity:1}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:
+  linear-gradient(180deg,rgba(2,16,13,.86) 0%,rgba(2,16,13,.80) 18%,rgba(2,16,13,.74) 35%,rgba(2,16,13,.66) 52%,rgba(2,16,13,.70) 70%,rgba(2,16,13,.88) 100%),
+  linear-gradient(90deg,rgba(2,16,13,.42) 0%,rgba(2,16,13,.12) 50%,rgba(2,16,13,.42) 100%)}
+.hero .wrap{position:relative;z-index:2}
+/* Nền hero-shell trong suốt để ảnh hiện qua; bỏ vệt sáng trang trí cũ (làm
+   loang màu ảnh) và bỏ backdrop-filter (sẽ làm mờ cả ảnh nền phía sau). */
+.hero-shell{background:transparent;border:1px solid rgba(255,255,255,.38);box-shadow:0 24px 60px rgba(2,16,13,.45),inset 0 1px 0 rgba(255,255,255,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+.hero-shell::before,.hero-shell::after{display:none}
+.hero h1,.hero .sub,.hero-desc,.hero-rotate{text-shadow:0 2px 14px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.85)}
+/* Thẻ số liệu + chip: nền tối đặc (đậm hơn hẳn bản kính trắng cũ) để tách khỏi ảnh. */
+.hl{background:rgba(3,26,22,.82);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3)}
+.hl.hl-gold{background:linear-gradient(160deg,#FFD94D,#E0A800);color:#1F1600;border-color:rgba(255,255,255,.75)}
+.feat{background:rgba(3,26,22,.8);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.feat:hover{background:rgba(3,26,22,.92)}
+/* 2 nút CTA nổi bật nhất: vàng đậm + viền sáng + bóng đổ mạnh; nút phụ nền tối
+   đặc + viền sáng + bóng đổ — tuyệt đối không chìm vào ảnh sáng. */
+.hero-cta .btn-contact{background:linear-gradient(135deg,#FFD94D,#D99E00);color:#1F1600 !important;border:2px solid rgba(255,255,255,.75);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.25),inset 0 1px 0 rgba(255,255,255,.65)}
+.btn-ghostw{background:rgba(3,26,22,.88);border:2px solid rgba(255,255,255,.8);color:#fff !important;box-shadow:0 12px 30px rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* Mũi tên slider: 2 bên hero, căn giữa dọc, đích chạm 48px, không che CTA. */
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:48px;height:48px;min-height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.65);background:rgba(3,26,22,.55);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:24px;font-family:inherit;line-height:1;padding:0 0 2px;transition:background .3s ease,transform .3s ease;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.hero-arrow:hover{background:rgba(3,26,22,.85)}
+.hero-arrow:active{transform:translateY(-50%) scale(.94)}
+.hero-prev{left:14px}
+.hero-next{right:14px}
+/* Chấm chọn slide: góc dưới-phải hero, trên dải stats tràn lên 44px (hero
+   chừa padding-bottom 90px) — không che CTA, không đụng stats. */
+.hero-dots{position:absolute;right:max(20px,calc((100vw - 1180px)/2 + 20px));bottom:50px;z-index:3;display:flex;gap:2px}
+.hero-dots button{width:32px;height:32px;min-height:32px;background:transparent;border:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.hero-dots button i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.45);border:1.5px solid rgba(255,255,255,.85);display:block;transition:all .3s ease}
+.hero-dots button:hover i{background:rgba(255,255,255,.8)}
+.hero-dots button.on i{background:#fff;transform:scale(1.25);box-shadow:0 0 0 3px rgba(255,255,255,.3)}
+@media(max-width:640px){
+  .hero-arrow{width:44px;height:44px;min-height:44px}
+  .hero-prev{left:8px}
+  .hero-next{right:8px}
+  .hero-dots{bottom:48px;right:16px}
+}
+@media (prefers-reduced-motion: reduce){.hero-slide{transition:none}}
+/* Nhãn "Phối cảnh minh họa": chip thủy tinh nhỏ, góc dưới-trái hero (cùng dải
+   trống dưới shell với chấm chọn slide ở góc phải) — cố định mọi slide. */
+.hero-illus{position:absolute;left:max(20px,calc((100vw - 1180px)/2 + 20px));bottom:50px;z-index:3;display:inline-flex;align-items:center;gap:7px;background:rgba(3,26,22,.72);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap}
+.hero-illus .ic{width:15px;height:15px;color:#99F6E4}
+@media(max-width:640px){
+  .hero-illus{bottom:48px;left:16px;font-size:11.5px;padding:6px 11px}
+  .hero-illus .ic{width:13px;height:13px}
+}

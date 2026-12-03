@@ -72,6 +72,11 @@ const DICT: Dict = {
   heroBadge: { vi: 'CHÍNH THỨC MỞ BÁN', en: 'NOW OPEN FOR SALE' },
   heroH1: { vi: 'Nhận Booking', en: 'Now Booking' },
   heroSub: { vi: 'Dự án Emerald Bao Vinh', en: 'Emerald Bao Vinh Project' },
+  heroSliderLabel: { vi: 'Ảnh nổi bật dự án Emerald Bao Vinh', en: 'Emerald Bao Vinh featured photos' },
+  heroSlidePrev: { vi: 'Ảnh trước', en: 'Previous photo' },
+  heroSlideNext: { vi: 'Ảnh tiếp theo', en: 'Next photo' },
+  heroSlideGoTo: { vi: 'Chuyển tới ảnh', en: 'Go to slide' },
+  heroIllustration: { vi: 'Phối cảnh minh họa', en: 'Illustration render' },
   heroDesc: {
     vi: 'Nhà phố 3 tầng · Hóa Châu, Bắc TP Huế · Đang mở bán GĐ1.',
     en: '3-storey townhouses · Hoa Chau, North Hue City · Phase 1 now selling.',

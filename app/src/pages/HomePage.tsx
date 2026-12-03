@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ExploreNav from '../components/ExploreNav'
 import NewsSection from '../components/NewsSection'
@@ -15,6 +15,24 @@ const TYPEWRITER_PHRASES = [
   'Gara ô tô riêng trong nhà',
   'Tường riêng – móng riêng',
 ]
+
+/** 6 ảnh nền hero mới (phối cảnh khu đô thị ven sông, shophouse 3 tầng,
+    hoàng hôn) — tạo mới hoàn toàn, KHÔNG dùng ảnh hero-slide web chính,
+    không dùng ảnh sự kiện hay flycam. Thứ tự 01→06. */
+const HERO_SLIDES = [
+  'hero-new-01.webp',
+  'hero-new-02.webp',
+  'hero-new-03.webp',
+  'hero-new-04.webp',
+  'hero-new-05.webp',
+  'hero-new-06.webp',
+]
+
+/** Tốc độ tự chạy slider hero: 5 giây/slide (chuyển crossfade 350ms — xem CSS). */
+const HERO_AUTOPLAY_MS = 5000
+
+/** Ngưỡng vuốt đổi slide trên mobile. */
+const HERO_SWIPE_PX = 50
 
 function isReducedMotion(): boolean {
   try {
@@ -86,6 +104,74 @@ export default function HomePage() {
   const { t } = useUi()
   const [tw, setTw] = useState(TYPEWRITER_PHRASES[0])
   const highlightsRef = useRef<HTMLDivElement>(null)
+
+  // Slider hero: slide hiện tại + tạm dừng khi người dùng tương tác với hero.
+  const [slide, setSlide] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const touchXRef = useRef<number | null>(null)
+  const reducedMotion = useRef(isReducedMotion())
+
+  const goTo = useCallback((i: number) => {
+    setSlide(((i % HERO_SLIDES.length) + HERO_SLIDES.length) % HERO_SLIDES.length)
+  }, [])
+  const goNext = useCallback(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), [])
+  const goPrev = useCallback(
+    () => setSlide((s) => (s - 1 + HERO_SLIDES.length) % HERO_SLIDES.length),
+    [],
+  )
+
+  // Tự chạy ~5s/slide; dừng khi rê chuột / chạm / focus vào hero, khi rời ra
+  // chạy tiếp; tắt hẳn khi người dùng bật giảm chuyển động.
+  useEffect(() => {
+    if (reducedMotion.current || paused) return
+    const id = window.setInterval(() => {
+      setSlide((s) => (s + 1) % HERO_SLIDES.length)
+    }, HERO_AUTOPLAY_MS)
+    return () => window.clearInterval(id)
+  }, [paused])
+
+  // Preload slide kế tiếp sau khi trang rảnh (slide đầu đã eager).
+  useEffect(() => {
+    if (reducedMotion.current) return
+    const src = img(HERO_SLIDES[(slide + 1) % HERO_SLIDES.length])
+    const load = () => {
+      const im = new Image()
+      im.src = src
+    }
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(load)
+      return () => w.cancelIdleCallback?.(id)
+    }
+    const id = window.setTimeout(load, 1200)
+    return () => window.clearTimeout(id)
+  }, [slide])
+
+  const onHeroTouchStart = (e: React.TouchEvent) => {
+    setPaused(true)
+    touchXRef.current = e.touches[0]?.clientX ?? null
+  }
+  const onHeroTouchEnd = (e: React.TouchEvent) => {
+    const x0 = touchXRef.current
+    touchXRef.current = null
+    setPaused(false)
+    if (x0 == null) return
+    const dx = (e.changedTouches[0]?.clientX ?? x0) - x0
+    if (dx <= -HERO_SWIPE_PX) goNext()
+    else if (dx >= HERO_SWIPE_PX) goPrev()
+  }
+  const onHeroKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      goNext()
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      goPrev()
+    }
+  }
 
   // Typewriter: giữ 2,1s → xóa 34ms/ký tự → gõ 64ms/ký tự (như demo).
   useEffect(() => {
@@ -194,8 +280,42 @@ export default function HomePage() {
 
   return (
     <main id="main">
-      {/* Hero — chỉ lấy thông tin chữ từ poster, không dùng ảnh poster. */}
-      <section className="hero">
+      {/* Hero — slider ảnh nền full-bleed (6 ảnh hero-new), toàn bộ nội dung
+          chữ/nút phủ trên ảnh; chỉ lấy thông tin chữ từ poster, không dùng
+          ảnh poster. */}
+      <section
+        className="hero"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={t('heroSliderLabel')}
+        tabIndex={0}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={onHeroTouchStart}
+        onTouchEnd={onHeroTouchEnd}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false)
+        }}
+        onKeyDown={onHeroKeyDown}
+      >
+        {/* Ảnh nền: slide đầu tải ngay, 5 slide sau lazy; chuyển crossfade 350ms. */}
+        <div className="hero-slides" aria-hidden="true">
+          {HERO_SLIDES.map((f, i) => (
+            <img
+              key={f}
+              className={i === slide ? 'hero-slide on' : 'hero-slide'}
+              src={img(f)}
+              alt=""
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={i === 0 ? 'high' : undefined}
+              draggable={false}
+            />
+          ))}
+        </div>
+        {/* Lớp phủ tối gradient nhiều lớp — chữ trắng đọc rõ trên cả 6 ảnh. */}
+        <div className="hero-shade" aria-hidden="true" />
         <div className="wrap">
           <div className="hero-shell">
             <svg className="rot-badge" viewBox="0 0 100 100" aria-hidden="true">
@@ -284,6 +404,49 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
+        </div>
+        {/* Điều khiển slider: mũi tên 2 bên (căn giữa dọc) + chấm chọn slide
+            ở góc dưới-phải, trên dải stats tràn lên hero — không che nút CTA. */}
+        <button
+          type="button"
+          className="hero-arrow hero-prev"
+          onClick={goPrev}
+          aria-label={t('heroSlidePrev')}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          className="hero-arrow hero-next"
+          onClick={goNext}
+          aria-label={t('heroSlideNext')}
+        >
+          ›
+        </button>
+        {/* Nhãn cố định: 6 ảnh hero là phối cảnh minh họa do AI tạo mới,
+            không phải ảnh thật của dự án — hiện trên mọi slide, góc dưới-trái,
+            không che CTA hay chấm chọn slide. */}
+        <span className="hero-illus" aria-hidden="false">
+          <svg className="ic" aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="9" cy="9" r="2" />
+            <path d="m21 15-4.5-4.5L6 21" />
+          </svg>
+          {t('heroIllustration')}
+        </span>
+        <div className="hero-dots">
+          {HERO_SLIDES.map((f, i) => (
+            <button
+              key={f}
+              type="button"
+              className={i === slide ? 'on' : ''}
+              onClick={() => goTo(i)}
+              aria-label={`${t('heroSlideGoTo')} ${i + 1}`}
+              aria-current={i === slide ? true : undefined}
+            >
+              <i />
+            </button>
+          ))}
         </div>
       </section>
 
