@@ -2756,14 +2756,19 @@ header.site-head .mobile-nav {
 .vr-scene:active{transform:scale(.95)}
 .vr-bar .vr-bar-on{background:linear-gradient(135deg,#14B8A6,#0F766E);color:#fff;border-color:transparent}
 .vr-zoom{min-width:44px;padding:9px 12px;font-size:18px;line-height:1}
-/* Hotspot chấm sáng teal có nhịp đập (ghi đè sprite mặc định của Pannellum) */
-.vr-pano .pnlm-hotspot.vr-hs{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background-image:none;background:radial-gradient(circle at 35% 35%,#5eead4,#0F766E 60%,#0b4f49);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 4px rgba(20,184,166,.35),0 0 18px rgba(20,184,166,.8);cursor:pointer}
-.vr-pano .pnlm-hotspot.vr-hs::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(94,234,212,.9);animation:vr-pulse 2s ease-out infinite}
+/* Hotspot chấm sáng teal có nhịp đập (ghi đè sprite mặc định của Pannellum).
+   LƯU Ý: Pannellum 2.5.6 khi hotspot có cssClass riêng thì chỉ gán class
+   "pnlm-hotspot-base" + cssClass (KHÔNG gán "pnlm-hotspot") — xem hàm
+   createHotSpot trong pannellum.js — nên selector phải dùng
+   .pnlm-hotspot-base, dùng .pnlm-hotspot sẽ không khớp và chấm sáng sẽ
+   0x0, tàng hình, không bấm được (lỗi đã gặp trên bản live 901c128f). */
+.vr-pano .pnlm-hotspot-base.vr-hs{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background-image:none;background:radial-gradient(circle at 35% 35%,#5eead4,#0F766E 60%,#0b4f49);border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 4px rgba(20,184,166,.35),0 0 18px rgba(20,184,166,.8);cursor:pointer}
+.vr-pano .pnlm-hotspot-base.vr-hs::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(94,234,212,.9);animation:vr-pulse 2s ease-out infinite}
 @keyframes vr-pulse{0%{transform:scale(.6);opacity:1}70%{transform:scale(1.5);opacity:0}100%{transform:scale(1.5);opacity:0}}
 /* Hotspot chuyển cảnh: nút tròn teal có mũi tên */
-.vr-pano .pnlm-hotspot.vr-hs-scene{width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background-image:none;background:linear-gradient(135deg,#14B8A6,#0F766E);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(20,184,166,.6);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800}
-.vr-pano .pnlm-hotspot.vr-hs-scene::before{content:"→";line-height:1}
-.vr-pano .pnlm-hotspot.vr-hs-scene::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(94,234,212,.8);animation:vr-pulse 2.4s ease-out infinite}
+.vr-pano .pnlm-hotspot-base.vr-hs-scene{width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background-image:none;background:linear-gradient(135deg,#14B8A6,#0F766E);border:2px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(20,184,166,.6);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800}
+.vr-pano .pnlm-hotspot-base.vr-hs-scene::before{content:"→";line-height:1}
+.vr-pano .pnlm-hotspot-base.vr-hs-scene::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(94,234,212,.8);animation:vr-pulse 2.4s ease-out infinite}
 /* Tooltip thủy tinh theo phong cách web */
 .vr-pano .pnlm-tooltip span{background:rgba(11,46,42,.92);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
 .vr-pano .pnlm-tooltip span::after{border-top-color:rgba(11,46,42,.92)}
