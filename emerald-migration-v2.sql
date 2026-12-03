@@ -17,8 +17,11 @@ SET time_zone = '+07:00';
 -- ------------------------------------------------------------
 -- 1. users: username / terms / updated_at
 -- ------------------------------------------------------------
+-- LUU Y TiDB: khong cho UNIQUE noi tuyen trong ADD COLUMN, nen tach
+-- thanh ADD UNIQUE INDEX rieng o cuoi khoi 1 (da chay that 14:23
+-- 2026-12-03, ket qua tuong duong).
 ALTER TABLE users
-  ADD COLUMN IF NOT EXISTS username VARCHAR(50) NULL UNIQUE,
+  ADD COLUMN IF NOT EXISTS username VARCHAR(50) NULL,
   ADD COLUMN IF NOT EXISTS terms_accepted TINYINT(1) NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS terms_accepted_at DATETIME NULL,
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
@@ -29,6 +32,8 @@ UPDATE users SET username = 'admin' WHERE username IS NULL AND phone = 'admin';
 UPDATE users SET username = phone WHERE username IS NULL AND phone IS NOT NULL AND phone <> '';
 -- - Role cu 'customer' (neu con sot) coi nhu 'user'.
 UPDATE users SET role = 'user' WHERE role = 'customer';
+-- - Tinh duy nhat cua username (TiDB: tach thanh lenh rieng).
+ALTER TABLE users ADD UNIQUE INDEX uk_users_username (username);
 
 -- ------------------------------------------------------------
 -- 2. site_visits: need_other (noi dung khi need = 'Khác', <=200 ky tu)
