@@ -2860,6 +2860,7 @@ header.site-head .mobile-nav {
    hotspot 42, 45, badge 2 rơi xuống dải nền tối ngoài mép ảnh) thì ẩn hẳn
    thay vì nổi lơ lửng — Vr360Player gắn/xóa class này theo vị trí mỗi frame. */
 .vr-pano .vr-hs-amen.vr-amen-off,.vr-pano .vr-hs-amen-cluster.vr-amen-off{opacity:0;pointer-events:none}
+.vr-pano .vr-hs-scene.vr-scene-off{opacity:0;pointer-events:none}
 /* Badge gom cụm icon tiện ích (sửa 2026-12-03): 1 vòng tròn gradient teal
    34px hiện số lượng trong khung chạm 44px, bấm mở panel gallery. */
 .vr-pano .pnlm-hotspot-base.vr-hs-amen-cluster{width:44px;height:44px;margin:-22px 0 0 -22px;background:transparent;border:0;box-shadow:none;cursor:pointer}

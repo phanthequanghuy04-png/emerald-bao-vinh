@@ -185,8 +185,9 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
   const viewerRef = useRef<PannellumViewer | null>(null)
   const sceneRef = useRef<VrSceneId>('toan-canh')
   const zoomedInRef = useRef(false)
-  // Đã tự thử lại 1 lần sau lỗi WebGL trong lượt mở tour này chưa.
-  const webglRetriedRef = useRef(false)
+  // Số lần đã tự thử lại sau lỗi WebGL trong lượt mở tour này
+  // (0 = chưa thử; reset khi bấm cover mở tour).
+  const webglRetryRef = useRef(0)
   // Các cụm icon tiện ích đang mở rộng (id cụm — xem VR_AMENITY_CLUSTERS).
   const amenClusterOpenRef = useRef<Set<string>>(new Set())
   // Độ dời giãn (spread) đã gắn lần cuối cho từng icon tiện ích
@@ -637,18 +638,47 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
         })
         // LỖI TẢI LẦN ĐẦU (2026-12-03): lần mở tour đầu tiên pano có thể
         // báo "Your browser does not have the necessary WebGL support..."
-        // rồi kẹt (tải lại trang thì chạy) — lỗi khởi tạo WebGL thoáng qua,
-        // không phải máy không hỗ trợ (tour gốc chạy cùng trình duyệt).
-        // Tự thử lại 1 lần: tạo lại viewer từ đầu (tourKey đổi → effect
-        // chạy lại, div pano mount mới). Hết 1 lần thì thôi, hiện lỗi.
+        // rồi kẹt — lỗi khởi tạo WebGL thoáng qua, không phải máy không
+        // hỗ trợ (tour gốc chạy cùng trình duyệt; bấm nút chọn cảnh thì
+        // chạy ngay). Nguyên nhân (đọc pannellum.js): renderer throw
+        // "no webgl" (getContext null) hoặc "webgl error" (getError != 0
+        // sau setup shader) trong C.init lần đầu; cơ chế cũ tạo lại
+        // viewer mới (tourKey) ngay lập tức nên gặp lại cùng trạng thái
+        // GPU chưa sẵn — vì vậy lần này thử lại theo đúng cách khắc phục
+        // đã kiểm chứng: nạp lại cảnh hiện tại trên viewer ĐANG CÓ
+        // (loadScene, như khi người dùng bấm nút chọn cảnh). Nếu vẫn lỗi
+        // thì mới tạo lại viewer (tourKey) sau một nhịp chờ; hết 2 lần
+        // thì thôi, hiện lỗi để người dùng bấm chọn cảnh.
         viewer.on('error', (msg?: unknown) => {
           const text = String(msg ?? '')
-          if (!webglRetriedRef.current && /webgl/i.test(text)) {
-            webglRetriedRef.current = true
+          if (!/webgl/i.test(text)) {
+            setLoadError(true)
+            return
+          }
+          const attempt = webglRetryRef.current
+          if (attempt === 0) {
+            webglRetryRef.current = 1
             zoomedInRef.current = false
             setTourReady(false)
             setLoadError(false)
-            setTourKey((k) => k + 1)
+            const v = viewer
+            const sc = VR_SCENES.find((x) => x.id === sceneRef.current) ?? VR_SCENES[0]
+            window.setTimeout(() => {
+              if (cancelled || viewerRef.current !== v) return
+              try {
+                v.loadScene(sc.id, sc.pitch, sc.yaw, targetHfov())
+              } catch {
+                setTourKey((k) => k + 1)
+              }
+            }, 400)
+          } else if (attempt === 1) {
+            webglRetryRef.current = 2
+            zoomedInRef.current = false
+            setTourReady(false)
+            setLoadError(false)
+            window.setTimeout(() => {
+              if (!cancelled) setTourKey((k) => k + 1)
+            }, 500)
           } else {
             setLoadError(true)
           }
@@ -693,6 +723,10 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
         let lastW = 0
         let lastH = 0
         let lastClusterSig = ''
+        // Sau khi cụm mở/thu gọn hoặc cảnh mới nạp hotspot, badge/pill
+        // chuyển động (transition 0.25s) nên rect chướng ngại còn đổi —
+        // ép tính lại giãn trong 700ms để khỏi kẹt với rect cũ.
+        let spreadSettleUntil = 0
         // Số hotspot trong pano — đổi khi chuyển cảnh (hotspot cảnh mới
         // chỉ được tạo SAU khi ảnh pano tải xong, lúc góc nhìn đã yên;
         // nếu không theo dõi thì vòng này không tính lại spread/off-frame
@@ -709,6 +743,8 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
           const rect = root.getBoundingClientRect()
           const clusterSig = [...amenClusterOpenRef.current].sort().join(',')
           const hsCount = root.querySelectorAll('.pnlm-hotspot-base').length
+          if (clusterSig !== lastClusterSig || hsCount !== lastHsCount)
+            spreadSettleUntil = Date.now() + 700
           if (
             yaw === lastYaw &&
             pitch === lastPitch &&
@@ -716,7 +752,8 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
             rect.width === lastW &&
             rect.height === lastH &&
             clusterSig === lastClusterSig &&
-            hsCount === lastHsCount
+            hsCount === lastHsCount &&
+            Date.now() >= spreadSettleUntil
           )
             return
           lastYaw = yaw
@@ -743,19 +780,26 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
                 el.classList.toggle('vr-cluster-open', open)
               })
           }
-          // GIÃN ICON TIỆN ÍCH + ẨN ICON NGOÀI KHUNG (sửa 2026-12-03):
-          // - Icon tiện ích (thành viên cụm đang mở + icon lẻ) chồng nhau
-          //   thì đẩy nhau ra tới khi hết chồng (vd 11–18 đè 19, 30 bị 31
-          //   che, cụm mid dồn thành búi) — chỉ dời trên màn hình (CSS var
-          //   --spread-x/y trên badge), KHÔNG đổi tọa độ pan/tilt gốc.
-          //   Thành viên cụm còn bị đẩy ra khỏi tâm cụm (tối thiểu 56px)
-          //   để khỏi đè lên nhau và lên badge cụm.
-          // - Icon bị pano đẩy ra ngoài khung nhìn (zoom-out hết cỡ: 42,
-          //   45, badge 2 rơi xuống dải nền tối ngoài mép ảnh) thì ẩn hẳn
-          //   (vr-amen-off) thay vì nổi lơ lửng.
-          // - Nhãn vòng chuyển cảnh (.vr-scene-name) và pill "Thu gọn" là
-          //   chướng ngại cố định: icon không được đè lên (vd 35 đè mất
-          //   chữ "M" của "Mặt Bằng").
+          // GIÃN ICON TIỆN ÍCH + ẨN ICON NGOÀI KHUNG (sửa 2026-12-03,
+          // làm lại — bản cũ còn chồng vì 3 lỗi):
+          // (a) Vòng chuyển cảnh (.vr-scene-preview, 48px) và badge cụm
+          //     đang đóng (.vr-cluster-badge) KHÔNG nằm trong chướng ngại
+          //     nên icon 35 vẫn đè vòng "Mặt Bằng", badge "3" vẫn đè
+          //     icon "30" — giờ cả hai đều là chướng ngại cố định.
+          // (b) Lượt tránh chướng ngại chạy 1 lần SAU 3 lượt giãn nhau,
+          //     rồi độ dời bị cắt (cap 28/60px) — đẩy tránh chướng ngại
+          //     xong lại đè lên icon khác (vd 33 bị đẩy xuống đè 34),
+          //     cap cắt xong vẫn chồng. Giờ giãn nhau + tránh chướng
+          //     ngại XEN KẼ nhau, lặp tới khi hết chồng (tối đa 10 lượt),
+          //     và KHÔNG cắt độ dời (chỉ có chặn an toàn 120px hầu như
+          //     không bao giờ chạm tới) — giãn chỉ dời đúng mức cần để
+          //     hết chồng nên icon vẫn gần vị trí gốc.
+          // - Chỉ dời trên màn hình (CSS var --spread-x/y trên badge),
+          //   KHÔNG đổi tọa độ pan/tilt gốc. Thành viên cụm mở còn bị
+          //   đẩy ra khỏi tâm cụm (tối thiểu 56px).
+          // - Icon bị pano đẩy ra ngoài khung nhìn thì ẩn hẳn
+          //   (vr-amen-off) thay vì nổi lơ lửng; vòng chuyển cảnh rơi
+          //   ngoài khung cũng ẩn (vr-scene-off) — xem cuối vòng tick.
           const amenEls = Array.from(root.querySelectorAll<HTMLElement>('.vr-hs-amen'))
           const clusterEls = Array.from(root.querySelectorAll<HTMLElement>('.vr-hs-amen-cluster'))
           const clusterCenter = new Map<string, { x: number; y: number }>()
@@ -767,8 +811,26 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
             })
           }
           const obstacles: { x: number; y: number; hw: number; hh: number }[] = []
+          // Vòng chuyển cảnh: cả ảnh preview tròn lẫn nhãn tên đều là
+          // chướng ngại (trước đây chỉ có nhãn nên icon vẫn đè vòng).
+          root.querySelectorAll<HTMLElement>('.vr-scene-preview').forEach((el) => {
+            const r = el.getBoundingClientRect()
+            if (r.width)
+              obstacles.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, hw: r.width / 2 + 4, hh: r.height / 2 + 4 })
+          })
           root.querySelectorAll<HTMLElement>('.vr-scene-name').forEach((el) => {
             const r = el.getBoundingClientRect()
+            if (r.width)
+              obstacles.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, hw: r.width / 2 + 4, hh: r.height / 2 + 4 })
+          })
+          // Badge cụm đang ĐÓNG là chướng ngại (icon lẻ không được đè lên
+          // badge "3"/"2"); khi cụm MỞ thì badge ẩn (opacity 0) nên không
+          // tính — lúc đó pill "Thu gọn" làm chướng ngại thay.
+          root.querySelectorAll<HTMLElement>('.vr-hs-amen-cluster').forEach((ce) => {
+            if (amenClusterOpenRef.current.has(ce.dataset.cluster ?? '')) return
+            const badge = ce.querySelector<HTMLElement>('.vr-cluster-badge')
+            if (!badge) return
+            const r = badge.getBoundingClientRect()
             if (r.width)
               obstacles.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, hw: r.width / 2 + 4, hh: r.height / 2 + 4 })
           })
@@ -835,51 +897,68 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
               b.oy += (dy / d) * push
             }
           }
-          // 2) Đẩy nhau ra khi 2 badge chồng (3 lượt để chuỗi icon dồn
-          // nhau — vd 26/27/28/29/43 xếp dọc — tách hẳn, không còn dư
-          // chồng chéo sau 1 lượt) + tránh chướng ngại (nhãn vòng, pill).
+          // 2) Giãn nhau + tránh chướng ngại XEN KẼ, lặp tới khi hết chồng
+          // (tối đa 10 lượt). Mỗi lượt: đẩy các cặp badge chồng nhau ra
+          // theo trục chồng ít hơn, rồi đẩy từng badge ra khỏi chướng ngại
+          // cố định (vòng chuyển cảnh, nhãn vòng, badge cụm đóng, pill
+          // "Thu gọn"). Lặp xen kẽ để đẩy tránh chướng ngại không tạo ra
+          // chồng mới — bản cũ làm 2 việc tách rời nên 33 bị đẩy xuống
+          // đè 34, và cap 28px cắt xong vẫn chồng.
           const placed = boxes.map((b) => ({ ...b, px: b.cx + b.ox, py: b.cy + b.oy }))
-          for (let pass = 0; pass < 3; pass++) {
+          const boxOverlap = (
+            px: number, py: number, hw: number, hh: number,
+            qx: number, qy: number, qw: number, qh: number,
+          ) => {
+            const ox = hw + qw - Math.abs(px - qx)
+            const oy = hh + qh - Math.abs(py - qy)
+            return ox > 0 && oy > 0 ? { ox, oy } : null
+          }
+          for (let pass = 0; pass < 10; pass++) {
+            let moved = false
             for (let i = 0; i < placed.length; i++) {
               for (let j = i + 1; j < placed.length; j++) {
                 const a = placed[i]
                 const c = placed[j]
-                const overlapX = a.hw + c.hw - Math.abs(a.px - c.px)
-                const overlapY = a.hh + c.hh - Math.abs(a.py - c.py)
-                if (overlapX <= 0 || overlapY <= 0) continue
-                if (overlapX < overlapY) {
-                  const push = overlapX / 2 + 1
+                const o = boxOverlap(a.px, a.py, a.hw, a.hh, c.px, c.py, c.hw, c.hh)
+                if (!o) continue
+                moved = true
+                if (o.ox < o.oy) {
+                  const push = o.ox / 2 + 1
                   const dir = a.px < c.px ? -1 : 1
                   a.px += dir * push
                   c.px -= dir * push
                 } else {
-                  const push = overlapY / 2 + 1
+                  const push = o.oy / 2 + 1
                   const dir = a.py < c.py ? -1 : 1
                   a.py += dir * push
                   c.py -= dir * push
                 }
               }
             }
-          }
-          for (const p of placed) {
-            for (const o of obstacles) {
-              const overlapX = p.hw + o.hw - Math.abs(p.px - o.x)
-              const overlapY = p.hh + o.hh - Math.abs(p.py - o.y)
-              if (overlapX <= 0 || overlapY <= 0) continue
-              if (overlapX < overlapY) {
-                p.px += (p.px < o.x ? -1 : 1) * (overlapX + 2)
-              } else {
-                p.py += (p.py < o.y ? -1 : 1) * (overlapY + 2)
+            for (const p of placed) {
+              for (const o of obstacles) {
+                const ov = boxOverlap(p.px, p.py, p.hw, p.hh, o.x, o.y, o.hw, o.hh)
+                if (!ov) continue
+                moved = true
+                if (ov.ox < ov.oy) {
+                  p.px += (p.px < o.x ? -1 : 1) * (ov.ox + 2)
+                } else {
+                  p.py += (p.py < o.y ? -1 : 1) * (ov.oy + 2)
+                }
               }
             }
+            if (!moved) break
           }
-          // 3) Ghi độ dời vào CSS var (capped: thành viên cụm tối đa 60px,
-          // icon lẻ tối đa 28px — không bay xa vị trí gốc).
+          // 3) Ghi độ dời vào CSS var. KHÔNG cắt độ dời như bản cũ
+          // (cap 28/60px là nguyên nhân chồng còn sót sau khi giãn);
+          // vòng lặp trên chỉ dời đúng mức cần để hết chồng nên icon
+          // vẫn gần vị trí gốc. Chặn an toàn 120px phòng trường hợp
+          // bệnh lý (không bao giờ chạm tới ở bố cục hiện tại).
           for (const p of placed) {
             let ox = p.px - p.cx
             let oy = p.py - p.cy
             const m = Math.hypot(ox, oy)
-            const cap = p.memberOf && amenClusterOpenRef.current.has(p.memberOf) ? 60 : 28
+            const cap = 120
             if (m > cap) {
               ox = (ox / m) * cap
               oy = (oy / m) * cap
@@ -910,6 +989,18 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
               el.classList.toggle('vr-hs-edge-l', edge === 'l')
               el.classList.toggle('vr-hs-edge-r', edge === 'r')
             }
+          })
+          // Vòng chuyển cảnh rơi ngoài khung nhìn thì ẩn hẳn (không nhận
+          // click) — trước đây chỉ icon tiện ích có vr-amen-off, vòng
+          // chuyển cảnh không có nên vẫn nổi lơ lửng ngoài mép pano
+          // (zoom-out hết cỡ / nghiêng xuống).
+          root.querySelectorAll<HTMLElement>('.vr-hs-scene').forEach((el) => {
+            const r = el.getBoundingClientRect()
+            const cx = r.left + r.width / 2
+            const cy = r.top + r.height / 2
+            const off =
+              cx < rect.left - 12 || cx > rect.right + 12 || cy < rect.top - 12 || cy > rect.bottom + 12
+            el.classList.toggle('vr-scene-off', off)
           })
         }
         bandRaf = requestAnimationFrame(tickBand)
@@ -1034,7 +1125,7 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
               type="button"
               className="vr-cover"
               onClick={() => {
-                webglRetriedRef.current = false
+                webglRetryRef.current = 0
                 setLoaded(true)
               }}
               aria-label={t('vrWatch')}

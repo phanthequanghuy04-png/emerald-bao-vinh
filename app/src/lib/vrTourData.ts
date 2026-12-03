@@ -158,7 +158,9 @@ const INFO_IMG = 'vr/assets/info-image/'
  * #38 Vườn Bằng Lăng) dùng anh-minh-hoa.webp — file tien-ich-25/28/32/38.webp
  * KHÔNG tồn tại, đừng trỏ tới. #22+#25 chung 1 icon hiển số "25" mở
  * anh-minh-hoa.webp; tien-ich-22.webp mồ côi (không icon nào trỏ tới) nên
- * không có icon riêng. #40 có 2 icon (2 vị trí) cùng mở tien-ich-40.webp.
+ * không có icon riêng. Gốc #40 có 2 icon (2 vị trí) cùng mở
+ * tien-ich-40.webp, nhưng web mình chỉ giữ 1 icon (hs_v44siv) và 1 mục
+ * panel (info_ebv_v44siv) — bản trùng hs_jz44e7 / info_ebv_jz44e7 đã bỏ.
  * Node10/node11 KHÔNG có customHotspot. Lớp polygon mặt bằng (53 đa giác
  * LK05/LK06/LK07) CHƯA làm trong đợt này.
  */
@@ -457,7 +459,8 @@ export interface VrInfo {
   image: string
 }
 
-/** 41 muc tien ich / thong tin du an (tu SKIN_CONFIG.infos cua tour goc). */
+/** 40 muc tien ich / thong tin du an (tu SKIN_CONFIG.infos cua tour goc,
+ * da bo 1 muc trung info_ebv_jz44e7, xem ghi chu o muc info_ebv_v44siv). */
 export const VR_INFOS: VrInfo[] = [
   { id: 'info_zv8veb', title: 'Bể bơi người lớn và trẻ em – Tháp Đông', image: 'vr/assets/info-image/info-image_260721_074436_28uh.webp' },
   { id: 'info_db3ij7', title: 'Công viên Hương Giang – Khu vui chơi trẻ em – Biểu tượng Dự án', image: 'vr/assets/info-image/info-image_260721_074841_3msr.webp' },
@@ -483,7 +486,9 @@ export const VR_INFOS: VrInfo[] = [
   { id: 'info_ebv_km0gcy', title: '31. Vườn thể thao', image: 'vr/assets/info-image/tien-ich-31.webp' },
   { id: 'info_ebv_fs3qr2', title: '33. Vườn Lộc Thủy', image: 'vr/assets/info-image/tien-ich-33.webp' },
   { id: 'info_ebv_v44siv', title: '40. Tuyến phố đi bộ', image: 'vr/assets/info-image/tien-ich-40.webp' },
-  { id: 'info_ebv_jz44e7', title: '40. Tuyến phố đi bộ', image: 'vr/assets/info-image/tien-ich-40.webp' },
+  // (Đã bỏ bản trùng info_ebv_jz44e7 — cùng ảnh tien-ich-40.webp; gốc có
+  // 2 icon #40 nên infos gốc cũng có 2 mục, web mình chỉ giữ 1 để panel
+  // khỏi hiện 2 chip giống nhau, sửa 2026-12-03.)
   { id: 'info_ebv_fr753z', title: '41. Cổng Bắc', image: 'vr/assets/info-image/tien-ich-41.webp' },
   { id: 'info_ebv_ac1kj5', title: '42. Cổng Nam', image: 'vr/assets/info-image/tien-ich-42.webp' },
   { id: 'info_ebv_o6nmpq', title: '43. Bãi đỗ xe số 1', image: 'vr/assets/info-image/tien-ich-43.webp' },
