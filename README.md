@@ -35,7 +35,7 @@ This is a real estate website, not a shop: there is no cart, no buy-now checkout
 | Backend | Node.js + Express (port 3001) |
 | Database | MySQL (TiDB Cloud, MySQL-compatible) — database `emerald`: `users`, `lots`, `site_visits`, `bookings`, `payments` |
 | Auth | bcrypt + JWT (`requireAuth` / `requireAdmin` middleware) |
-| Deployment | GitHub Pages (frontend), Render (backend), TiDB Cloud (database) — all free tiers |
+| Deployment | GitHub Pages (frontend), Render (backend — currently down, 2026-12-05; live demo uses the localStorage fallback), TiDB Cloud (database) — all free tiers |
 
 ## Screenshots
 
@@ -107,16 +107,15 @@ localStorage.setItem('ebv_api_url', 'http://localhost:3001')
 
 ### Deployment
 
-See `DEPLOY.md` for the step-by-step guide: frontend on GitHub Pages, backend on Render (free tier), database on TiDB Cloud (free tier). A Vercel deployment is kept as a backup.
+See `DEPLOY.md` for the step-by-step guide: frontend on GitHub Pages, backend on Render (free tier), database on TiDB Cloud (free tier). A Vercel deployment is kept as a backup. Note (2026-12-05): the Render backend is currently down (`api/health` returns 404, no server) — the live demo runs on the localStorage fallback until the backend is redeployed.
 
 ## Status / Notes
 
-- Demo project — demo accounts use password 123456 for testing only.
-- Sample accounts in `emerald.sql` use a placeholder password hash.
+- Demo project — the live demo (local fallback, no backend) uses password 123456 for testing only. Accounts seeded from `emerald.sql` use a placeholder hash and cannot log in until a real bcrypt hash is set (see `emerald.sql` header / `src/auth.js`).
 
 ## Vietnamese Summary / Tóm tắt tiếng Việt
 
-Website bất động sản Emerald Bao Vinh (Hóa Châu, TP Huế): nhà liền kề T1, 3 tầng, 256,07m² sàn, 4 phòng ngủ / 4 phòng vệ sinh, đất 133–158m²; giữ chỗ 50 triệu đồng được chiết khấu 2%, ngân hàng MB hỗ trợ vay 70%, liên hệ phòng kinh doanh để hỏi giá. Website có trang chủ, trang landing, đăng nhập / đăng ký, hồ sơ, trang quản trị, tìm lô đất, đặt lịch xem đất và máy tính vay MB 70%. Frontend dùng Vite + React + TypeScript + Tailwind CSS v4, backend Node.js + Express (cổng 3001), cơ sở dữ liệu MySQL (TiDB Cloud), triển khai miễn phí trên GitHub Pages / Render / TiDB Cloud. Đây là dự án demo.
+Website bất động sản Emerald Bao Vinh (Hóa Châu, TP Huế): nhà liền kề T1, 3 tầng, 256,07m² sàn, 4 phòng ngủ / 4 phòng vệ sinh, đất 133–158m²; giữ chỗ 50 triệu đồng được chiết khấu 2%, ngân hàng MB hỗ trợ vay 70%, liên hệ phòng kinh doanh để hỏi giá. Website có trang chủ, trang landing, đăng nhập / đăng ký, hồ sơ, trang quản trị, tìm lô đất, đặt lịch xem đất và máy tính vay MB 70%. Frontend dùng Vite + React + TypeScript + Tailwind CSS v4, backend Node.js + Express (cổng 3001), cơ sở dữ liệu MySQL (TiDB Cloud), triển khai miễn phí trên GitHub Pages / Render / TiDB Cloud. Lưu ý (05/12/2026): backend Render hiện đã dừng (api/health trả về 404, không có server) — demo trực tiếp đang chạy bằng localStorage fallback cho đến khi backend được triển khai lại. Đây là dự án demo.
 
 ## Author
 
