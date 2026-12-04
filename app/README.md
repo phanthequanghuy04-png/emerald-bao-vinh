@@ -50,7 +50,7 @@ app/
 ## Quy tắc nội dung (Huy chốt)
 
 - KHÔNG hiển thị giá từng lô ở bất cứ đâu. Lô chỉ hiện mã, diện tích, số
-  tầng, hướng, trạng thái + nút liên hệ Em Hà 0935 059 036 để hỏi giá.
+  tầng, hướng, trạng thái + nút liên hệ phòng kinh doanh để hỏi giá.
 - GIỮ booking giữ chỗ 50 triệu + chiết khấu 2%.
 - Máy tính vay MB 70%: ô nhập giá căn ĐỂ TRỐNG, khách tự nhập.
 - Không giỏ hàng / mua ngay / đánh giá / mã giảm giá.

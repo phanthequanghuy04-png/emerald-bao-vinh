@@ -12,7 +12,7 @@ Emerald Bao Vinh is a townhouse project in Hoa Chau, Hue City. The houses are T1
 
 - Booking: a 50M VND deposit reserves a lot and gives a 2% discount.
 - Financing: MB Bank supports loans up to 70%.
-- Contact: hotline 0935 059 036 (Em Ha). There is no price list on the website — please contact Em Ha for pricing.
+- Contact the sales office for pricing. There is no price list on the website.
 
 ## Features
 
@@ -116,7 +116,7 @@ See `DEPLOY.md` for the step-by-step guide: frontend on GitHub Pages, backend on
 
 ## Vietnamese Summary / Tóm tắt tiếng Việt
 
-Website bất động sản Emerald Bao Vinh (Hóa Châu, TP Huế): nhà liền kề T1, 3 tầng, 256,07m² sàn, 4 phòng ngủ / 4 phòng vệ sinh, đất 133–158m²; giữ chỗ 50 triệu đồng được chiết khấu 2%, ngân hàng MB hỗ trợ vay 70%, liên hệ Em Hà (0935 059 036) để hỏi giá. Website có trang chủ, trang landing, đăng nhập / đăng ký, hồ sơ, trang quản trị, tìm lô đất, đặt lịch xem đất và máy tính vay MB 70%. Frontend dùng Vite + React + TypeScript + Tailwind CSS v4, backend Node.js + Express (cổng 3001), cơ sở dữ liệu MySQL (TiDB Cloud), triển khai miễn phí trên GitHub Pages / Render / TiDB Cloud. Đây là dự án demo, chưa sẵn sàng cho production.
+Website bất động sản Emerald Bao Vinh (Hóa Châu, TP Huế): nhà liền kề T1, 3 tầng, 256,07m² sàn, 4 phòng ngủ / 4 phòng vệ sinh, đất 133–158m²; giữ chỗ 50 triệu đồng được chiết khấu 2%, ngân hàng MB hỗ trợ vay 70%, liên hệ phòng kinh doanh để hỏi giá. Website có trang chủ, trang landing, đăng nhập / đăng ký, hồ sơ, trang quản trị, tìm lô đất, đặt lịch xem đất và máy tính vay MB 70%. Frontend dùng Vite + React + TypeScript + Tailwind CSS v4, backend Node.js + Express (cổng 3001), cơ sở dữ liệu MySQL (TiDB Cloud), triển khai miễn phí trên GitHub Pages / Render / TiDB Cloud. Đây là dự án demo.
 
 ## Author
 
