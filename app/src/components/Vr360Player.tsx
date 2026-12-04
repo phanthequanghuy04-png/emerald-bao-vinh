@@ -764,6 +764,22 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
           lastClusterSig = clusterSig
           lastHsCount = hsCount
           if (!rect.width) return
+          // Mép ảnh equirect trên màn hình (dải nền tối ngoài ảnh khi
+          // zoom-out + nghiêng hết cỡ): cực Nam (pitch −90) / cực Bắc
+          // (pitch +90) chiếu lên màn hình; hotspot nào bị mép này cắt qua
+          // (một phần nằm ngoài ảnh) thì ẩn hẳn thay vì nửa nổi trên dải
+          // tối — lỗi icon 42 "Cổng Nam": tâm nằm trên mép ảnh nên logic
+          // ẩn cũ (tâm >12px ngoài khung) không ẩn được. y_cực = cy ±
+          // tan(|pitch ± 90°|)/tan(vfov/2)·(H/2); cực chỉ vào khung khi
+          // nhìn về phía nó (pitch<0 → cực Nam, pitch>0 → cực Bắc),
+          // còn lại ảnh lấp đầy khung nên mép = mép khung.
+          const vfov = 2 * Math.atan(Math.tan((hfov * Math.PI) / 360) / (rect.width / rect.height))
+          const vHalf = Math.tan(vfov / 2)
+          const cy0 = rect.top + rect.height / 2
+          let imgBottom = rect.bottom + 1
+          let imgTop = rect.top - 1
+          if (pitch < 0) imgBottom = cy0 + (Math.tan((pitch + 90) * Math.PI / 180) / vHalf) * (rect.height / 2)
+          if (pitch > 0) imgTop = cy0 - (Math.tan((90 - pitch) * Math.PI / 180) / vHalf) * (rect.height / 2)
           // Cụm icon tiện ích (theo từng cụm): mở rộng thì hiện đủ icon
           // thành viên ở đúng vị trí gốc + đổi badge thành pill "Thu gọn";
           // thu gọn thì ẩn icon thành viên, chỉ hiện badge số lượng.
@@ -813,10 +829,13 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
           const obstacles: { x: number; y: number; hw: number; hh: number }[] = []
           // Vòng chuyển cảnh: cả ảnh preview tròn lẫn nhãn tên đều là
           // chướng ngại (trước đây chỉ có nhãn nên icon vẫn đè vòng).
+          // Ảnh preview dùng biên +10 (vòng nở 140px khi hover nên giữ
+          // icon cách vòng lúc nghỉ xa hơn; click khi vòng nở đè lên icon
+          // đã có z-index 11 của icon lo — sửa lỗi icon 2 bị vòng chặn).
           root.querySelectorAll<HTMLElement>('.vr-scene-preview').forEach((el) => {
             const r = el.getBoundingClientRect()
             if (r.width)
-              obstacles.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, hw: r.width / 2 + 4, hh: r.height / 2 + 4 })
+              obstacles.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, hw: r.width / 2 + 10, hh: r.height / 2 + 10 })
           })
           root.querySelectorAll<HTMLElement>('.vr-scene-name').forEach((el) => {
             const r = el.getBoundingClientRect()
@@ -848,7 +867,8 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
             const cx = r.left + r.width / 2
             const cy = r.top + r.height / 2
             const off =
-              cx < rect.left - 12 || cx > rect.right + 12 || cy < rect.top - 12 || cy > rect.bottom + 12
+              cx < rect.left - 12 || cx > rect.right + 12 || cy < rect.top - 12 || cy > rect.bottom + 12 ||
+              r.bottom > imgBottom || r.top < imgTop
             el.classList.toggle('vr-amen-off', off)
             if (off) {
               if (amenSpreadRef.current.get(el)) {
@@ -977,8 +997,10 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
             // Chấm chỉ hiện khi còn trong khung nhìn cả ngang lẫn dọc
             // (zoom-out hết cỡ chấm rơi ngoài mép pano thì ẩn, khỏi nổi
             // lơ lửng trên dải nền tối — như icon tiện ích vr-amen-off).
+            // Chấm 12px (r.top+6..r.top+18) bị mép ảnh cắt qua thì cũng ẩn.
+            const dotCut = r.top + 18 > imgBottom || r.top + 6 < imgTop
             const inView =
-              el.style.visibility !== 'hidden' && pxp > -2 && pxp < 102 && dotY > -12 && dotY < rect.height + 12
+              el.style.visibility !== 'hidden' && pxp > -2 && pxp < 102 && dotY > -12 && dotY < rect.height + 12 && !dotCut
             const flip = dotY < 150
             const edge = pxp < 14 ? 'l' : pxp > 86 ? 'r' : ''
             const key = `${inView ? 1 : 0}|${flip ? 1 : 0}|${edge}`
@@ -999,7 +1021,8 @@ export default function Vr360Player({ large = false }: { large?: boolean }) {
             const cx = r.left + r.width / 2
             const cy = r.top + r.height / 2
             const off =
-              cx < rect.left - 12 || cx > rect.right + 12 || cy < rect.top - 12 || cy > rect.bottom + 12
+              cx < rect.left - 12 || cx > rect.right + 12 || cy < rect.top - 12 || cy > rect.bottom + 12 ||
+              r.bottom > imgBottom || r.top < imgTop
             el.classList.toggle('vr-scene-off', off)
           })
         }
