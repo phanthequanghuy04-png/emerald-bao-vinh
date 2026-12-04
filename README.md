@@ -1,61 +1,96 @@
-# Emerald Bao Vinh — Website bán bất động sản + Backend API
+# Emerald Bao Vinh — Real Estate Website + Backend API
 
-Dự án Emerald Bao Vinh, Hóa Châu, Bắc TP Huế — nhà liền kề T1 (nhà thô
-3 tầng, 256,07m² sàn, 4PN/4WC, đất 133–158m²), booking giữ chỗ 50 triệu
-nhận chiết khấu 2%, ngân hàng MB hỗ trợ vay 70%, hotline 0935 059 036
-(Em Hà). **Không có bảng giá trên web** — khách liên hệ Em Hà để hỏi giá.
+A real estate website and backend API for Emerald Bao Vinh, Hoa Chau, Hue City — townhouses (3 floors, 256.07 m² floor area, 4 bedrooms / 4 bathrooms, land 133–158 m²), booking with a 50M VND deposit for a 2% discount, and MB Bank loan support up to 70%.
 
-Web đang chạy: https://phanthequanghuy04-png.github.io/emerald-bao-vinh/
+**Live Demo:** https://phanthequanghuy04-png.github.io/emerald-bao-vinh/
 
-## Kiến trúc (giống dự án camping-shop của Huy)
+**React · TypeScript · Tailwind CSS · Vite · Node.js · Express · MySQL**
 
-```
+## About the Project
+
+Emerald Bao Vinh is a townhouse project in Hoa Chau, Hue City. The houses are T1 shell townhouses: 3 floors, 256.07 m² of floor area, 4 bedrooms / 4 bathrooms, on land of 133–158 m².
+
+- Booking: a 50M VND deposit reserves a lot and gives a 2% discount.
+- Financing: MB Bank supports loans up to 70%.
+- Contact: hotline 0935 059 036 (Em Ha). There is no price list on the website — please contact Em Ha for pricing.
+
+## Features
+
+- Home page and landing pages
+- Login / register, Profile page, and Admin page
+- Lot search (accent-insensitive) and lot filtering
+- Booking to view land (site visits and bookings)
+- Loan calculator (MB Bank, up to 70%)
+- Backend API with auth (bcrypt + JWT), bookings and payments
+- Responsive design for mobile, tablet, and desktop
+- Accounts and bookings sync across devices when the backend runs with MySQL
+
+This is a real estate website, not a shop: there is no cart, no buy-now checkout, no product reviews, and no discount codes.
+
+## Tech Stack
+
+| Component | Technology |
+| --- | --- |
+| Frontend | Vite + React + TypeScript + Tailwind CSS v4 |
+| Backend | Node.js + Express (port 3001) |
+| Database | MySQL (TiDB Cloud, MySQL-compatible) — database `emerald`: `users`, `lots`, `site_visits`, `bookings`, `payments` |
+| Auth | bcrypt + JWT (`requireAuth` / `requireAdmin` middleware) |
+| Deployment | GitHub Pages (frontend), Render (backend), TiDB Cloud (database) — all free tiers |
+
+## Screenshots
+
+Add screenshots here.
+
+## Project Structure
+
+```text
 emerald-bao-vinh/
-  README.md         File này
-  DEPLOY.md         Hướng dẫn deploy từng bước (TiDB Cloud, Render,
-                    GitHub Pages) + checklist + xử lý lỗi
-  .gitignore        Không commit node_modules/, dist/, .env, *.log
-  emerald.sql       Schema MySQL (DB `emerald`): users, lots,
-                    site_visits, bookings, payments + dữ liệu mẫu.
-  app/              Frontend Vite + React + TypeScript + Tailwind v4
-    vite.config.ts  base: '/emerald-bao-vinh/' (để chạy đúng trên
-                    GitHub Pages, giống camping dùng '/camping-shop/')
-    vercel.json     Dự phòng deploy Vercel: build ra dist/, mọi route
-                    về /index.html (copy mẫu camping, không đổi gì)
-    src/            Code React: trang chủ, các landing page, đăng nhập /
-                    đăng ký, Profile, trang Admin, đặt lịch xem đất,
-                    quỹ căn, máy tính vay MB 70%
-  server/           Backend Node + Express (cổng 3001)
-    server.js       Khởi động HTTP server + tạo admin từ biến môi trường
-    api/index.js    Entry serverless cho Vercel
-    src/app.js      Toàn bộ route API
-    src/db.js       Pool MySQL + chế độ fallback
-    src/store.js    Kho dữ liệu trong bộ nhớ (chế độ fallback)
-    src/seed.js     Dữ liệu mẫu sao chép từ emerald.sql
-    src/auth.js     bcrypt + JWT + middleware requireAuth/requireAdmin
-    src/utils.js    Tìm kiếm không dấu, lọc lô đất
-    .env.example    Mẫu cấu hình
-    render.yaml     Deploy backend lên Render gói free (Blueprint)
-    vercel.json     Dự phòng deploy Vercel: /api/* → /api/index
+├── README.md          # This file
+├── DEPLOY.md          # Step-by-step deployment guide (TiDB Cloud, Render, GitHub Pages)
+├── emerald.sql        # MySQL schema (DB `emerald`) + sample data
+├── app/               # Frontend (Vite + React + TypeScript + Tailwind v4)
+│   ├── vite.config.ts # base: '/emerald-bao-vinh/' for GitHub Pages
+│   ├── vercel.json    # Backup Vercel deployment
+│   └── src/           # Home, landing pages, login / register, Profile, Admin, lot search, booking, loan calculator
+└── server/            # Backend API (Node.js + Express, port 3001)
+    ├── server.js      # Starts the HTTP server + creates the admin from environment variables
+    ├── api/index.js   # Serverless entry for Vercel
+    ├── src/app.js     # API routes
+    ├── src/db.js      # MySQL pool + fallback mode
+    ├── src/store.js   # In-memory store (fallback mode)
+    ├── src/seed.js    # Sample data copied from emerald.sql
+    ├── src/auth.js    # bcrypt + JWT + auth middleware
+    ├── src/utils.js   # Accent-insensitive search, lot filtering
+    ├── .env.example   # Configuration template
+    ├── render.yaml    # Deploy the backend to Render (free tier, Blueprint)
+    └── vercel.json    # Backup Vercel deployment: /api/* → /api/index
 ```
 
-Tài khoản và lịch đặt/booking đồng bộ mọi máy khi backend chạy thật
-(MySQL). Không có thứ của shop bán hàng: không giỏ hàng, không mua
-ngay, không đánh giá sản phẩm, không mã giảm giá.
+## Getting Started
 
-## Chạy local
+### Prerequisites
 
-### Frontend (Vite + React, cổng 5173)
+- Node.js (and npm)
+- MySQL (optional for local use — the backend has a fallback mode that works without MySQL)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/phanthequanghuy04-png/emerald-bao-vinh.git
+cd emerald-bao-vinh
+```
+
+### 2. Run the frontend
 
 ```bash
 cd app
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # build production: tsc + vite build → ra thư mục dist/
-npm run preview  # chạy thử bản build trong dist/
+npm run build    # Production build: tsc + vite build → dist/
+npm run preview  # Preview the production build in dist/
 ```
 
-### Backend/API (server Node + Express, cổng 3001, chế độ fallback, không cần MySQL)
+### 3. Run the backend
 
 ```bash
 cd server
@@ -64,81 +99,27 @@ npm start              # http://localhost:3001
 curl http://localhost:3001/api/health
 ```
 
-Web mặc định thử nối backend tại
-`https://emerald-bao-vinh-api.onrender.com` — khi chưa deploy thì tự
-fallback về localStorage. Muốn trỏ web về backend local, mở DevTools
-trên trang web và chạy:
+By default, the website tries the deployed backend first; when it is not available, it falls back to localStorage. To point the website at the local backend, open DevTools on the website and run:
 
 ```js
 localStorage.setItem('ebv_api_url', 'http://localhost:3001')
 ```
 
-Muốn tắt hẳn API (chỉ dùng localStorage): đặt giá trị trên thành `''`.
+### Deployment
 
-### Chạy local với MySQL thật
+See `DEPLOY.md` for the step-by-step guide: frontend on GitHub Pages, backend on Render (free tier), database on TiDB Cloud (free tier). A Vercel deployment is kept as a backup.
 
-```bash
-# 1. Tạo DB + import dữ liệu mẫu
-mysql -u root -p < emerald.sql
-# 2. Cấu hình server
-cd server && cp .env.example .env   # sửa DB_USER/DB_PASSWORD/JWT_SECRET
-npm start
-```
+## Status / Notes
 
-Chi tiết endpoint và cấu hình xem `server/README.md`.
+- Demo project — **not production-ready**.
+- The demo password `123456` is for demo only. Change it before any real use, and change the admin password via the `ADMIN_PASSWORD` environment variable.
+- The JWT secret is a development value. Replace it before deployment, and never commit a real `.env` file or real passwords to the repository.
+- Sample accounts in `emerald.sql` use a placeholder password hash.
 
-## Deploy — 100% miễn phí vĩnh viễn
+## Vietnamese Summary / Tóm tắt tiếng Việt
 
-Frontend ở **GitHub Pages**, backend ở **Render gói free**, database
-MySQL ở **TiDB Cloud Starter** — cả ba đều free vĩnh viễn, không cần
-thẻ. **KHÔNG dùng Railway** (gói free quá nhỏ và hay đổi).
+Website bất động sản Emerald Bao Vinh (Hóa Châu, TP Huế): nhà liền kề T1, 3 tầng, 256,07m² sàn, 4 phòng ngủ / 4 phòng vệ sinh, đất 133–158m²; giữ chỗ 50 triệu đồng được chiết khấu 2%, ngân hàng MB hỗ trợ vay 70%, liên hệ Em Hà (0935 059 036) để hỏi giá. Website có trang chủ, trang landing, đăng nhập / đăng ký, hồ sơ, trang quản trị, tìm lô đất, đặt lịch xem đất và máy tính vay MB 70%. Frontend dùng Vite + React + TypeScript + Tailwind CSS v4, backend Node.js + Express (cổng 3001), cơ sở dữ liệu MySQL (TiDB Cloud), triển khai miễn phí trên GitHub Pages / Render / TiDB Cloud. Đây là dự án demo, chưa sẵn sàng cho production.
 
-| Tầng | Dịch vụ | Gói free |
-| --- | --- | --- |
-| Frontend | GitHub Pages | Build `app/` ra `dist/` (`base: '/emerald-bao-vinh/'`), deploy bằng workflow `.github/workflows/pages.yml` khi push lên `main` — giống camping |
-| Backend | Render (service `emerald-bao-vinh-api`) | Free vĩnh viễn: 750 giờ/tháng, ngủ sau 15 phút không có traffic, lần gọi đầu sau lúc ngủ chờ khoảng 1 phút |
-| Database | TiDB Cloud Starter (tương thích MySQL) | Free vĩnh viễn: 5 GiB + 50 triệu Request Units/tháng, không cần thẻ; hết hạn mức chỉ khóa kết nối mới đến đầu tháng sau, không tính phí. Cổng **4000**, bắt buộc TLS (`?ssl=true`), username có prefix của instance (vd `abc123.root`) |
+## Author
 
-### 3 bước chính (chi tiết từng bước xem `DEPLOY.md`)
-
-1. **TiDB Cloud** — tạo tài khoản tại https://tidbcloud.com → tạo
-   Cluster Serverless (gói Starter) → đặt mật khẩu root → mở SQL Editor,
-   chạy toàn bộ file `emerald.sql` để tạo DB `emerald` + 5 bảng + dữ
-   liệu mẫu. Lấy chuỗi kết nối MySQL của cluster (dạng
-   `mysql://<cluster-id>.root:<mật khẩu>@<host>:4000/test`).
-2. **Render** — Render Dashboard → New → Blueprint → chọn repo
-   `emerald-bao-vinh` → Render tự tạo service `emerald-bao-vinh-api`
-   từ `server/render.yaml`. Trong Dashboard của service, đặt các biến
-   môi trường:
-   - `DATABASE_URL` = chuỗi kết nối TiDB Cloud ở bước 1, sửa database
-     thành `emerald` và **thêm `?ssl=true` vào cuối** (vd
-     `mysql://abc123.root:<mật khẩu>@<host>:4000/emerald?ssl=true`),
-     hoặc đặt riêng `DB_HOST` / `DB_PORT=4000` / `DB_USER` (kèm prefix
-     cluster) / `DB_PASSWORD` / `DB_NAME=emerald` / `DB_SSL=true`.
-   - `JWT_SECRET` = một chuỗi bí mật dài tự chọn (đừng dùng giá trị mẫu).
-   - `ADMIN_EMAIL` = `admin@emeraldbaovinh.vn`,
-     `ADMIN_PASSWORD` = mật khẩu admin thật (server tự tạo tài khoản
-     admin bằng bcrypt khi khởi động).
-3. **Kiểm tra** — mở `https://emerald-bao-vinh-api.onrender.com/api/health`
-   — phải trả `{"ok":true,"mode":"mysql",...}`. Lưu ý Render gói free
-   ngủ sau 15 phút không có traffic, lần gọi đầu sau lúc ngủ có thể
-   chờ khoảng 1 phút; web đã có cơ chế fallback localStorage nên khách
-   vẫn dùng được trong lúc chờ backend thức dậy. **Web tự nối API**:
-   frontend mặc định đã trỏ đúng địa chỉ Render trên; chỉ cần tải lại
-   trang web là đăng nhập/đăng ký/đặt lịch sẽ đi qua API và đồng bộ
-   mọi máy.
-
-## Bảo mật — đọc kỹ
-
-- Tài khoản mẫu trong `emerald.sql` dùng hash PLACEHOLDER và mật khẩu
-  demo `123456` (CHỈ DÙNG CHO DEMO, giống camping). Đổi mật khẩu admin
-  thật bằng `ADMIN_PASSWORD` ngay khi deploy; tài khoản đăng ký mới qua
-  API đã được hash bcrypt thật.
-- `JWT_SECRET` phải đổi thành chuỗi bí mật riêng khi chạy production.
-- File web tĩnh cũ (`index.html` bản trước) vẫn chứa mã băm SHA-256 của
-  tài khoản admin/test local (dùng cho chế độ fallback offline) — đó là
-  giới hạn của web tĩnh, chỉ dùng để demo trên cùng một máy. Khi backend
-  chạy, đăng nhập đi qua API + bcrypt + JWT nên an toàn hơn.
-- **Không ghi mật khẩu thật vào file nào trong repo** (kể cả
-  `DEPLOY.md`): mật khẩu chỉ đặt trong Dashboard của TiDB Cloud /
-  Render. File `.env` không commit lên git (đã có trong `.gitignore`).
+Huy — https://github.com/phanthequanghuy04-png
