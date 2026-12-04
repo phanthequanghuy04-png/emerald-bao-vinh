@@ -126,7 +126,7 @@ export default function HoldBookingForm({
       <h3 style={{ fontSize: 22 }}>Giữ chỗ lô {lot} — 50 triệu</h3>
       <p className="card-line">
         Giữ 1 vị trí GĐ1 + chiết khấu {SITE.bookingDiscountPercent}% + ưu tiên chọn vị
-        trí đẹp. Giá căn hỏi qua {SITE.contactName} ({SITE.hotline}).
+        trí đẹp. Giá căn hỏi qua {SITE.hotline}.
       </p>
       <div className="glass note-box">
         <h3 style={{ fontSize: 18 }}>Giữ chỗ an toàn — 3 bước</h3>
@@ -173,10 +173,7 @@ export default function HoldBookingForm({
         <SubmitButton loading={loading}>Gửi yêu cầu giữ chỗ →</SubmitButton>
       </form>
       <p style={{ fontSize: 13, color: 'var(--muted)', margin: '14px 0 0' }}>
-        Hotline tư vấn ({SITE.contactName}):{' '}
-        <a href={SITE.hotlineTel} style={{ fontWeight: 800, color: 'var(--green-dark)' }}>
-          {SITE.hotline}
-        </a>{' '}
+        Hotline tư vấn: <b style={{ fontWeight: 800, color: 'var(--green-dark)' }}>{SITE.hotline}</b>{' '}
         · Facebook:{' '}
         <a
           href={SITE.facebook}

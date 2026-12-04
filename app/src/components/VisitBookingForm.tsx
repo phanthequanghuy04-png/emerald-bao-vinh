@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import QRCode from 'qrcode'
 import { useAuth } from '../context/AuthContext'
 import { LOT_OPTIONS, SITE, VISIT_NEED_OPTIONS } from '../data/content'
 import { FieldError, SubmitButton } from './ui'
@@ -62,19 +61,6 @@ export default function VisitBookingForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
-  // Mã QR Zalo thật (demo sinh bằng qrcodejs; React dùng gói `qrcode`).
-  const [qrZalo, setQrZalo] = useState('')
-  useEffect(() => {
-    let alive = true
-    QRCode.toDataURL(`https://zalo.me/${SITE.hotlineDigits}`, { width: 176, margin: 0 })
-      .then((url) => {
-        if (alive) setQrZalo(url)
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [])
 
   if (!user) {
     return (
@@ -356,10 +342,7 @@ export default function VisitBookingForm() {
         </form>
       )}
       <p style={{ fontSize: 13, color: 'var(--muted)', margin: '14px 0 0' }}>
-        Hotline tư vấn ({SITE.contactName}):{' '}
-        <a href={SITE.hotlineTel} style={{ fontWeight: 800, color: 'var(--green-dark)' }}>
-          {SITE.hotline}
-        </a>{' '}
+        Hotline tư vấn: <b style={{ fontWeight: 800, color: 'var(--green-dark)' }}>{SITE.hotline}</b>{' '}
         · Facebook:{' '}
         <a
           href={SITE.facebook}
@@ -370,37 +353,6 @@ export default function VisitBookingForm() {
           {SITE.facebookName}
         </a>
       </p>
-      <div className="qr-block">
-        <div className="qr-box" id="qrZalo" aria-label="Mã QR mở Zalo 0935 059 036">
-          {qrZalo ? (
-            <img src={qrZalo} alt="Mã QR mở Zalo 0935 059 036" width={88} height={88} />
-          ) : (
-            <a
-              href={`https://zalo.me/${SITE.hotlineDigits}`}
-              target="_blank"
-              rel="noreferrer"
-              style={{ fontWeight: 800, color: '#0A554C', fontSize: 13, textAlign: 'center' }}
-            >
-              Mở Zalo / {SITE.hotline}
-            </a>
-          )}
-        </div>
-        <div>
-          <b>Quét để chat Zalo — 0935 059 036</b>
-          <span>
-            Hoặc bấm{' '}
-            <a
-              href={`https://zalo.me/${SITE.hotlineDigits}`}
-              target="_blank"
-              rel="noreferrer"
-              style={{ fontWeight: 800, color: '#0A554C' }}
-            >
-              mở Zalo
-            </a>
-            .
-          </span>
-        </div>
-      </div>
     </div>
   )
 }

@@ -27,7 +27,7 @@ export default function RealPhotosPage() {
           <div className="glass note-box" role="status">
             <h3 style={{ fontSize: 19 }}>Ảnh thực tế đang cập nhật</h3>
             <p style={{ color: 'var(--muted)', fontSize: '14.5px', margin: '6px 0 0' }}>
-              Hạ tầng đã nghiệm thu 100% — gọi <b>0935 059 036</b> (Em Hà) để
+              Hạ tầng đã nghiệm thu 100% — liên hệ <b>phòng kinh doanh</b> để
               nhận ảnh flycam mới nhất hoặc đặt lịch xem trực tiếp tại dự án.
             </p>
           </div>

@@ -49,8 +49,7 @@ export default function HouseT1Page() {
           </div>
         </div>
         <div className="codes reveal">
-          <b>Mã căn T1:</b> LK05: 7–13; 16–22 · LK13: 2; 3; 4 — còn trống:{' '}
-          <b>0935 059 036</b>
+          <b>Mã căn T1:</b> LK05: 7–13; 16–22 · LK13: 2; 3; 4 — liên hệ <b>phòng kinh doanh</b> để kiểm tra căn còn trống.
         </div>
         <figure className="reveal-scale" style={{ marginTop: 20 }}>
           <div className="fp-wrap">
@@ -58,7 +57,7 @@ export default function HouseT1Page() {
               <div className="img-fallback" role="status">
                 <b>Mặt bằng căn T1 (7m × 19m)</b>
                 <span>
-                  Ảnh mặt bằng chưa tải được — gọi <b>0935 059 036</b> (Em Hà)
+                  Ảnh mặt bằng chưa tải được — liên hệ <b>phòng kinh doanh</b>
                   để nhận mặt bằng tầng 1 · 2 · 3 · mái, hoặc tải lại trang.
                 </span>
               </div>

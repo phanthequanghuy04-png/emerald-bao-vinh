@@ -10,10 +10,8 @@ import type { LotStatus } from '../lib/api'
 
 export const SITE = {
   name: 'Emerald Bao Vinh',
-  hotline: '0935 059 036',
-  hotlineTel: 'tel:0935059036',
-  hotlineDigits: '0935059036',
-  contactName: 'Em Hà',
+  hotline: 'phòng kinh doanh',
+  contactName: 'phòng kinh doanh',
   facebook: 'https://www.facebook.com/sting.dau.969',
   facebookName: 'sting.dau.969',
   address: 'Hóa Châu, TP Huế',
@@ -214,7 +212,7 @@ export const FAQ = [
   },
   {
     q: 'Giá & diện tích?',
-    a: 'Đất 133–158 m² · Sàn 256 m² · 3 tầng, 4PN/4WC. Giá theo mã căn: gọi hotline 0935 059 036 (Em Hà).',
+    a: 'Đất 133–158 m² · Sàn 256 m² · 3 tầng, 4PN/4WC. Giá theo mã căn: liên hệ phòng kinh doanh để hỏi giá.',
   },
   {
     q: 'Vay được bao nhiêu?',

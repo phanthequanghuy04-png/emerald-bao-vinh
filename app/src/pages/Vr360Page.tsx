@@ -34,9 +34,9 @@ export default function Vr360Page() {
               <Link to="/kien-thuc-lien-he" className="btn">
                 {t('bookVisit')}
               </Link>
-              <a className="btn btn-outline" href="tel:0935059036">
+              <Link to="/kien-thuc-lien-he" className="btn btn-outline">
                 {t('vrCtaCall')}
-              </a>
+              </Link>
             </div>
           </div>
         </div>

@@ -149,7 +149,7 @@ export async function localLogin(
   )
   if (idx < 0) return null
   const acc = accounts[idx]
-  if (acc.locked) throw new Error('Tài khoản này đã bị khóa. Vui lòng liên hệ Em Hà 0935 059 036 để được mở lại.')
+  if (acc.locked) throw new Error('Tài khoản này đã bị khóa. Vui lòng liên hệ phòng kinh doanh để được mở lại.')
   const hash = await hashPass(acc.phone, password)
   if (hash !== acc.passHash) return null
   store(LS_SESSION, { phone: acc.phone })

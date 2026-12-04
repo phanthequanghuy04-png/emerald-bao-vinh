@@ -48,7 +48,7 @@ const lots = LOT_CODES.map((code, i) => ({
   density_max: 66.83,
   bedrooms: 4,
   bathrooms: 4,
-  // KHÔNG lưu giá từng lô: khách liên hệ Em Hà (0935 059 036) để hỏi giá.
+  // KHÔNG lưu giá từng lô: khách liên hệ phòng kinh doanh để hỏi giá.
   direction: null,
   status: 'updating',
   description: 'Nhà liền kề T1 — nhà thô 3 tầng, 4 phòng ngủ, 4 WC, gara ô tô riêng trong nhà.',
@@ -73,7 +73,7 @@ const bookings = [
 ];
 
 const payments = [
-  { id: 1, booking_id: 1, method: 'bank_transfer', amount: 50000000, status: 'unpaid', paid_at: null, note: 'Cọc giữ chỗ 50 triệu — chuyển khoản (VietQR) cho Em Hà, hotline 0935 059 036.', created_at: CREATED_AT },
+  { id: 1, booking_id: 1, method: 'bank_transfer', amount: 50000000, status: 'unpaid', paid_at: null, note: 'Cọc giữ chỗ 50 triệu — chuyển khoản (VietQR) cho phòng kinh doanh.', created_at: CREATED_AT },
 ];
 
 module.exports = { lots, users, siteVisits, bookings, payments, PLACEHOLDER_HASH };

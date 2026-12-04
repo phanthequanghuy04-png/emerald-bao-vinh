@@ -865,8 +865,7 @@ export default function AdminPage() {
           </table>
         </div>
         <p className="card-line">
-          Không hiển thị giá lô ở đây — giá từng lô khách liên hệ {SITE.contactName} (
-          {SITE.hotline}).
+          Không hiển thị giá lô ở đây — giá từng lô khách liên hệ {SITE.hotline}.
         </p>
       </section>
     </main>

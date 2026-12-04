@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 -- ============================================================
 -- 2. lots — lô đất (căn T1)
--- KHÔNG có cột giá: khách liên hệ Em Hà (hotline 0935 059 036) để
+-- KHÔNG có cột giá: khách liên hệ phòng kinh doanh để
 -- hỏi giá. Diện tích đất T1: 133–148m²; nhà thô 3 tầng,
 -- diện tích sàn 256,07m², kích thước 7m x 19m (theo mặt bằng T1).
 -- status: 'available' (còn) | 'reserved' (đang giữ chỗ)
@@ -208,4 +208,4 @@ INSERT INTO bookings (id, code, user_id, lot_id, customer_name, phone, email, am
 
 -- Thanh toán cọc mẫu (chưa thanh toán).
 INSERT INTO payments (id, booking_id, method, amount, status, note) VALUES
-  (1, 1, 'bank_transfer', 50000000, 'unpaid', 'Cọc giữ chỗ 50 triệu — chuyển khoản (VietQR) cho Em Hà, hotline 0935 059 036.');
+  (1, 1, 'bank_transfer', 50000000, 'unpaid', 'Cọc giữ chỗ 50 triệu — chuyển khoản (VietQR) cho phòng kinh doanh.');

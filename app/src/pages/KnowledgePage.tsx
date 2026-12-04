@@ -51,7 +51,7 @@ export default function KnowledgePage() {
                     >
                       Google Maps
                     </a>{' '}
-                    · Đặt lịch: 0935 059 036.
+                    · Đặt lịch: liên hệ phòng kinh doanh.
                   </p>
                 ) : (
                   <p>{f.a}</p>

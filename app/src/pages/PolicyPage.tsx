@@ -59,7 +59,7 @@ export default function PolicyPage() {
           <h3 style={{ fontSize: 18 }}>Giữ chỗ an toàn — 3 bước</h3>
           <ul>
             <li>
-              <b>1:</b> Chọn LK05 / LK13, kiểm tra còn trống qua <b>0935 059 036</b>.
+              <b>1:</b> Chọn LK05 / LK13, kiểm tra còn trống qua <b>phòng kinh doanh</b>.
             </li>
             <li>
               <b>2:</b> Xác nhận bằng văn bản: 50 triệu, thời hạn giữ chỗ, điều kiện

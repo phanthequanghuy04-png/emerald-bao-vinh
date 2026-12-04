@@ -602,7 +602,7 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu. Vui lòng thử lại.' });
     }
     if (user.locked) {
-      return res.status(403).json({ error: 'Tài khoản này đã bị khóa. Vui lòng liên hệ Em Hà 0935 059 036 để được mở lại.' });
+      return res.status(403).json({ error: 'Tài khoản này đã bị khóa. Vui lòng liên hệ phòng kinh doanh để được mở lại.' });
     }
     const { ok, demo } = await checkPassword(String(password), user.password_hash);
     if (!ok) {
@@ -913,7 +913,7 @@ app.post('/api/bookings', requireAuth, async (req, res) => {
         await conn.execute('UPDATE bookings SET code = ? WHERE id = ?', [code, bookingId]);
         await conn.execute(
           'INSERT INTO payments (booking_id, method, amount, status, note) VALUES (?, ?, ?, ?, ?)',
-          [bookingId, 'bank_transfer', BOOKING_DEPOSIT, 'unpaid', 'Cọc giữ chỗ 50 triệu — chuyển khoản (VietQR) cho Em Hà, hotline 0935 059 036.'],
+          [bookingId, 'bank_transfer', BOOKING_DEPOSIT, 'unpaid', 'Cọc giữ chỗ 50 triệu — chuyển khoản (VietQR) cho phòng kinh doanh.'],
         );
         await conn.commit();
         const rows = await db.query('SELECT * FROM bookings WHERE id = ?', [bookingId]);
@@ -926,7 +926,7 @@ app.post('/api/bookings', requireAuth, async (req, res) => {
       }
     } else {
       booking = normalizeBooking(store.createBooking(data));
-      store.createPayment({ booking_id: booking.id, method: 'bank_transfer', amount: BOOKING_DEPOSIT, status: 'unpaid', note: 'Cọc giữ chỗ 50 triệu — chuyển khoản (VietQR) cho Em Hà, hotline 0935 059 036.' });
+      store.createPayment({ booking_id: booking.id, method: 'bank_transfer', amount: BOOKING_DEPOSIT, status: 'unpaid', note: 'Cọc giữ chỗ 50 triệu — chuyển khoản (VietQR) cho phòng kinh doanh.' });
     }
     return res.status(201).json({ data: booking });
   } catch (err) {

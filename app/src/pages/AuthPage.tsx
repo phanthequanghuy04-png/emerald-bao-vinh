@@ -535,9 +535,7 @@ export default function AuthPage() {
           </p>
           <p className="auth-note">
             Liên hệ:{' '}
-            <a href={SITE.hotlineTel} style={{ fontWeight: 800, color: 'var(--green-dark)' }}>
-              {SITE.hotline}
-            </a>{' '}
+            <b style={{ fontWeight: 800, color: 'var(--green-dark)' }}>{SITE.hotline}</b>{' '}
             ·{' '}
             <a
               href={SITE.facebook}

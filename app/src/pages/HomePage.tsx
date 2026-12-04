@@ -617,11 +617,8 @@ export default function HomePage() {
           <details className="more reveal">
             <summary>Xem thêm: nhận danh mục 45+ tiện ích</summary>
             <p>
-              Gọi{' '}
-              <a href="tel:0935059036" style={{ fontWeight: 800, color: 'var(--green-dark)' }}>
-                0935 059 036
-              </a>{' '}
-              (Em Hà) để nhận bảng kê tiện ích đầy đủ và mặt bằng tổng thể.
+              Liên hệ <b>phòng kinh doanh</b> để nhận bảng kê tiện ích đầy đủ và
+              mặt bằng tổng thể.
             </p>
           </details>
         </div>

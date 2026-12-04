@@ -91,7 +91,7 @@ export default function LotsPage() {
 
   const cmpMsg =
     compare.length > 0
-      ? `Đang so sánh: ${compare.join(' ↔ ')} — xem bảng so sánh phía trên. Điểm khác nhau về vị trí dãy, hướng và giá từng căn chưa công bố, gọi 0935 059 036 để đối chiếu.`
+      ? `Đang so sánh: ${compare.join(' ↔ ')} — xem bảng so sánh phía trên. Điểm khác nhau về vị trí dãy, hướng và giá từng căn chưa công bố, liên hệ phòng kinh doanh để đối chiếu.`
       : ''
 
   return (
@@ -101,7 +101,7 @@ export default function LotsPage() {
         title="Giá chưa tới 4 tỷ/căn — đất 133–148 m²"
         sub={
           <>
-            Giá từng căn theo đợt mở bán — gọi <b>0935 059 036</b> để nhận bảng giá mới nhất.
+            Giá từng căn theo đợt mở bán — liên hệ <b>phòng kinh doanh</b> để nhận bảng giá mới nhất.
           </>
         }
         current="/quy-can"
@@ -162,7 +162,7 @@ export default function LotsPage() {
               <h3 style={{ fontSize: 19 }}>Chưa tải được danh sách lô</h3>
               <p style={{ color: 'var(--muted)', fontSize: '14.5px', margin: '6px 0 0' }}>
                 Quỹ căn T1 (LK05, LK13) vẫn đang mở booking GĐ1 — gọi{' '}
-                <b>0935 059 036</b> (Em Hà) để kiểm tra căn còn trống và nhận
+                <b>phòng kinh doanh</b> để kiểm tra căn còn trống và nhận
                 bảng giá mới nhất.
               </p>
             </div>

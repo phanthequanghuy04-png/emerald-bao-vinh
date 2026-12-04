@@ -27,7 +27,6 @@ import { getAdminSiteVisitsApi, getAdminUsersApi } from './lib/api'
 import type { SiteVisit, User } from './lib/api'
 import { getLocalAccounts, getLocalVisits } from './lib/localStore'
 import type { ToastAction, ToastDetail } from './lib/toast'
-import { SITE } from './data/content'
 
 /** Tôn trọng "giảm chuyển động" của hệ thống (demo: bỏ count-up/typewriter, cuộn auto). */
 function prefersReduced(): boolean {
@@ -442,7 +441,7 @@ function ProfileAdminRoute() {
  * ngoài màn hình. ĐÃ XÁC MINH ĐỘC LẬP (18:22): nút này KHÔNG phải của web —
  * không có ảnh chân dung nào trong repo (gallery-portrait.webp là ảnh render
  * mô hình 3D, không phải ảnh người), bundle live không có SDK chat Zalo
- * (sp.zalo.me = 0; chỉ có link zalo.me/0935059036 ở footer/form/.float-call),
+ * (sp.zalo.me = 0; chỉ có link Zalo ở footer/form/.float-call (đã gỡ)),
  * không có phần tử fixed/absolute nào ở mép trái (.float-call bám góc PHẢI
  * dưới, #toTop cũng ở phải; #chatFab/#chatPanel chỉ là CSS chết không có
  * JSX nào render — đã xóa hẳn các rule này khỏi index.css 2026-12-03);
@@ -452,7 +451,7 @@ function ProfileAdminRoute() {
  * nửa ngoài màn hình như vậy. Nút đó chỉ tắt được trên điện thoại (kéo vào
  * × để đóng / tắt bong bóng chat trong Zalo hoặc Android). Dù vậy, ẩn hẳn
  * nút nổi của web trên /vr360 vẫn là cách an toàn nhất: trang này đã có khối
- * CTA dưới tour ("Đặt lịch xem đất" + "Gọi Em Hà: 0935 059 036") nên không
+ * CTA dưới tour ("Đặt lịch xem đất" + "Liên hệ phòng kinh doanh") nên không
  * mất kênh liên hệ, và panorama không bao giờ bị nút của web che ở mọi khổ
  * mobile.
  * Component này dùng useLocation nên tự ẩn/hiện lại khi chuyển route SPA
@@ -464,24 +463,6 @@ function FloatingActions() {
   if (pathname === '/vr360' || pathname.startsWith('/vr360/')) return null
   return (
     <>
-      {/* Thanh gọi/Zalo nổi (demo .float-call): ẨN tới khi cuộn qua hết hero mới hiện (tránh đè CTA "Xem bảng giá" lúc hero đang hiển thị); floatY 4s, .show khi scrollY > đáy hero. */}
-      <div className="float-call">
-        <a
-          href="https://zalo.me/0935059036"
-          target="_blank"
-          rel="noopener"
-          aria-label="Chat Zalo với Em Hà"
-          style={{ background: 'linear-gradient(135deg,#2b8fd6,#0369A1)' }}
-        >
-          Zalo
-        </a>
-        <a
-          href={SITE.hotlineTel}
-          aria-label={`Gọi ${SITE.contactName} ${SITE.hotline}`}
-        >
-          ☎ <span className="fc-num">{SITE.hotline}</span>
-        </a>
-      </div>
       {/* Nút về đầu trang + vòng ring tiến trình (demo #450/#343): hiện khi scrollY > 600. */}
       <button
         id="toTop"

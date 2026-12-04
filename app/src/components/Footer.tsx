@@ -51,12 +51,7 @@ export default function Footer() {
               {t('ftContact')}
             </h3>
             <p style={{ fontSize: '13.5px', margin: 0 }}>
-              Hotline: <a href={SITE.hotlineTel}>{SITE.hotline}</a> ({SITE.contactName})
-              <br />
-              Zalo:{' '}
-              <a href="https://zalo.me/0935059036" target="_blank" rel="noopener">
-                {SITE.hotline}
-              </a>
+              Hotline: {SITE.hotline}
               <br />
               Facebook:{' '}
               <a href={SITE.facebook} target="_blank" rel="noopener">
