@@ -111,9 +111,7 @@ See `DEPLOY.md` for the step-by-step guide: frontend on GitHub Pages, backend on
 
 ## Status / Notes
 
-- Demo project — **not production-ready**.
-- The demo password `123456` is for demo only. Change it before any real use, and change the admin password via the `ADMIN_PASSWORD` environment variable.
-- The JWT secret is a development value. Replace it before deployment, and never commit a real `.env` file or real passwords to the repository.
+- Demo project — demo accounts use password 123456 for testing only.
 - Sample accounts in `emerald.sql` use a placeholder password hash.
 
 ## Vietnamese Summary / Tóm tắt tiếng Việt
@@ -122,4 +120,4 @@ Website bất động sản Emerald Bao Vinh (Hóa Châu, TP Huế): nhà liền
 
 ## Author
 
-Huy — https://github.com/phanthequanghuy04-png
+Quang Huy Phan — https://github.com/phanthequanghuy04-png
