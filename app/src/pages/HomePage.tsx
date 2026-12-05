@@ -522,8 +522,8 @@ export default function HomePage() {
                 className="prod-img"
                 loading="lazy"
                 decoding="async"
-                width="1920"
-                height="1280"
+                width="1600"
+                height="1066"
                 src={img('interior-living.webp')}
                 alt="Phối cảnh nội thất phòng khách liền bếp hiện đại trong căn nhà phố Emerald Bao Vinh"
               />
@@ -577,8 +577,8 @@ export default function HomePage() {
               className="prod-img"
               loading="lazy"
               decoding="async"
-              width="2048"
-              height="1320"
+              width="1600"
+              height="1032"
               src={img('render-riverside.webp')}
               alt="Phối cảnh toàn khu ven sông — shophouse, công viên, sân bóng & mặt nước"
             />

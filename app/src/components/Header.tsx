@@ -98,7 +98,7 @@ export default function Header() {
               REAL. Dark mode đổi sang logo-dark.png trắng, đúng cách demo đổi
               logo bằng content:url khi dark. */}
           <img
-            src={img(theme === 'dark' ? 'logo-dark.png' : 'logo-light.png')}
+            src={img(theme === 'dark' ? 'logo-dark.webp' : 'logo-light.webp')}
             alt="Logo Emerald Bao Vinh"
             onError={(e) => {
               // Logo lỗi (404): ẩn ảnh vỡ, header vẫn còn menu/nút.

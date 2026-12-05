@@ -14,7 +14,7 @@ export default function Footer() {
               {/* Logo Emerald chữ trắng (logo-dark.png) cho nền footer tối — đúng demo:
                   demo nhúng logo Emerald trắng ở ô này, logo REAL chỉ ở ô logo-real bên dưới. */}
               <img
-                src={img('logo-dark.png')}
+                src={img('logo-dark.webp')}
                 alt="Logo Emerald Bao Vinh"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none'
@@ -23,7 +23,7 @@ export default function Footer() {
             </Link>
             <Link to="/" className="logo-box logo-real" aria-label="Emerald Bao Vinh — về trang chủ">
               <img
-                src={img('logo-real.png')}
+                src={img('logo-real.webp')}
                 alt="Logo REAL — Tạo nên cuộc sống thịnh vượng"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none'
